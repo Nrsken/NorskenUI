@@ -805,36 +805,26 @@ local function BuildDisplayTab(page, trigger)
     end)
 end
 
+local SOUND_EDGES = {
+    { label = L['On Show'], sound = 'ActionOnShowSound', channel = 'ActionOnShowChannel' },
+    { label = L['On Hide'], sound = 'ActionOnHideSound', channel = 'ActionOnHideChannel' },
+}
+
 ---@param page KajiGUIPage
 ---@param trigger table
 local function BuildActionsTab(page, trigger)
     local card = page:Card(L['Sounds'], 'all')
-    local sounds = {
-        { label = L['On Show'], dbKey = 'ActionOnShowSound' },
-        { label = L['On Hide'], dbKey = 'ActionOnHideSound' },
-    }
-
-    for index, entry in ipairs(sounds) do
-        local last = index == #sounds
-        local row = card:Row(last and rowHL or rowH, last and 0 or nil)
-
-        row:Dropdown(entry.label, {
-            width = 0.5,
-            media = 'sound',
-            searchable = true,
-            value = trigger[entry.dbKey],
-            callback = function(key)
-                trigger[entry.dbKey] = key
+    for index, edge in ipairs(SOUND_EDGES) do
+        NRSKNUI.GUISounds.SoundRow(card, {
+            label = edge.label,
+            db = trigger,
+            soundKey = edge.sound,
+            channelKey = edge.channel,
+            set = function(key, value)
+                trigger[key] = value
                 Apply()
             end,
-        })
-        row:Button(L['Test'], {
-            width = 0.5,
-            yOffset = -14,
-            height = 24,
-            callback = function()
-                if trigger[entry.dbKey] ~= 'None' then NRSKNUI:PlaySafeSound(trigger[entry.dbKey]) end
-            end,
+            last = index == #SOUND_EDGES,
         })
     end
 end

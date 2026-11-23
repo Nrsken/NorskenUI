@@ -322,7 +322,7 @@ function BigWigsTimers:EvaluateTriggers()
 
             if display then
                 if not wasShown and trigger.ActionOnShowSound ~= 'None' then
-                    NRSKNUI:PlaySafeSound(trigger.ActionOnShowSound)
+                    NRSKNUI:PlaySafeSound(trigger.ActionOnShowSound, trigger.ActionOnShowChannel)
                 end
 
                 self:UpdateDisplay(display, trigger, bar, remaining)
@@ -331,7 +331,7 @@ function BigWigsTimers:EvaluateTriggers()
             end
         elseif self.displayByTrigger[trigger] then
             if trigger.ActionOnHideSound ~= 'None' then
-                NRSKNUI:PlaySafeSound(trigger.ActionOnHideSound)
+                NRSKNUI:PlaySafeSound(trigger.ActionOnHideSound, trigger.ActionOnHideChannel)
             end
 
             self:ReleaseDisplay(trigger)
@@ -522,6 +522,8 @@ function BigWigsTimers:RepairTriggers()
             trigger.ShowCasts = trigger.ShowCasts or self.db.TriggerDefaults.ShowCasts
             trigger.TriggerType = trigger.TriggerType or self.db.TriggerDefaults.TriggerType
             trigger.Duration = trigger.Duration or self.db.TriggerDefaults.Duration
+            trigger.ActionOnShowChannel = trigger.ActionOnShowChannel or self.db.TriggerDefaults.ActionOnShowChannel
+            trigger.ActionOnHideChannel = trigger.ActionOnHideChannel or self.db.TriggerDefaults.ActionOnHideChannel
         end
     end
 end

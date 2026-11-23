@@ -359,7 +359,9 @@
 ---@class NRSKNUI.DBProfile.BigWigsTimers.TriggerDefaults
 ---@field [string] any
 ---@field ActionOnHideSound string
+---@field ActionOnHideChannel string
 ---@field ActionOnShowSound string
+---@field ActionOnShowChannel string
 ---@field BarColor table
 ---@field BossId number
 ---@field Count string

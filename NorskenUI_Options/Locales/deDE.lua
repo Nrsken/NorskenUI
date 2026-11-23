@@ -3,7 +3,6 @@ local L = _G.NorskenUI:NewLocale('deDE')
 
 -- General GUI
 L['General Settings'] = "Allgemeine Einstellungen"
-L['Test'] = "Test"
 L['Information'] = "Informationen"
 L['Timer'] = "Timer"
 L['Format Text'] = "Formattext"
@@ -999,8 +998,6 @@ L['No spell selected'] = "Kein Zauber ausgewählt"
 L['No spells match your search.'] = "Keine Zauber entsprechen der Suche."
 L['No Timer Selected'] = "Kein Timer ausgewählt"
 L['Offset Timer'] = "Timer-Versatz"
-L['On Hide'] = "Beim Verbergen"
-L['On Show'] = "Beim Anzeigen"
 L['Only bars from this encounter can match the timer.'] = "Nur Balken aus dieser Begegnung kommen für den Timer infrage."
 L['Only show while the time left passes this test.'] = "Nur anzeigen, solange die verbleibende Zeit diese Prüfung besteht."
 L['Raids'] = "Schlachtzüge"

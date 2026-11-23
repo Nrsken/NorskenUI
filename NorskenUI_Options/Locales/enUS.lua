@@ -3,7 +3,6 @@ local L = _G.NorskenUI:NewLocale('enUS')
 
 -- General GUI
 L['General Settings'] = true
-L['Test'] = true
 L['Information'] = true
 L['Timer'] = true
 L['Format Text'] = true
@@ -1001,8 +1000,6 @@ L['No spell selected'] = true
 L['No spells match your search.'] = true
 L['No Timer Selected'] = true
 L['Offset Timer'] = true
-L['On Hide'] = true
-L['On Show'] = true
 L['Only bars from this encounter can match the timer.'] = true
 L['Only show while the time left passes this test.'] = true
 L['Raids'] = true

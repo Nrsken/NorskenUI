@@ -105,7 +105,9 @@ BigWigsTimers.Defaults = {
         DecimalThreshold = 1,
         -- Actions
         ActionOnShowSound = "None",
+        ActionOnShowChannel = NRSKNUI.SOUND_CHANNELS[1],
         ActionOnHideSound = "None",
+        ActionOnHideChannel = NRSKNUI.SOUND_CHANNELS[1],
         LoadConditions = {
             Instance = { Types = {} },
             Group = { Types = {} },
