@@ -503,7 +503,6 @@ L['Paste Profile String'] = "Profilstring einfügen"
 L['Cooldown Manager export string'] = "Exportstring des Abklingzeitmanagers"
 L['Imported Profile'] = "Importiertes Profil"
 L['Backup'] = "Sicherung"
-L['Actions'] = "Aktionen"
 L['Save'] = "Speichern"
 L['Help'] = "Hilfe"
 L['Specialization'] = "Spezialisierung"
@@ -746,7 +745,6 @@ L['Gap between one frame and the next.'] = "Abstand zwischen einem Fenster und d
 L['Keep the frames centered on the group, growing out from the middle as members join.'] = "Die Fenster auf der Gruppe zentriert halten, sie wachsen von der Mitte aus, wenn Mitglieder beitreten."
 L['Following the safe zone in Unit Frames > General.'] = "Folgt dem Latenzbereich unter Einheitenfenster > Allgemein."
 L['Shows your latency at the end of the cast.'] = "Zeigt deine Latenz am Ende des Zaubers."
-L['Smoothing'] = "Glättung"
 L['Use Global'] = "Global verwenden"
 L['Use Global follows the smoothing setting from the general settings.'] = "„Global verwenden“ folgt der Glättungseinstellung aus den allgemeinen Einstellungen."
 L['Use Global follows the smoothing setting from the general settings. Power smoothing only applies to the player frame.'] = "„Global verwenden“ folgt der Glättungseinstellung aus den allgemeinen Einstellungen. Ressourcen-Glättung gilt nur für das Spielerfenster."
@@ -960,7 +958,6 @@ L['Delete Group'] = "Gruppe löschen"
 L['Duplicate as Custom'] = "Als eigenen Indikator duplizieren"
 
 -- Cooldown Manager
-L['Animations'] = "Animationen"
 L['Custom Options'] = "Eigene Optionen"
 
 -- ActionBars

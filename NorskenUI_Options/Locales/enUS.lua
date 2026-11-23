@@ -503,7 +503,6 @@ L['Paste Profile String'] = true
 L['Cooldown Manager export string'] = true
 L['Imported Profile'] = true
 L['Backup'] = true
-L['Actions'] = true
 L['Save'] = true
 L['Help'] = true
 L['Specialization'] = true
@@ -746,7 +745,6 @@ L['Gap between one frame and the next.'] = true
 L['Keep the frames centered on the group, growing out from the middle as members join.'] = true
 L['Following the safe zone in Unit Frames > General.'] = true
 L['Shows your latency at the end of the cast.'] = true
-L['Smoothing'] = true
 L['Use Global'] = true
 L['Use Global follows the smoothing setting from the general settings.'] = true
 L['Use Global follows the smoothing setting from the general settings. Power smoothing only applies to the player frame.'] = true
@@ -962,7 +960,6 @@ L['Delete Group'] = true
 L['Duplicate as Custom'] = true
 
 -- Cooldown Manager
-L['Animations'] = true
 L['Custom Options'] = true
 
 -- ActionBars
