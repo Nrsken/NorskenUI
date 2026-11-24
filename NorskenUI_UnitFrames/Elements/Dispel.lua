@@ -9,11 +9,11 @@ local ipairs = ipairs
 local select = select
 local wipe = wipe
 
-local AF = AuraUtil.AuraFilters
+local AuraFilters = AuraUtil.AuraFilters
 
 local SOURCE_TOKENS = {
-    raid = AF.RaidPlayerDispellable,
-    any = AF.Dispellable,
+    raid = AuraFilters.RaidPlayerDispellable,
+    any = AuraFilters.Dispellable,
 }
 
 -- the size a slot's button is made at, before it covers its target
@@ -211,7 +211,7 @@ UF.Elements.Dispel = {
             excluded = {},
             trigger = {
                 Type = NRSKNUI.AuraTriggers.Types.AuraFilter,
-                Base = AF.Harmful,
+                Base = AuraFilters.Harmful,
                 branches = { { tokens = {} } },
             },
             tint = NRSKNUI:NewSubRegion('tint', { ColorMode = 'dispel', Solid = true, Color = { 1, 1, 1, 1 } }),

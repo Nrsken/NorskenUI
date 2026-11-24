@@ -24,6 +24,8 @@ local CopyTable = CopyTable
 local wipe = wipe
 local GetSpellTexture = C_Spell.GetSpellTexture
 
+local AuraFilters = AuraUtil.AuraFilters
+
 local PAGE = 'unitFramesIndicators'
 local NEW = 'new'
 local PRESETS_SECTION = 'band:presets'
@@ -277,7 +279,7 @@ local function IndicatorIcon(spec)
         return GetSpellTexture(lowest)
     end
 
-    return GetSpellTexture(trigger.Base == AuraUtil.AuraFilters.Harmful and DEBUFF_ICON_SPELL or BUFF_ICON_SPELL)
+    return GetSpellTexture(trigger.Base == AuraFilters.Harmful and DEBUFF_ICON_SPELL or BUFF_ICON_SPELL)
 end
 
 ---@param key string

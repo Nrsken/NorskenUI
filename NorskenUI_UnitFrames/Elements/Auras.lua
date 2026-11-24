@@ -54,8 +54,7 @@ end
 
 oUF:AddElement('NRSKNAuras', Update, Enable, Disable)
 
----Reapply every unit frame's aura filters, picking up triggers added or removed.
----Wired to the AuraFilters callback in Core.lua.
+---Reapply every unit frame's aura filters when an AuraTriggers callback says a trigger changed
 function UF:ReapplyAuraFilters()
     for _, frame in pairs(UF.frames) do
         for _, holder in pairs(frame.Auras or {}) do

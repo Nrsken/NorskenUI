@@ -13,6 +13,8 @@ local ipairs = ipairs
 local setmetatable = setmetatable
 local Apply = NRSKNUI.Enum.Apply
 
+local AuraFilters = AuraUtil.AuraFilters
+
 -- sectionKey is the mini sidebar item each kind hangs off on a unit page.
 local KINDS = {
     { kind = 'Buffs',   sectionKey = 'aurabuffs',   title = L['Aura Buffs'],   label = L['Buffs'],   harmful = false },
@@ -87,7 +89,7 @@ end
 -- Trigger Tab
 local function BuildTriggerTab(page, def, cfg, unit, ctx)
     cfg.Trigger = cfg.Trigger or NRSKNUI.AuraTriggers:New({
-        Base = def.harmful and AuraUtil.AuraFilters.Harmful or AuraUtil.AuraFilters.Helpful,
+        Base = def.harmful and AuraFilters.Harmful or AuraFilters.Helpful,
     })
 
     -- no Unit row: the frame this display sits on decides the unit
