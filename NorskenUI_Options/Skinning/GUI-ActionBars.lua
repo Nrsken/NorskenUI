@@ -6,8 +6,6 @@ local ACB = NRSKNUI:GetModule('ActionBars', true)
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
 local Theme = NRSKNUI.Theme
-local ToTenths = NRSKNUI.Pixel.ToTenths
-local PixelStepper = NRSKNUI.Pixel.PixelStepper
 local rowH = Theme.rowHeight
 local rowHL = Theme.rowHeightLast
 
@@ -438,52 +436,11 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
     end
 
     -- Card 3: Position
-    local positionCard = page:Card(L['Position'], 'bar')
-    local anchorRow = positionCard:Row(rowH)
-    local anchorDropdown = anchorRow:Dropdown(L['Screen Anchor'], {
-        width = 1,
-        options = anchorOptions,
-        value = barDB.Position.AnchorPoint,
-        callback = function(key)
-            barDB.Position.AnchorPoint = key; ApplyBar(barKey)
-        end,
-    })
-
-    positionCard:Separator()
-
-    local stepper = PixelStepper()
-    local offsetRow = positionCard:Row(rowHL, 0)
-    local xSlider = offsetRow:Slider(L['X Offset'], {
-        width = 0.5,
-        min = -2000,
-        max = 2000,
-        step = 0.1,
-        stepper = stepper,
-        value = barDB.Position.XOffset,
-        callback = function(val)
-            barDB.Position.XOffset = ToTenths(val)
-            ApplyBar(barKey)
-        end,
-    })
-    local ySlider = offsetRow:Slider(L['Y Offset'], {
-        width = 0.5,
-        min = -2000,
-        max = 2000,
-        step = 0.1,
-        stepper = stepper,
-        value = barDB.Position.YOffset,
-        callback = function(val)
-            barDB.Position.YOffset = ToTenths(val)
-            ApplyBar(barKey)
-        end,
-    })
-
-    -- Silent, the sliders are being told what the anchor drag already wrote and applied.
-    positionCard:OnExternalRefresh(function()
-        anchorDropdown:SetValue(barDB.Position.AnchorPoint, true)
-        xSlider:SetValueSilent(barDB.Position.XOffset)
-        ySlider:SetValueSilent(barDB.Position.YOffset)
-    end)
+    page:PositionCard({
+        db = barDB,
+        showAnchorFrameType = false,
+        onChangeCallback = function() ApplyBar(barKey) end,
+    }, 'bar')
 
     -- Card 4: Mouseover
     local mouseoverCard = page:Card(L['Mouseover'], 'bar')

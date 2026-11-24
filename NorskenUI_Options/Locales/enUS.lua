@@ -799,7 +799,6 @@ L['Grow Left'] = true
 L['Grow Right'] = true
 L['Flyout Direction'] = true
 L['Auto'] = true
-L['Screen Anchor'] = true
 L['Mouseover'] = true
 L['Use Global Mouseover Settings'] = true
 L['Enable Mouseover'] = true
