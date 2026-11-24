@@ -4,6 +4,7 @@ if not C_AddOns.IsAddOnLoaded('NorskenUI_Skinning') then return end
 ---@class Skinning
 local Skinning = NRSKNUI:GetModule('Skinning', true)
 local L = NRSKNUI.Libs.AL
+local Apply = NRSKNUI.Enum.Apply
 local GUI = NRSKNUI.GUI
 local Theme = NRSKNUI.Theme
 local rowH = Theme.rowHeight
@@ -47,11 +48,12 @@ local fontSizes = {
     { label = L['Search Box'], dbKey = 'FontEditBoxSize' },
 }
 
-local function ApplySettings()
-    if Skinning then Skinning:ApplySettings() end
+---@param part NorskenCore.Apply
+local function ApplySettings(part)
+    Skinning:ApplySettings(part)
 end
 
--- General Settings Tab.
+-- General Settings Tab
 local function BuildGeneralSettingsTab(page, db)
     page:SetCondition('customAccent', function() return db.General.AccentMode == 'custom' end)
 
@@ -60,7 +62,7 @@ local function BuildGeneralSettingsTab(page, db)
         db = db.General,
         title = L['Frame Colors'],
         backdropKey = 'BackgroundColor',
-        onChangeCallback = ApplySettings,
+        onChangeCallback = function() ApplySettings(Apply.Color) end,
     })
 
     -- Card 2: Skin Colors
@@ -70,14 +72,16 @@ local function BuildGeneralSettingsTab(page, db)
         width = 0.5,
         value = db.General.WidgetBorderColor,
         callback = function(r, g, b, a)
-            db.General.WidgetBorderColor = { r, g, b, a }; ApplySettings()
+            db.General.WidgetBorderColor = { r, g, b, a }
+            ApplySettings(Apply.Color)
         end,
     })
     widgetRow:ColorPicker(L['Widget Background Color'], {
         width = 0.5,
         value = db.General.WidgetBackgroundColor,
         callback = function(r, g, b, a)
-            db.General.WidgetBackgroundColor = { r, g, b, a }; ApplySettings()
+            db.General.WidgetBackgroundColor = { r, g, b, a }
+            ApplySettings(Apply.Color)
         end,
     })
 
@@ -86,7 +90,8 @@ local function BuildGeneralSettingsTab(page, db)
         width = 1,
         value = db.General.WidgetGlowColor,
         callback = function(r, g, b, a)
-            db.General.WidgetGlowColor = { r, g, b, a }; ApplySettings()
+            db.General.WidgetGlowColor = { r, g, b, a }
+            ApplySettings(Apply.Color)
         end,
     })
 
@@ -100,7 +105,7 @@ local function BuildGeneralSettingsTab(page, db)
         tooltip = L['Color used for the highlights and accents on the skinned frames.'],
         callback = function(key)
             db.General.AccentMode = key
-            ApplySettings()
+            ApplySettings(Apply.Color)
             page:Refresh()
         end,
     })
@@ -109,12 +114,13 @@ local function BuildGeneralSettingsTab(page, db)
         conditions = { 'customAccent' },
         value = db.General.CustomAccentColor,
         callback = function(r, g, b, a)
-            db.General.CustomAccentColor = { r, g, b, a }; ApplySettings()
+            db.General.CustomAccentColor = { r, g, b, a }
+            ApplySettings(Apply.Color)
         end,
     })
 end
 
--- Frames Tab.
+-- Frames Tab
 ---@param card any Card the toggles are laid into, four per row
 ---@param specs table[] { key, label } pairs keyed under db.Frames
 local function BuildToggleCard(card, db, specs)
@@ -132,7 +138,7 @@ local function BuildToggleCard(card, db, specs)
                 callback = function(checked)
                     db.Frames[spec.key] = checked
                     if checked then
-                        ApplySettings()
+                        ApplySettings(Apply.All)
                     else
                         NRSKNUI:CreateReloadPrompt(format(L['Restoring the default %s requires a reload to take full effect.'], spec.label))
                     end
@@ -147,14 +153,14 @@ local function BuildFramesTab(page, db)
     BuildToggleCard(page:Card(L['Addons'], 'all'), db, ADDON_TOGGLES)
 end
 
--- Font Settings Tab.
+-- Font Settings Tab
 local function BuildFontSettingsTab(page, db)
     page:FontSettingsCard({
         db = db,
         fontSizes = fontSizes,
         fontSizeRange = { 8, 24 },
         includeSoftOutline = false,
-        onChangeCallback = ApplySettings,
+        onChangeCallback = function() ApplySettings(Apply.Text) end,
         globalOverride = {},
     })
 end
@@ -183,10 +189,10 @@ GUI:RegisterPage('frameSkins', {
     end,
 })
 
--- the skins come off the frames only with a reload
+-- The skins come off the frames only with a reload
 NRSKNUI.ModuleHeader:OnToggle('Skinning', function(enabled)
     if enabled then
-        ApplySettings()
+        ApplySettings(Apply.All)
         return
     end
     NRSKNUI:CreateReloadPrompt(L['Restoring the default frames requires a reload to take full effect.'])
