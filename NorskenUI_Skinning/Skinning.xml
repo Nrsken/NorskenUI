@@ -3,6 +3,7 @@
 
     <Script file='Init.lua' />
     <Script file='Defaults.lua' />
+    <Script file='Migrations.lua' />
     <Include file="FrameSkins\FrameSkins.xml" />
     <Include file="BlizzardMouseover\BlizzardMouseover.xml" />
 

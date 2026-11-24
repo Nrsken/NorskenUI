@@ -1656,6 +1656,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar1.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar1.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar1.TextVisibility
 ---@field TotalButtons number
@@ -1678,7 +1679,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar1.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -1719,6 +1721,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar2.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar2.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar2.TextVisibility
 ---@field TotalButtons number
@@ -1741,7 +1744,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar2.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -1782,6 +1786,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar3.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar3.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar3.TextVisibility
 ---@field TotalButtons number
@@ -1804,7 +1809,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar3.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -1845,6 +1851,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar4.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar4.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar4.TextVisibility
 ---@field TotalButtons number
@@ -1867,7 +1874,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar4.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -1908,6 +1916,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar5.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar5.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar5.TextVisibility
 ---@field TotalButtons number
@@ -1930,7 +1939,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar5.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -1971,6 +1981,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar6.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar6.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar6.TextVisibility
 ---@field TotalButtons number
@@ -1993,7 +2004,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar6.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -2034,6 +2046,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar7.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar7.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar7.TextVisibility
 ---@field TotalButtons number
@@ -2056,7 +2069,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar7.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -2097,6 +2111,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar8.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar8.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar8.TextVisibility
 ---@field TotalButtons number
@@ -2119,7 +2134,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.Bar8.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -2159,6 +2175,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.PetBar.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.PetBar.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.PetBar.TextVisibility
 ---@field TotalButtons number
@@ -2181,7 +2198,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.PetBar.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 
@@ -2221,6 +2239,7 @@
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.Skinning.ActionBars.Bars.StanceBar.Position
 ---@field Spacing number
+---@field Strata string
 ---@field TextPositions NRSKNUI.DBProfile.Skinning.ActionBars.Bars.StanceBar.TextPositions
 ---@field TextVisibility NRSKNUI.DBProfile.Skinning.ActionBars.Bars.StanceBar.TextVisibility
 ---@field TotalButtons number
@@ -2243,7 +2262,8 @@
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars.StanceBar.Position
 ---@field [string] any
----@field AnchorPoint string
+---@field AnchorFrom string
+---@field AnchorTo string
 ---@field XOffset number
 ---@field YOffset number
 

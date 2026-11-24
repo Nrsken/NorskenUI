@@ -163,9 +163,6 @@ local function BuildBarConfig(barKey, barDB, globalMouseover)
         totalButtons = barDB.TotalButtons or 12,
         point = point,
         buttonsPerLine = barDB.ButtonsPerLine or 12,
-        anchorPoint = barDB.Position and barDB.Position.AnchorPoint or "BOTTOM",
-        x = barDB.Position and barDB.Position.XOffset or 0,
-        y = barDB.Position and barDB.Position.YOffset or 0,
         enabled = barDB.Enabled ~= false,
         mouseover = {
             enabled = mouseoverEnabled,
@@ -773,7 +770,7 @@ end
 
 -- Calculate auto flyout direction based on bar position
 ---@param container Frame?
----@param anchorPoint string? the bar's anchor point, e.g. 'BOTTOMLEFT'
+---@param anchorPoint string? the screen point the bar hangs from
 ---@return string direction
 local function CalculateAutoFlyoutDirection(container, anchorPoint)
     if not container then return "UP" end
@@ -802,8 +799,8 @@ local function GetEffectiveFlyoutDirection(barKey, container)
 
     local direction = barDB.FlyoutDirection or "AUTO"
     if direction == "AUTO" then
-        local anchorPoint = barDB.Position and barDB.Position.AnchorPoint or "BOTTOM"
-        return CalculateAutoFlyoutDirection(container, anchorPoint)
+        -- The screen edge it hangs from
+        return CalculateAutoFlyoutDirection(container, barDB.Position.AnchorTo)
     end
     return direction
 end
@@ -812,41 +809,6 @@ end
 local function SetButtonFlyoutDirection(button, direction)
     if not button or NRSKNUI:InCombat() then return end
     button:SetAttribute("flyoutDirection", direction)
-end
-
--- Apply edge-relative position to a frame
--- Uses BOTTOMLEFT anchoring internally for pixel-perfect positioning
-local function ApplyEdgePosition(frame, anchorPoint, xOffset, yOffset)
-    local screenWidth = math.floor(UIParent:GetWidth() + 0.5)
-    local screenHeight = math.floor(UIParent:GetHeight() + 0.5)
-    local frameWidth, frameHeight = frame:GetSize()
-    frameWidth = math.floor(frameWidth + 0.5)
-    frameHeight = math.floor(frameHeight + 0.5)
-
-    -- Convert edge-relative anchor to absolute BOTTOMLEFT position
-    local left, bottom
-
-    -- Calculate horizontal position
-    if anchorPoint:find("LEFT") then
-        left = xOffset
-    elseif anchorPoint:find("RIGHT") then
-        left = screenWidth + xOffset - frameWidth
-    else
-        left = math.floor(screenWidth / 2) + xOffset - math.floor(frameWidth / 2)
-    end
-
-    -- Calculate vertical position
-    if anchorPoint:find("BOTTOM") then
-        bottom = yOffset
-    elseif anchorPoint:find("TOP") then
-        bottom = screenHeight + yOffset - frameHeight
-    else
-        bottom = math.floor(screenHeight / 2) + yOffset - math.floor(frameHeight / 2)
-    end
-
-    -- whole units aren't whole pixels below scale 1
-    frame:ClearAllPoints()
-    frame:NCSetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom)
 end
 
 -- Position backdrop using raw SetPoint with integer pixel values
@@ -900,17 +862,10 @@ local function SkinBar(cfg)
     -- Reused, re-enabling the module would otherwise leave the first container behind, still shown.
     local containerName = "NRSKNUI_" .. cfg.name .. "_Container"
     local container = _G[containerName] or CreateFrame("Frame", containerName, UIParent)
-    container:SetRolesets("actionBars")
-    container:NCDisablePixelSnap()
-    container:SetFrameStrata("LOW")
+    container:SetRolesets('actionBars')
     container:SetSize(containerWidth, containerHeight)
     cfg.nrsknui_container = container
-
-    -- Position using edge-relative anchoring for resolution independence
-    local anchorPoint = cfg.anchorPoint or "BOTTOM"
-    local xOffset = cfg.x or 0
-    local yOffset = cfg.y or 0
-    ApplyEdgePosition(container, anchorPoint, xOffset, yOffset)
+    container:NCApplyPosition(cfg.dbReference)
 
     -- Mouseover settings
     local mouseoverEnabled = cfg.mouseover and cfg.mouseover.enabled
@@ -1472,12 +1427,9 @@ function ACB:UpdateBarPosition(barKey)
     local barDB, container = GetBarData(barKey)
     if not barDB or not container then return end
 
-    -- Use edge-relative positioning for resolution independence
-    local anchorPoint = barDB.Position and barDB.Position.AnchorPoint or "BOTTOM"
-    local x = barDB.Position and barDB.Position.XOffset or 0
-    local y = barDB.Position and barDB.Position.YOffset or 0
-
-    ApplyEdgePosition(container, anchorPoint, x, y)
+    container:NCApplyPosition(barDB)
+    -- Auto picks its side from the screen point the bar hangs from
+    self:UpdateBarFlyoutDirection(barKey)
 end
 
 -- Update all bar positions
@@ -1563,6 +1515,8 @@ function ACB:UpdateBarLayout(barKey)
     local containerWidth = columns * buttonSize + (columns - 1) * buttonSpacing
     local containerHeight = rows * buttonSize + (rows - 1) * buttonSpacing
     container:SetSize(containerWidth, containerHeight)
+    -- A profile switch places the bar before sizing it, so the grid point is worked out again
+    container:NCRefreshGridPoint()
 
     -- Track for relative positioning
     local lastBackdrop = nil
