@@ -11,7 +11,6 @@ L['Mouseover Highlight'] = true
 -- NRSKNUI.FontOutlines
 L['Target of Target'] = true
 L['Focus Target'] = true
-L['Pet'] = true
 L['Pet Target'] = true
 L['Boss Frames'] = true
 L['Raid 1'] = true

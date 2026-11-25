@@ -11,7 +11,6 @@ L['Mouseover Highlight'] = "Mouseover-Hervorhebung"
 -- NRSKNUI.FontOutlines
 L['Target of Target'] = "Ziel des Ziels"
 L['Focus Target'] = "Fokusziel"
-L['Pet'] = "Begleiter"
 L['Pet Target'] = "Begleiterziel"
 L['Boss Frames'] = "Bossfenster"
 L['Raid 1'] = "Schlachtzug 1"
