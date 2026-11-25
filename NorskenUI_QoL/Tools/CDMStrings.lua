@@ -7,8 +7,6 @@ local Theme = NRSKNUI.Theme
 
 local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
 local GetSpecializationInfoByID = GetSpecializationInfoByID
-local GetSpecializationInfo = GetSpecializationInfo
-local GetSpecialization = GetSpecialization
 local GetServerTime = GetServerTime
 local pairs, ipairs = pairs, ipairs
 local GetRealmName = GetRealmName
@@ -24,6 +22,8 @@ local pcall = pcall
 local type = type
 local next = next
 
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
 local GetClassInfo = C_CreatureInfo.GetClassInfo
 local LoadAddOn = C_AddOns.LoadAddOn
 

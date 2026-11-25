@@ -13,8 +13,9 @@ local sort = table.sort
 local rad = math.rad
 local strtrim = strtrim
 local GetNumSpecializations = GetNumSpecializations
-local GetSpecializationInfo = GetSpecializationInfo
-local GetSpecialization = GetSpecialization
+
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
 
 local BUTTON_ROW_HEIGHT = 30
 local SPEC_ROW_HEIGHT = 30

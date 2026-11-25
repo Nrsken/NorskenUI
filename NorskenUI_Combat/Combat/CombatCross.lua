@@ -3,11 +3,11 @@ local NRSKNUI = _G.NorskenUI
 ---@class CombatCrossModule
 local CombatCross = NRSKNUI:GetModule('CombatCross')
 
-local GetSpecializationInfo = GetSpecializationInfo
-local GetSpecialization = GetSpecialization
 local CreateFrame = CreateFrame
 local unpack = unpack
 
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
 local EnableSpellRangeCheck = C_Spell.EnableSpellRangeCheck
 local IsSpellInRange = C_Spell.IsSpellInRange
 local SpellHasRange = C_Spell.SpellHasRange
