@@ -80,7 +80,6 @@
 ---@field ButtonMixin SkinnedButtonMixin the shared button mixin, set in Widgets/Button.lua
 ---@field PlaceMerchantAltCurrency fun() for Vendor after it refills the merchant slots
 ---@field SkinMerchantSlot fun(self: SkinningModule, item: MerchantItemTemplate) Vendor's extra slots
----@class PetTextsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class PlayerAurasModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field Looks table<string, table> each frame's starting texts and border
 ---@field displays table<string, AuraDisplay> by kind
@@ -171,7 +170,6 @@
 ---@field Tooltips TooltipsModule
 ---@field Minimap MinimapModule
 ---@field Skinning SkinningModule
----@field PetTexts PetTextsModule
 ---@field PlayerAuras PlayerAurasModule
 ---@field CombatTimer CombatTimerModule
 ---@field RangeChecker RangeCheckerModule
@@ -223,7 +221,6 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "CursorCircle", silent?: boolean): CombatCursorModule
 ---@overload fun(self: NorskenUI, name: "UnitFrames", silent?: boolean): UnitFramesModule
 ---@overload fun(self: NorskenUI, name: "PlayerAuras", silent?: boolean): PlayerAurasModule
----@overload fun(self: NorskenUI, name: "PetTexts", silent?: boolean): PetTextsModule
 ---@overload fun(self: NorskenUI, name: "FocusCastbar", silent?: boolean): FocusCastbarModule
 ---@overload fun(self: NorskenUI, name: "CharacterPanel", silent?: boolean): CharacterPanelModule
 ---@overload fun(self: NorskenUI, name: "CDM", silent?: boolean): CDMModule
@@ -270,7 +267,6 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "CursorCircle", ...: string): CombatCursorModule
 ---@overload fun(self: NorskenUI, name: "UnitFrames", ...: string): UnitFramesModule
 ---@overload fun(self: NorskenUI, name: "PlayerAuras", ...: string): PlayerAurasModule
----@overload fun(self: NorskenUI, name: "PetTexts", ...: string): PetTextsModule
 ---@overload fun(self: NorskenUI, name: "FocusCastbar", ...: string): FocusCastbarModule
 ---@overload fun(self: NorskenUI, name: "CharacterPanel", ...: string): CharacterPanelModule
 ---@overload fun(self: NorskenUI, name: "CDM", ...: string): CDMModule

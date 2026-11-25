@@ -60,9 +60,6 @@ L['<1m'] = true
 L['Eating'] = true
 L['Missing Targeted Buffs'] = true
 
--- PetTexts
-L['Pet Texts'] = true
-
 -- RerollKeystone
 L['NEW KEY'] = true
 L['REROLL KEY?'] = true

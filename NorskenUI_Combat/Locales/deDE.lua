@@ -60,9 +60,6 @@ L['<1m'] = "<1m"
 L['Eating'] = "Isst"
 L['Missing Targeted Buffs'] = "Fehlende gezielte Buffs"
 
--- PetTexts
-L['Pet Texts'] = "Begleitertexte"
-
 -- RerollKeystone
 L['NEW KEY'] = "NEUER SCHLÜSSEL"
 L['REROLL KEY?'] = "SCHLÜSSEL NEU WÜRFELN?"

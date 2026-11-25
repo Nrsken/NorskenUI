@@ -11,7 +11,6 @@
 Locales\Locales.xml
 Combat\Combat.xml
 Alerts\Alerts.xml
-ClassUtility\ClassUtility.xml
 Dungeons\Dungeons.xml
 BigWigsTimers\BigWigsTimers.xml
 MissingBuffs\MissingBuffs.xml

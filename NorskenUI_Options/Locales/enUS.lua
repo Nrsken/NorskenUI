@@ -54,7 +54,6 @@ L['Tools'] = true
 L['Displays'] = true
 L['Blizzard Enhancements'] = true
 L['Alerts'] = true
-L['Class Utility'] = true
 L['CVars'] = true
 
 -- Global Page / UI Scale
@@ -239,16 +238,6 @@ L['Whether you have the buff.'] = true
 L['Whether you carry one in your bags.'] = true
 L['Whether the weapon has an oil or stone on it.'] = true
 L['Only during a ready check.'] = true
-
--- Pet Status Texts
-L['Dead Color'] = true
-L['Missing Color'] = true
-L['Passive Color'] = true
-L['Pet Dead Text'] = true
-L['Pet Missing Text'] = true
-L['Pet Passive Text'] = true
-L['Pet Status Texts'] = true
-L['State Settings'] = true
 
 -- XP Bar
 L['Bar Height'] = true
@@ -1048,10 +1037,6 @@ L['Needs a %s in the group'] = true
 L['Not with %s'] = true
 
 -- Pages / New
-
--- PetTexts
-L['Demo Warlock Wrong Pet Text'] = true
-L['Wrong Color'] = true
 
 -- Sidebar
 L['CDM Profile Backup'] = true

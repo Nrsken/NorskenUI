@@ -33,7 +33,6 @@
 - **External Tracking** - Track external defensives cast on you
 
 ### Class Utilities
-- **Pet Texts** - Warning for missing, passive, or dead pets
 - **Gateway Usable** - Shows when Warlock gateway is usable
 - **Totem Tracker** - Totem tracker icons
 - **Burning Rush** - Icon when Burning Rush is active

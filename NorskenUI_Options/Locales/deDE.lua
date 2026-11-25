@@ -54,7 +54,6 @@ L['Tools'] = "Werkzeuge"
 L['Displays'] = "Anzeigen"
 L['Blizzard Enhancements'] = "Blizzard-Verbesserungen"
 L['Alerts'] = "Warnungen"
-L['Class Utility'] = "Klassenhilfen"
 L['CVars'] = "CVars"
 
 -- Global Page / UI Scale
@@ -239,16 +238,6 @@ L['Whether you have the buff.'] = "Ob du den Buff hast."
 L['Whether you carry one in your bags.'] = "Ob du einen davon in den Taschen hast."
 L['Whether the weapon has an oil or stone on it.'] = "Ob auf der Waffe ein Öl oder Stein ist."
 L['Only during a ready check.'] = "Nur während eines Bereitschaftschecks."
-
--- Pet Status Texts
-L['Dead Color'] = "Farbe: Tot"
-L['Missing Color'] = "Farbe: Fehlt"
-L['Passive Color'] = "Farbe: Passiv"
-L['Pet Dead Text'] = "Text: Begleiter tot"
-L['Pet Missing Text'] = "Text: Begleiter fehlt"
-L['Pet Passive Text'] = "Text: Begleiter passiv"
-L['Pet Status Texts'] = "Begleiter-Statustexte"
-L['State Settings'] = "Statuseinstellungen"
 
 -- XP Bar
 L['Bar Height'] = "Balkenhöhe"
@@ -1046,10 +1035,6 @@ L['Needs a %s in the group'] = "Benötigt einen %s in der Gruppe"
 L['Not with %s'] = "Nicht mit %s"
 
 -- Pages / New
-
--- PetTexts
-L['Demo Warlock Wrong Pet Text'] = "Text bei falschem Begleiter (Dämonologie)"
-L['Wrong Color'] = "Fehlerfarbe"
 
 -- Sidebar
 L['CDM Profile Backup'] = "CDM-Profilsicherung"
