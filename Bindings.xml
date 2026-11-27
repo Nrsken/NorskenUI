@@ -5,4 +5,13 @@
     <Binding name="NORSKENUI_ANCHORS" category="BINDING_HEADER_NORSKENUI">
         NorskenUI.Anchors:Toggle()
     </Binding>
+    <Binding name="NORSKENUI_RELOAD" category="BINDING_HEADER_NORSKENUI">
+        ReloadUI()
+    </Binding>
+    <Binding name="NORSKENUI_ACTIONBAR_MOUSEOVER" category="BINDING_HEADER_NORSKENUI">
+        local actionBars = NorskenUI:GetModule('ActionBars', true)
+        if actionBars then
+            actionBars:ToggleMouseover()
+        end
+    </Binding>
 </Bindings>

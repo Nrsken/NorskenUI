@@ -12,6 +12,8 @@ NRSKNUI:RegisterCommands({ '/nui', '/norskenui' }, {
 NRSKNUI:RegisterBindings({
     NORSKENUI_TOGGLE = 'Toggle Options',
     NORSKENUI_ANCHORS = 'Toggle Anchors',
+    NORSKENUI_RELOAD = 'Reload UI',
+    NORSKENUI_ACTIONBAR_MOUSEOVER = 'Toggle Action Bar Mouseover',
 })
 
 -- /rl instead of /reload
