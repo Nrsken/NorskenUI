@@ -249,7 +249,7 @@ function QuestTracker:CreateWindow()
     empty:NCSetPoint('LEFT', window, 'TOPLEFT', PADDING + TEXT_INSET, -BARS_Y - BAR_HEIGHT / 2)
     empty:SetTextColor(Theme.textSecondary[1], Theme.textSecondary[2], Theme.textSecondary[3], 1)
     StyleText(empty, 'small')
-    empty:SetText(L['No quests tracked yet, add them in the settings.'])
+    empty:SetText(L['No quests tracked yet.'])
     window.empty = empty
 
     window.bars = {}
