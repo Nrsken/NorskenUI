@@ -31,6 +31,14 @@ local GetGuildBankWithdrawMoney = GetGuildBankWithdrawMoney
 local SellAllJunkItems = C_MerchantFrame.SellAllJunkItems
 local GetNumJunkItems = C_MerchantFrame.GetNumJunkItems
 
+-- Group invite APIs
+local StaticPopup_FindVisible = StaticPopup_FindVisible
+local IsGuildMember = IsGuildMember
+local AcceptGroup = AcceptGroup
+
+local GetAccountInfoByGUID = C_BattleNet.GetAccountInfoByGUID
+local IsFriend = C_FriendList.IsFriend
+
 -- Quest APIs
 local IsQuestCompletable = IsQuestCompletable
 local GetNumQuestChoices = GetNumQuestChoices
@@ -290,6 +298,28 @@ function Automation:MERCHANT_SHOW()
             end
         end
     end
+end
+
+function Automation:PARTY_INVITE_REQUEST(_, _, isTank, isHealer, isDamage, _, _, inviterGUID, questSessionActive)
+    if NRSKNUI:IsFullyRestricted() then return end
+    if self:IsOverrideActive() then return end
+
+    -- Role and quest session invites open their own popups
+    if isTank or isHealer or isDamage or questSessionActive then return end
+
+    local isFriend = GetAccountInfoByGUID(inviterGUID) or IsFriend(inviterGUID)
+    local fromFriend = self.db.AutoAcceptInvitesFriends and isFriend
+    local fromGuild = self.db.AutoAcceptInvitesGuild and IsGuildMember(inviterGUID)
+    if not fromFriend and not fromGuild then return end
+
+    AcceptGroup()
+
+    -- The popup declines on hide unless it was accepted
+    local dialog = StaticPopup_FindVisible('PARTY_INVITE')
+    if dialog then
+        dialog.inviteAccepted = 1
+    end
+    StaticPopup_Hide('PARTY_INVITE')
 end
 
 function Automation:LOOT_READY()
@@ -641,6 +671,8 @@ function Automation:SetupEvents()
     self:ToggleEvent('PLAY_MOVIE', self.db.SkipCinematics)
     self:ToggleEvent('MERCHANT_SHOW', self.db.AutoSellJunk or self.db.AutoRepair)
     self:ToggleEvent('LOOT_READY', self.db.AutoLoot and self.db.FastLoot)
+    self:ToggleEvent('PARTY_INVITE_REQUEST', self.db.AutoAcceptInvites
+        and (self.db.AutoAcceptInvitesFriends or self.db.AutoAcceptInvitesGuild))
     self:ToggleEvent('GOSSIP_SHOW', self.db.AutoCompleteQuest or anyAccept or self.db.AutoBonusRollQuest or self.db.AutoQuestGossip)
     self:ToggleEvent('GOSSIP_CLOSED', self.db.AutoQuestGossip)
     self:ToggleEvent('QUEST_GREETING', self.db.AutoCompleteQuest or anyAccept)

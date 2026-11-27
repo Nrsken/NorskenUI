@@ -134,6 +134,40 @@ local function BuildGroupFinderSettingsTab(page, db)
             ApplySettings()
         end
     })
+
+    local invitesCard = page:Card(L['Group Invites'], 'all')
+    local invitesRow = invitesCard:Row(rowH)
+    invitesRow:Checkbox(L['Auto Accept Group Invites'] .. ' ' .. overrideTag, {
+        width = 1,
+        value = db.AutoAcceptInvites,
+        callback = function(checked)
+            db.AutoAcceptInvites = checked
+            ApplySettings()
+            page:Refresh()
+        end
+    })
+
+    local invitesFromRow = invitesCard:Row(rowHL, 0)
+    invitesFromRow:Checkbox(L['From Friends'], {
+        width = 0.5,
+        value = db.AutoAcceptInvitesFriends,
+        tooltip = L['Battle.net and character friends.'],
+        conditions = { 'autoAcceptInvites' },
+        callback = function(checked)
+            db.AutoAcceptInvitesFriends = checked
+            ApplySettings()
+        end
+    })
+
+    invitesFromRow:Checkbox(L['From Guild Members'], {
+        width = 0.5,
+        value = db.AutoAcceptInvitesGuild,
+        conditions = { 'autoAcceptInvites' },
+        callback = function(checked)
+            db.AutoAcceptInvitesGuild = checked
+            ApplySettings()
+        end
+    })
 end
 
 -- Convenience Settings Tab.
@@ -287,6 +321,7 @@ GUI:RegisterPage('automation', {
         page:SetCondition('bonusRollQuest', function() return db.AutoBonusRollQuest end)
         page:SetCondition('autoRepair', function() return db.AutoRepair end)
         page:SetCondition('autoLoot', function() return db.AutoLoot end)
+        page:SetCondition('autoAcceptInvites', function() return db.AutoAcceptInvites end)
 
         if tabId == 'general' then
             BuildGeneralSettingsTab(page, db)

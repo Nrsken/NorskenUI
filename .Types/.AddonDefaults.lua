@@ -740,6 +740,9 @@
 ---@field [string] any
 ---@field AutoAcceptDaily boolean
 ---@field AutoAcceptEvent boolean
+---@field AutoAcceptInvites boolean
+---@field AutoAcceptInvitesFriends boolean
+---@field AutoAcceptInvitesGuild boolean
 ---@field AutoAcceptRegular boolean
 ---@field AutoAcceptWeekly boolean
 ---@field AutoBonusRollMode string
