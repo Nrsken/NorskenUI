@@ -85,14 +85,5 @@ function PlayerAuras:UpgradeSavedProfiles(db)
         end
     end
 
-    -- a release save holds it in the profile, a newer one in the namespace
-    for _, profile in pairs(db.profiles) do
-        if profile[self.dbKey] then
-            Upgrade(profile[self.dbKey])
-        end
-    end
-    local saved = db.sv.namespaces and db.sv.namespaces[self.moduleName]
-    for _, data in pairs(saved and saved.profiles or {}) do
-        Upgrade(data)
-    end
+    NRSKNUI:UpgradeEachSave(db, self, Upgrade)
 end

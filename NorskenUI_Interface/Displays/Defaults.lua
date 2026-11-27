@@ -356,17 +356,13 @@ FocusCastbar.Defaults = {
     },
 
     -- Important Spell Glow
-    ImportantGlow = {
-        GlowEnabled = true,
-        GlowType = "pixel",
-        GlowColor = { 1, 0.8, 0, 1 },
-        GlowLines = 8,
-        GlowFrequency = 0.25,
-        GlowLength = 18,
-        GlowThickness = 2,
-        GlowBorder = true,
-        GlowScale = 1,
-    },
+    ImportantGlow = NRSKNUI:NewGlowSettings({
+        Enabled = true,
+        Type = 'pixel',
+        ColorMode = 'custom',
+        Color = { 1, 0.8, 0, 1 },
+        Length = 18,
+    }),
 }
 
 local RangeChecker = NRSKNUI:GetModule('RangeChecker')

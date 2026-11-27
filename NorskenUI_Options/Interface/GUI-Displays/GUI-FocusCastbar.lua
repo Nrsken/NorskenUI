@@ -209,7 +209,9 @@ local function BuildGlowSettingsTab(page, db)
         db = db.ImportantGlow,
         glowTypes = { 'pixel', 'autocast' },
         onChangeCallback = function()
-            if FocusCastbar then FocusCastbar:ResetGlow() end
+            if FocusCastbar then
+                FocusCastbar:ResetGlow()
+            end
             ApplySettings()
         end,
     })

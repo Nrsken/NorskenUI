@@ -1,8 +1,9 @@
 ---@class NorskenUI
 local NRSKNUI = _G.NorskenUI
 
-local CopyTable = CopyTable
+local gmatch = string.gmatch
 local tinsert = table.insert
+local CopyTable = CopyTable
 local ipairs = ipairs
 local pairs = pairs
 
@@ -103,6 +104,67 @@ function NRSKNUI:UpgradeDispelBorders(subRegions)
         end
         i = i + 1
     end
+end
+
+---Run upgrade on every saved copy of a module's settings: in the profile at its old path for a
+---release save, in its namespace for a newer one, role sets included
+---@param db NRSKNUI.DBObject
+---@param module table
+---@param upgrade fun(settings: table)
+function NRSKNUI:UpgradeEachSave(db, module, upgrade)
+    local path = module.dbKey or module.moduleName
+    for _, profile in pairs(db.profiles) do
+        local settings = profile
+        for key in gmatch(path, '[^.]+') do
+            settings = settings[key]
+            if not settings then break end
+        end
+        if settings then
+            upgrade(settings)
+        end
+    end
+
+    local saved = db.sv.namespaces and db.sv.namespaces[module.moduleName]
+    if not saved or not saved.profiles then return end
+
+    for _, settings in pairs(saved.profiles) do
+        upgrade(settings)
+    end
+end
+
+-- A glow's keys when they sat flat beside its module's other settings
+---@type NorskenCore.GlowKey[]
+local OLD_GLOW_KEYS = {
+    'Enabled', 'Type', 'Color', 'Lines', 'Frequency', 'Length', 'Thickness', 'Border', 'Scale', 'StartAnim',
+    'Duration', 'XOffset', 'YOffset',
+}
+
+---A glow saved as flat Glow keys moves into its own table (2026-11), which Core's glow reads.
+---Read off the save, so it runs once. Only what the save holds moves, the rest is the defaults'.
+---@param from table holds GlowEnabled, GlowType and the rest
+---@param to table? the glow table, made when from holds a key and to is nil
+---@return table? glow to, nil when there was nothing to move into a new one
+function NRSKNUI:UpgradeFlatGlow(from, to)
+    local lines = from.GlowLines
+    for _, key in ipairs(OLD_GLOW_KEYS) do
+        local value = from['Glow' .. key]
+        if value ~= nil then
+            to = to or {}
+            to[key] = value
+            from['Glow' .. key] = nil
+            -- LibCustomGlow's proc glow is Core's modern one and an old color was always a picked one
+            if key == 'Type' and value == 'proc' then
+                to.Type = 'modern'
+            elseif key == 'Color' then
+                to.ColorMode = 'custom'
+            end
+        end
+    end
+    -- LibCustomGlow's autocast read its sparkles from the same N as the pixel lines
+    if lines and to.Type == 'autocast' then
+        to.Particles = lines
+    end
+    return to
 end
 
 ---Texts saved before a text chose its colours (2026-11) always drew the shared Duration Text

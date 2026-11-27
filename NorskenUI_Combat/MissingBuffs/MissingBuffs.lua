@@ -31,7 +31,6 @@ local COMBAT_TICK = 3
 local PREVIEW_REMAINING = 300
 local INSTANCE_ENTRY_DURATION = 30
 local READY_CHECK_DURATION = 15
-local GLOW_KEY = 'NRSKNUI_MissingBuffs'
 
 -- Nameplates and other tokens repeat a group member's auras, only these carry group payloads.
 local GROUP_UNITS = {}
@@ -69,7 +68,7 @@ end
 
 ---An entry's settings, shared with another entry when it has a settingsKey.
 ---@param key string
----@return table
+---@return NRSKNUI.DBProfile.MissingBuffs.Buff
 function MissingBuffs:GetSettings(key)
     return self.db.Buffs[settingsKeys[key]]
 end
@@ -176,6 +175,7 @@ function MissingBuffs:GetIcon(key, groupName)
     icon.timer = icon:CreateFontString(nil, 'OVERLAY')
     icon.timer:SetWordWrap(false)
     icon.groupName = groupName
+    icon.glow = NRSKNUI:NewGlow(icon)
     icon.glowing = false
 
     ConfigureIcon(icon, self.db.Groups[groupName])
@@ -192,7 +192,7 @@ end
 ---@return boolean
 function MissingBuffs:WantsGlow(key, expiring)
     local settings = self:GetSettings(key)
-    return settings.GlowEnabled and (settings.GlowMode == 'always' or expiring) or false
+    return settings.Glow.Enabled and (settings.GlowMode == 'always' or expiring) or false
 end
 
 ---Restarts the glow of every icon using these settings, for when the glow settings or the size changed.
@@ -217,9 +217,9 @@ function MissingBuffs:SetGlow(icon, key, glow)
     icon.glowing = glow
 
     if glow then
-        NRSKNUI:StartGlow(icon, self:GetSettings(key), GLOW_KEY)
+        icon.glow:Start(self:GetSettings(key).Glow, icon.size, icon.size, true)
     else
-        NRSKNUI:StopGlow(icon, GLOW_KEY)
+        icon.glow:Stop()
     end
 end
 

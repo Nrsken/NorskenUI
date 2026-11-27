@@ -93,6 +93,9 @@
 ---@field chargeInfo CombatResChargeInfo? the battle res spell's charges are never secret
 ---@class CombatCursorModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class FocusCastbarModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field db NRSKNUI.DBProfile.Miscellaneous.FocusCastbar
+---@field glow NorskenCore.Glow the important spell glow, shown by its host's alpha
+---@field glowInitialized boolean? started since the last ResetGlow
 ---@class SpeedModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class CharacterPanelModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class BlizzardMessagesModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -105,6 +108,8 @@
 ---@class SpellAlertModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class DungeonCastsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class RerollKeystoneModule : NorskenCore.ModuleBase, AceEvent-3.0, AceTimer-3.0
+---@field db NRSKNUI.DBProfile.RerollKeystone
+---@field glow NorskenCore.Glow
 ---@field frame Frame?
 ---@field timer AceTimerObj? nil while no prompt is pending or up
 ---@field rerollTimer AceTimerObj? nil while no keystone re-read is pending
@@ -142,6 +147,7 @@
 ---@class AuraMatrixModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class DelveInfoModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class MissingBuffsModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field db NRSKNUI.DBProfile.MissingBuffs
 ---@field groups table<string, NorskenCore.DynamicGroup>?
 ---@field flyoutKey string? the buff whose item picker is open
 ---@field tooltipIcon MissingBuffsTooltipIcon? icon hung off GameTooltip, built on first hover

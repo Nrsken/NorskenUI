@@ -487,8 +487,8 @@ for _, groupPage in ipairs(GROUP_PAGES) do
                 BuildBuffSettingsTab(page, entry, category, settings)
             elseif tabId == 'glow' then
                 page:GlowSettingsCard({
-                    db = settings,
-                    showGlowMode = true,
+                    db = settings.Glow,
+                    modeDb = settings,
                     onChangeCallback = function()
                         if MissingBuffs and MissingBuffs:IsEnabled() then MissingBuffs:RefreshGlow(entry.key) end
                     end,

@@ -3,6 +3,7 @@
 
     <Script file='Init.lua' />
     <Script file='Defaults.lua' />
+    <Script file='Migrations.lua' />
     <Script file='MissingBuffsData.lua' />
     <Script file='MissingBuffsState.lua' />
     <Script file='MissingBuffs.lua' />

@@ -887,17 +887,7 @@
 ---@field InterruptedColor table
 ---@field SuccessColor table
 
----@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar.ImportantGlow
----@field [string] any
----@field GlowBorder boolean
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowFrequency number
----@field GlowLength number
----@field GlowLines number
----@field GlowScale number
----@field GlowThickness number
----@field GlowType string
+---@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar.ImportantGlow : NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar.KickIndicator
 ---@field [string] any
@@ -1133,8 +1123,17 @@
 ---@field Remembered NRSKNUI.DBProfile.MissingBuffs.Remembered
 ---@field Runeforge NRSKNUI.DBProfile.MissingBuffs.Runeforge
 
+-- One buff's settings, which the Buffs '**' default gives every buff in full
+---@class NRSKNUI.DBProfile.MissingBuffs.Buff
+---@field Enabled boolean
+---@field Expiring number minutes left before a present buff shows, 0 is off
+---@field EmptyBagMode string
+---@field GlowMode 'always'|'expiration'
+---@field Glow NorskenCore.GlowSettings
+---@field LoadConditions table
+
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs
----@field [string] any
+---@field [string] NRSKNUI.DBProfile.MissingBuffs.Buff
 ---@field ArcaneIntellect NRSKNUI.DBProfile.MissingBuffs.Buffs.ArcaneIntellect
 ---@field AugmentRune NRSKNUI.DBProfile.MissingBuffs.Buffs.AugmentRune
 ---@field BattleShout NRSKNUI.DBProfile.MissingBuffs.Buffs.BattleShout
@@ -1164,8 +1163,7 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.ArcaneIntellect
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.AugmentRune
 ---@field [string] any
@@ -1173,31 +1171,23 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.BattleShout
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.BeaconOfFaith
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.BeaconOfLight
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.BlessingOfTheBronze
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.BlisteringScales
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.DelveFood
 ---@field [string] any
@@ -1205,15 +1195,12 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.EarthShield
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Flask
 ---@field [string] any
 ---@field Expiring number
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Food
 ---@field [string] any
@@ -1221,7 +1208,7 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.GrimoireOfSacrifice
 ---@field [string] any
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Healthstone
 ---@field [string] any
@@ -1234,9 +1221,7 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.LinkedSpirits
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.MageFood
 ---@field [string] any
@@ -1245,41 +1230,31 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.MarkOfTheWild
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.PowerWordFortitude
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.RoguePoisons
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Skyfury
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.SourceOfMagic
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.SymbioticRelationship
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Timelessness
 ---@field [string] any
----@field GlowColor table
----@field GlowEnabled boolean
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.WeaponOil
 ---@field [string] any
@@ -1291,7 +1266,7 @@
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Buffs.Weyrnstone
 ---@field [string] any
----@field GlowLength number
+---@field Glow NorskenCore.GlowSettings
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Groups
 ---@field [string] any
@@ -1518,17 +1493,7 @@
 ---@field FontOutline string
 ---@field FontSize number
 ---@field FontSizeKey number
----@field GlowBorder boolean
----@field GlowColor table
----@field GlowDuration number
----@field GlowEnabled boolean
----@field GlowFrequency number
----@field GlowLength number
----@field GlowLines number
----@field GlowScale number
----@field GlowStartAnim boolean
----@field GlowThickness number
----@field GlowType string
+---@field Glow NorskenCore.GlowSettings
 ---@field ParentFrame string
 ---@field Position NRSKNUI.DBProfile.RerollKeystone.Position
 ---@field Size number

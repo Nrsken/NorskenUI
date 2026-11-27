@@ -9,6 +9,7 @@
     <Script file="PlayerAuras.lua"/>
     <Script file="CombatTimer.lua"/>
     <Script file="CombatCursor.lua"/>
+    <Script file="FocusCastbarMigrations.lua"/>
     <Script file="FocusCastbar.lua"/>
     <Script file="RangeChecker.lua"/>
 </Ui>

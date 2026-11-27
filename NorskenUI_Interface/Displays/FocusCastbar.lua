@@ -67,6 +67,7 @@ function FocusCastbar:CreateFrame()
     coreFrame:Hide()
     coreFrame:SetScript('OnEvent', function(_, event, ...) self[CAST_EVENTS[event]](self, event, ...) end)
     self.coreFrame = coreFrame
+    self.glow = NRSKNUI:NewGlow(coreFrame)
 
     -- Main border, rendered above the cast bar and icon, but below the glow.
     local borderFrame = CreateFrame('Frame', nil, coreFrame)
@@ -173,6 +174,10 @@ function FocusCastbar:ApplySettings()
     self.colNotReady = NRSKNUI:CreateColor(notReadyColor[1], notReadyColor[2], notReadyColor[3], notReadyColor[4]) --[[@as colorRGBA]]
 
     self.coreFrame:NCSetSize(w, h)
+    -- A started glow takes the new size, its alpha stays where the cast left it
+    if self.glowInitialized then
+        self.glow:Start(self.db.ImportantGlow, w, h)
+    end
     self.coreFrame:SetBackgroundTexture(NRSKNUI:GetBarBackground(self.db))
     self.coreFrame:SetBackgroundColor(bgColor[1], bgColor[2], bgColor[3], bgColor[4])
     -- coreFrame's backdrop has no edges of its own, the visible border is borderFrame's.
@@ -474,46 +479,32 @@ end
 
 -- Important Spell Glow --
 
--- where LibCustomGlow keeps each glow type's frame when started without a key
-local GLOW_FRAMES = { autocast = '_AutoCastGlow', button = '_ButtonGlow', proc = '_ProcGlow' }
-
----@return Frame?
-function FocusCastbar:GetGlowFrame()
-    return self.coreFrame[GLOW_FRAMES[self.db.ImportantGlow.GlowType] or '_PixelGlow']
-end
-
----The glow is started once and then driven by alpha, restarting it per cast would restart the animation and leak a second glow frame of the other type.
+---Started once and shown by its host's alpha, so a cast never restarts the animation
 function FocusCastbar:InitGlow()
     if self.glowInitialized then return end
 
-    NRSKNUI:StartGlow(self.coreFrame, self.db.ImportantGlow)
-
-    local glowFrame = self:GetGlowFrame()
-    if glowFrame then glowFrame:SetAlpha(0) end
-
+    self.glow:Start(self.db.ImportantGlow, self.db.Width, self.db.Height)
+    self.glow.host:SetAlpha(0)
     self.glowInitialized = true
 end
 
 ---@param isImportant boolean May be a secret, so it only ever reaches SetAlphaFromBoolean.
 function FocusCastbar:ShowGlow(isImportant)
-    if not self.db.ImportantGlow.GlowEnabled then return end
+    if not self.db.ImportantGlow.Enabled then return end
 
     self:InitGlow()
-
-    local glowFrame = self:GetGlowFrame()
-    if glowFrame then glowFrame:SetAlphaFromBoolean(isImportant, 1, 0) end
+    self.glow.host:SetAlphaFromBoolean(isImportant, 1, 0)
 end
 
 function FocusCastbar:HideGlow()
-    local glowFrame = self:GetGlowFrame()
-    if glowFrame then glowFrame:SetAlpha(0) end
+    self.glow.host:SetAlpha(0)
 end
 
----Called by the GUI whenever a glow setting changes, the next ShowGlow rebuilds it.
+---Called by the GUI whenever a glow setting changes, the next ShowGlow starts it again
 function FocusCastbar:ResetGlow()
     if not self.coreFrame then return end
 
-    NRSKNUI:StopGlow(self.coreFrame)
+    self.glow:Stop()
     self.glowInitialized = false
 end
 
