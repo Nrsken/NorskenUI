@@ -1,16 +1,20 @@
 ---@class NorskenUI
 local NRSKNUI = _G.NorskenUI
 ---@class ActionBarsModule
-local ACB = NRSKNUI:GetModule('ActionBars')
+local ActionBars = NRSKNUI:GetModule('ActionBars')
 
 local pairs = pairs
 
--- One AnchorPoint stood for both the bar's point and the screen's (2026-11)
----@param bars table? a save only holds the bars someone changed
-local function UpgradeBarPoints(bars)
-    if not bars then return end
+---@param settings table the bars' settings, as one profile saved them
+local function UpgradeSettings(settings)
+    -- Out of range tints the icon now, the overlay color has no use (2026-11)
+    settings.RangeOverlayColor = nil
 
-    for _, bar in pairs(bars) do
+    -- One AnchorPoint stood for both the bar's point and the screen's (2026-11)
+    -- A save only holds the bars someone changed
+    if not settings.Bars then return end
+
+    for _, bar in pairs(settings.Bars) do
         local position = bar.Position
         local point = position and position.AnchorPoint
         if point then
@@ -23,11 +27,11 @@ end
 
 ---Old layouts, fixed wherever the bars' settings have sat, before the namespace takes them
 ---@param db NRSKNUI.DBObject
-function ACB:UpgradeSavedProfiles(db)
+function ActionBars:UpgradeSavedProfiles(db)
     for _, profile in pairs(db.profiles) do
         local skinning = profile.Skinning
         if skinning and skinning.ActionBars then
-            UpgradeBarPoints(skinning.ActionBars.Bars)
+            UpgradeSettings(skinning.ActionBars)
         end
     end
 
@@ -39,7 +43,7 @@ function ACB:UpgradeSavedProfiles(db)
     if skinning and skinning.profiles then
         for _, data in pairs(skinning.profiles) do
             if data.ActionBars then
-                UpgradeBarPoints(data.ActionBars.Bars)
+                UpgradeSettings(data.ActionBars)
             end
         end
     end
@@ -47,7 +51,7 @@ function ACB:UpgradeSavedProfiles(db)
     local own = namespaces.ActionBars
     if own and own.profiles then
         for _, data in pairs(own.profiles) do
-            UpgradeBarPoints(data.Bars)
+            UpgradeSettings(data)
         end
     end
 end

@@ -138,8 +138,16 @@
 ---@class ActionBarButtonTemplate
 ---@field action number? Set at runtime by the action paging code
 ---@field enableSpellFX boolean?
----@field _nrsknIcon Texture? Our mirror of .icon when cooldown desaturation is on
+---@field Count FontString Copied up from TextOverlayContainer at load (ActionButton.lua)
+---@field HotKey FontString Copied up from TextOverlayContainer at load (ActionButton.lua)
+---@field maxDisplayCount number?
+---@field nrsknui_backdrop Frame Set when the button is skinned, before anything reads it
+---@field _nrsknBarKey string Set with nrsknui_backdrop
+---@field _nrsknIcon Texture? Our copy of .icon, drawn in its place
+---@field _nrsknWatchesCooldown boolean? Desaturate On Cooldown has hooked this button
+---@field _nrsknOutOfRange boolean?
 ---@field _nrsknItemDuration LuaDurationObject?
+---@field _nrsknZeroCount boolean?
 
 -- what NorskenUI sets on widgets, the methods Core injects are typed in NorskenCore/.Types/.InjectAPI.lua
 ---@class Frame ---@diagnostic disable-line: class-shadows-builtin

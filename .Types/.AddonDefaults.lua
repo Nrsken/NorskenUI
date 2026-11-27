@@ -1455,9 +1455,11 @@
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars
 ---@field [string] any
 ---@field Bars NRSKNUI.DBProfile.Skinning.ActionBars.Bars
+---@field ButtonStyle NorskenCore.ButtonStyle
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field ColorKeybindOutOfRange boolean
 ---@field CooldownAnchor string
 ---@field CooldownXOffset number
 ---@field CooldownYOffset number
@@ -1470,7 +1472,9 @@
 ---@field HideKeybindText boolean
 ---@field HideMacroText boolean
 ---@field HideProfTexture boolean
+---@field HideZeroCount boolean
 ---@field KeybindAnchor string
+---@field KeybindColor table
 ---@field KeybindXOffset number
 ---@field KeybindYOffset number
 ---@field MacroAnchor string
@@ -1478,7 +1482,7 @@
 ---@field MacroYOffset number
 ---@field Mouseover NRSKNUI.DBProfile.Skinning.ActionBars.Mouseover
 ---@field MouseoverOverride boolean
----@field RangeOverlayColor table
+---@field RangeColor table
 ---@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars
@@ -1543,6 +1547,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1608,6 +1615,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1673,6 +1683,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1738,6 +1751,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1803,6 +1819,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1868,6 +1887,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1933,6 +1955,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -1998,6 +2023,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -2062,6 +2090,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number
@@ -2126,6 +2157,9 @@
 ---@field ChargeAnchor string
 ---@field ChargeXOffset number
 ---@field ChargeYOffset number
+---@field CooldownAnchor string
+---@field CooldownXOffset number
+---@field CooldownYOffset number
 ---@field GlobalOverride boolean
 ---@field KeybindAnchor string
 ---@field KeybindXOffset number

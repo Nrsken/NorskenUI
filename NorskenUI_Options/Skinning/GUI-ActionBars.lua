@@ -2,12 +2,14 @@
 local NRSKNUI = _G.NorskenUI
 if not C_AddOns.IsAddOnLoaded('NorskenUI_Skinning') then return end
 ---@class ActionBarsModule
-local ACB = NRSKNUI:GetModule('ActionBars', true)
+local ActionBars = NRSKNUI:GetModule('ActionBars', true)
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
+local Apply = NRSKNUI.Enum.Apply
+local Theme = NRSKNUI.Theme
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
-local Theme = NRSKNUI.Theme
-local rowH = Theme.rowHeight
 local rowHL = Theme.rowHeightLast
+local rowH = Theme.rowHeight
 
 local ipairs = ipairs
 local min = math.min
@@ -17,7 +19,7 @@ local GLOBAL = 'global'
 
 local anchorOptions = NRSKNUI.AnchorOptions
 
-local barList = {   
+local barList = {
     { key = 'Bar1',      text = L['Action Bar 1'] },
     { key = 'Bar2',      text = L['Action Bar 2'] },
     { key = 'Bar3',      text = L['Action Bar 3'] },
@@ -48,6 +50,12 @@ local flyoutOptions = {
     { key = 'RIGHT', text = L['Right'] },
 }
 
+local buttonStyleOptions = {
+    { key = ButtonStyle.Overlay,       text = L['Overlay'] },
+    { key = ButtonStyle.Border,        text = L['Border'] },
+    { key = ButtonStyle.BorderOverlay, text = L['Border + Overlay'] },
+}
+
 local outlineOptions = {
     { key = 'NONE',         text = L['None'] },
     { key = 'OUTLINE',      text = L['Outline'] },
@@ -56,36 +64,24 @@ local outlineOptions = {
     { key = 'SLUG,OUTLINE', text = L['Slug Outline'] },
 }
 
-local function Update(updateType, barKey)
-    if ACB then ACB:UpdateSettings(updateType, barKey) end
-end
-
--- Every per-bar control feeds one of these five passes, so the bar tabs push them all.
-local function ApplyBar(barKey)
-    if not ACB then return end
-    ACB:UpdateSettings('layout', barKey)
-    ACB:UpdateSettings('positions', barKey)
-    ACB:UpdateSettings('mouseover', barKey)
-    ACB:UpdateSettings('backdrops', barKey)
-    ACB:UpdateSettings('fonts')
-end
-
--- Re-renders the sidebar in place so bar names dim with their Enabled state. Rebuilding the whole
--- page would release the checkbox that is still running its own callback.
+-- Redraws the sidebar in place so bar names dim with their Enabled state
+-- Rebuilding the page would release the checkbox still running its own callback
 local function RefreshSidebar()
     local window = NRSKNUI.GUIFrame
     local miniSidebar = window and window.content and window.content.miniSidebar
-    if miniSidebar then miniSidebar:Render() end
+    if miniSidebar then
+        miniSidebar:Render()
+    end
 end
 
--- the pet and stance bars aren't numbered action bars, so they caption apart
+-- The pet and stance bars aren't numbered action bars, so they caption apart
 local OTHER_BARS = { PetBar = true, StanceBar = true }
 
 local function SidebarItems()
     local items = {
-        { type = 'label', key = 'general', text = L['General'] },
-        { key = GLOBAL, text = L['Global Settings'] },
-        { type = 'label', key = 'bars', text = L['Action Bars'] },
+        { type = 'label', key = 'general',            text = L['General'] },
+        { key = GLOBAL,   text = L['Global Settings'] },
+        { type = 'label', key = 'bars',               text = L['Action Bars'] },
     }
     for _, bar in ipairs(barList) do
         if not OTHER_BARS[bar.key] then
@@ -102,15 +98,15 @@ local function SidebarItems()
     return items
 end
 
--- Items are pooled, so both branches always set the alpha back.
+-- Items are pooled, so both branches always set the alpha back
 local function RenderItem(itemFrame, item)
-    local bars = ACB.namespace.profile.Bars
+    local bars = ActionBars.namespace.profile.Bars
     local barDB = bars and bars[item.key]
     local enabled = not barDB or barDB.Enabled
     itemFrame.label:SetAlpha(enabled and 1 or 0.5)
 end
 
--- Global: the master toggle and everything shared by every bar.
+-- The master toggle and everything every bar shares
 local function BuildGlobalPage(page, db)
     page:SetCondition('customFont', function() return not db.UseGlobalFont end)
 
@@ -121,14 +117,16 @@ local function BuildGlobalPage(page, db)
         width = 0.5,
         value = db.HideProfTexture,
         callback = function(checked)
-            db.HideProfTexture = checked; Update('profTextures')
+            db.HideProfTexture = checked
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
     textRow:Checkbox(L['Hide Macro Text'], {
         width = 0.5,
         value = db.HideMacroText,
         callback = function(checked)
-            db.HideMacroText = checked; Update('fonts')
+            db.HideMacroText = checked
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
 
@@ -137,41 +135,88 @@ local function BuildGlobalPage(page, db)
         width = 0.5,
         value = db.HideKeybindText,
         callback = function(checked)
-            db.HideKeybindText = checked; Update('fonts')
+            db.HideKeybindText = checked
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
     textRow2:Checkbox(L['Hide Charge Text'], {
         width = 0.5,
         value = db.HideChargeText,
         callback = function(checked)
-            db.HideChargeText = checked; Update('fonts')
+            db.HideChargeText = checked
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
 
-    generalCard:Separator()
-
-    local overlayRow = generalCard:Row(rowHL, 0)
-    overlayRow:Checkbox(L['Desaturate On Cooldown'], {
+    local textRow3 = generalCard:Row(rowH)
+    textRow3:Checkbox(L['Hide Zero'], {
+        width = 0.5,
+        value = db.HideZeroCount,
+        tooltip = L['Charge and item counts show nothing instead of 0.'],
+        callback = function(checked)
+            db.HideZeroCount = checked
+            ActionBars:ApplySettings(Apply.Text)
+        end,
+    })
+    textRow3:Checkbox(L['Desaturate On Cooldown'], {
         width = 0.5,
         value = db.DesaturateOnCooldown,
         tooltip = L['Greys out buttons while their action is on cooldown, ignoring the global cooldown.'],
         callback = function(checked)
             db.DesaturateOnCooldown = checked
-            NRSKNUI:RequestReload(L['Cooldown desaturation changes show after a reload.'])
+            ActionBars:ApplySettings(Apply.Look)
         end,
     })
-    overlayRow:ColorPicker(L['Range Overlay'], {
+
+    generalCard:Separator()
+
+    local colorRow = generalCard:Row(rowH)
+    colorRow:ColorPicker(L['Keybind Color'], {
         width = 0.5,
-        value = db.RangeOverlayColor,
-        tooltip = L['Tint drawn over buttons whose action is out of range.'],
+        value = db.KeybindColor,
         callback = function(r, g, b, a)
-            db.RangeOverlayColor = { r, g, b, a }; Update('rangeOverlay')
+            db.KeybindColor = { r, g, b, a }
+            ActionBars:ApplySettings(Apply.Color)
+        end,
+    })
+    colorRow:ColorPicker(L['Out of Range Color'], {
+        width = 0.5,
+        value = db.RangeColor,
+        tooltip = L['Icon color while the action is out of range.'],
+        callback = function(r, g, b, a)
+            db.RangeColor = { r, g, b, a }
+            ActionBars:ApplySettings(Apply.Color)
+        end,
+    })
+
+    local rangeRow = generalCard:Row(rowH)
+    rangeRow:Checkbox(L['Color Keybind Out of Range'], {
+        width = 0.5,
+        value = db.ColorKeybindOutOfRange,
+        tooltip = L['Keybind text takes the Out of Range Color too.'],
+        callback = function(checked)
+            db.ColorKeybindOutOfRange = checked
+            ActionBars:ApplySettings(Apply.Color)
+        end,
+    })
+
+    generalCard:Separator()
+
+    local styleRow = generalCard:Row(rowHL, 0)
+    styleRow:Dropdown(L['Button Style'], {
+        width = 0.5,
+        options = buttonStyleOptions,
+        value = db.ButtonStyle,
+        tooltip = L['How a button lights up while hovered, pressed or active.'],
+        callback = function(key)
+            db.ButtonStyle = key
+            ActionBars:ApplySettings(Apply.Look)
         end,
     })
 
     -- Card 2: Global Font
-    -- Hand-built rather than a FontSettingsCard: the module clears every text shadow, so the
-    -- premade card's shadow controls would be dead settings here.
+    -- Hand built rather than a FontSettingsCard, as the module clears every text shadow
+    -- and the premade card's shadow controls would be dead settings here
     local fontCard = page:Card(L['Global Font Settings'], 'all')
     local overrideRow = fontCard:Row(rowH)
     overrideRow:Checkbox(L['Use Global Font'], {
@@ -179,7 +224,7 @@ local function BuildGlobalPage(page, db)
         value = db.UseGlobalFont,
         callback = function(checked)
             db.UseGlobalFont = checked
-            Update('fonts')
+            ActionBars:ApplySettings(Apply.Text)
             page:Refresh()
         end,
     })
@@ -194,7 +239,8 @@ local function BuildGlobalPage(page, db)
         conditions = { 'customFont' },
         value = db.FontFace,
         callback = function(key)
-            db.FontFace = key; Update('fonts')
+            db.FontFace = key
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
     faceRow:Dropdown(L['Outline'], {
@@ -202,7 +248,8 @@ local function BuildGlobalPage(page, db)
         options = outlineOptions,
         value = db.FontOutline,
         callback = function(key)
-            db.FontOutline = key; Update('fonts')
+            db.FontOutline = key
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
 
@@ -216,7 +263,8 @@ local function BuildGlobalPage(page, db)
         step = 1,
         value = db.FontSizes.KeybindSize,
         callback = function(val)
-            db.FontSizes.KeybindSize = val; Update('fonts')
+            db.FontSizes.KeybindSize = val
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
     sizeRow:Slider(L['Cooldown Size'], {
@@ -226,7 +274,8 @@ local function BuildGlobalPage(page, db)
         step = 1,
         value = db.FontSizes.CooldownSize,
         callback = function(val)
-            db.FontSizes.CooldownSize = val; Update('fonts')
+            db.FontSizes.CooldownSize = val
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
 
@@ -238,7 +287,8 @@ local function BuildGlobalPage(page, db)
         step = 1,
         value = db.FontSizes.ChargeSize,
         callback = function(val)
-            db.FontSizes.ChargeSize = val; Update('fonts')
+            db.FontSizes.ChargeSize = val
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
     sizeRow2:Slider(L['Macro Size'], {
@@ -248,7 +298,8 @@ local function BuildGlobalPage(page, db)
         step = 1,
         value = db.FontSizes.MacroSize,
         callback = function(val)
-            db.FontSizes.MacroSize = val; Update('fonts')
+            db.FontSizes.MacroSize = val
+            ActionBars:ApplySettings(Apply.Text)
         end,
     })
 
@@ -259,7 +310,8 @@ local function BuildGlobalPage(page, db)
         width = 0.5,
         value = db.Mouseover.Enabled,
         callback = function(checked)
-            db.Mouseover.Enabled = checked; Update('all')
+            db.Mouseover.Enabled = checked
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
     toggleRow:Checkbox(L['Override When Mounted/Vehicle'], {
@@ -268,7 +320,7 @@ local function BuildGlobalPage(page, db)
         tooltip = L['Keeps the bar visible while an override bar is active, such as while dragonriding.'],
         callback = function(checked)
             db.MouseoverOverride = checked
-            if ACB then ACB:UpdateBonusBarOverride() end
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
 
@@ -282,7 +334,8 @@ local function BuildGlobalPage(page, db)
         step = 0.05,
         value = db.Mouseover.Alpha,
         callback = function(val)
-            db.Mouseover.Alpha = val; Update('all')
+            db.Mouseover.Alpha = val
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
 
@@ -294,7 +347,8 @@ local function BuildGlobalPage(page, db)
         step = 0.1,
         value = db.Mouseover.FadeInDuration,
         callback = function(val)
-            db.Mouseover.FadeInDuration = val; Update('all')
+            db.Mouseover.FadeInDuration = val
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
     fadeRow:Slider(L['Fade Out Duration'], {
@@ -304,7 +358,8 @@ local function BuildGlobalPage(page, db)
         step = 0.1,
         value = db.Mouseover.FadeOutDuration,
         callback = function(val)
-            db.Mouseover.FadeOutDuration = val; Update('all')
+            db.Mouseover.FadeOutDuration = val
+            ActionBars:ApplySettings(Apply.Visibility)
         end,
     })
 
@@ -321,7 +376,7 @@ local function BuildGlobalPage(page, db)
                 value = db.Bars[bar.key].Enabled,
                 callback = function(checked)
                     db.Bars[bar.key].Enabled = checked
-                    Update('enabled', bar.key)
+                    ActionBars:ApplySettings(Apply.Visibility, bar.key)
                     if checked then
                         NRSKNUI:CreateReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
                     end
@@ -332,7 +387,7 @@ local function BuildGlobalPage(page, db)
     end
 end
 
--- Bar Layout Tab.
+-- Bar Layout tab
 local function BuildBarLayoutTab(page, db, barKey, barDB)
     page:SetCondition('bar', function() return barDB.Enabled end)
     page:SetCondition('perBarMouseover', function() return not barDB.Mouseover.GlobalOverride end)
@@ -349,7 +404,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         value = barDB.Enabled,
         callback = function(checked)
             barDB.Enabled = checked
-            Update('enabled', barKey)
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
             if checked then
                 NRSKNUI:CreateReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
             end
@@ -368,7 +423,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.ButtonSize,
         callback = function(val)
-            barDB.ButtonSize = val; ApplyBar(barKey)
+            barDB.ButtonSize = val
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
     sizeRow:Slider(L['Spacing'], {
@@ -378,7 +434,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.Spacing,
         callback = function(val)
-            barDB.Spacing = val; ApplyBar(barKey)
+            barDB.Spacing = val
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
 
@@ -390,7 +447,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.TotalButtons,
         callback = function(val)
-            barDB.TotalButtons = val; ApplyBar(barKey)
+            barDB.TotalButtons = val
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
     countRow:Slider(L['Buttons Per Line'], {
@@ -400,7 +458,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.ButtonsPerLine,
         callback = function(val)
-            barDB.ButtonsPerLine = val; ApplyBar(barKey)
+            barDB.ButtonsPerLine = val
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
 
@@ -411,7 +470,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         options = layoutOptions,
         value = barDB.Layout,
         callback = function(key)
-            barDB.Layout = key; ApplyBar(barKey)
+            barDB.Layout = key
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
     directionRow:Dropdown(L['Growth Direction'], {
@@ -419,7 +479,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         options = growthOptions,
         value = barDB.GrowthDirection,
         callback = function(key)
-            barDB.GrowthDirection = key; ApplyBar(barKey)
+            barDB.GrowthDirection = key
+            ActionBars:ApplySettings(Apply.Layout, barKey)
         end,
     })
 
@@ -430,7 +491,8 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
             options = flyoutOptions,
             value = barDB.FlyoutDirection,
             callback = function(key)
-                barDB.FlyoutDirection = key; Update('flyout', barKey)
+                barDB.FlyoutDirection = key
+                ActionBars:ApplySettings(Apply.Layout, barKey)
             end,
         })
     end
@@ -439,7 +501,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
     page:PositionCard({
         db = barDB,
         showAnchorFrameType = false,
-        onChangeCallback = function() ApplyBar(barKey) end,
+        onChangeCallback = function() ActionBars:ApplySettings(Apply.Position, barKey) end,
     }, 'bar')
 
     -- Card 4: Mouseover
@@ -450,7 +512,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         value = barDB.Mouseover.GlobalOverride,
         callback = function(checked)
             barDB.Mouseover.GlobalOverride = checked
-            ApplyBar(barKey)
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
             page:Refresh()
         end,
     })
@@ -460,7 +522,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         value = barDB.Mouseover.Enabled,
         callback = function(checked)
             barDB.Mouseover.Enabled = checked
-            ApplyBar(barKey)
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
             page:Refresh()
         end,
     })
@@ -476,12 +538,13 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
         step = 0.05,
         value = barDB.Mouseover.Alpha,
         callback = function(val)
-            barDB.Mouseover.Alpha = val; ApplyBar(barKey)
+            barDB.Mouseover.Alpha = val
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
         end,
     })
 end
 
--- Bar Texts Tab.
+-- Bar Texts tab
 local function BuildBarTextsTab(page, db, barKey, barDB)
     page:SetCondition('bar', function() return barDB.Enabled end)
     page:SetCondition('customSizes', function() return not barDB.FontSizes.GlobalOverride end)
@@ -496,7 +559,7 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         value = barDB.FontSizes.GlobalOverride,
         callback = function(checked)
             barDB.FontSizes.GlobalOverride = checked
-            ApplyBar(barKey)
+            ActionBars:ApplySettings(Apply.Text, barKey)
             page:Refresh()
         end,
     })
@@ -512,7 +575,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.FontSizes.KeybindSize,
         callback = function(val)
-            barDB.FontSizes.KeybindSize = val; ApplyBar(barKey)
+            barDB.FontSizes.KeybindSize = val
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
     sizeRow:Slider(L['Cooldown Size'], {
@@ -523,7 +587,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.FontSizes.CooldownSize,
         callback = function(val)
-            barDB.FontSizes.CooldownSize = val; ApplyBar(barKey)
+            barDB.FontSizes.CooldownSize = val
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
 
@@ -536,7 +601,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.FontSizes.ChargeSize,
         callback = function(val)
-            barDB.FontSizes.ChargeSize = val; ApplyBar(barKey)
+            barDB.FontSizes.ChargeSize = val
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
     sizeRow2:Slider(L['Macro Size'], {
@@ -547,7 +613,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         step = 1,
         value = barDB.FontSizes.MacroSize,
         callback = function(val)
-            barDB.FontSizes.MacroSize = val; ApplyBar(barKey)
+            barDB.FontSizes.MacroSize = val
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
 
@@ -559,7 +626,7 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         value = barDB.TextPositions.GlobalOverride,
         callback = function(checked)
             barDB.TextPositions.GlobalOverride = checked
-            ApplyBar(barKey)
+            ActionBars:ApplySettings(Apply.Text, barKey)
             page:Refresh()
         end,
     })
@@ -581,7 +648,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
             options = anchorOptions,
             value = barDB.TextPositions[text.anchor],
             callback = function(key)
-                barDB.TextPositions[text.anchor] = key; ApplyBar(barKey)
+                barDB.TextPositions[text.anchor] = key
+                ActionBars:ApplySettings(Apply.Text, barKey)
             end,
         })
         row:Slider(L['X'], {
@@ -592,7 +660,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
             step = 1,
             value = barDB.TextPositions[text.x],
             callback = function(val)
-                barDB.TextPositions[text.x] = val; ApplyBar(barKey)
+                barDB.TextPositions[text.x] = val
+                ActionBars:ApplySettings(Apply.Text, barKey)
             end,
         })
         row:Slider(L['Y'], {
@@ -603,7 +672,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
             step = 1,
             value = barDB.TextPositions[text.y],
             callback = function(val)
-                barDB.TextPositions[text.y] = val; ApplyBar(barKey)
+                barDB.TextPositions[text.y] = val
+                ActionBars:ApplySettings(Apply.Text, barKey)
             end,
         })
     end
@@ -616,7 +686,9 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         value = barDB.TextVisibility.GlobalOverride,
         callback = function(checked)
             barDB.TextVisibility.GlobalOverride = checked
-            ApplyBar(barKey)
+            -- The text hides are Text, the profession texture Visibility
+            ActionBars:ApplySettings(Apply.Text, barKey)
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
             page:Refresh()
         end,
     })
@@ -629,7 +701,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         conditions = { 'customVisibility' },
         value = barDB.TextVisibility.HideKeybindText,
         callback = function(checked)
-            barDB.TextVisibility.HideKeybindText = checked; ApplyBar(barKey)
+            barDB.TextVisibility.HideKeybindText = checked
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
     visibilityRow:Checkbox(L['Hide Macro Text'], {
@@ -637,7 +710,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         conditions = { 'customVisibility' },
         value = barDB.TextVisibility.HideMacroText,
         callback = function(checked)
-            barDB.TextVisibility.HideMacroText = checked; ApplyBar(barKey)
+            barDB.TextVisibility.HideMacroText = checked
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
 
@@ -647,7 +721,8 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         conditions = { 'customVisibility' },
         value = barDB.TextVisibility.HideChargeText,
         callback = function(checked)
-            barDB.TextVisibility.HideChargeText = checked; ApplyBar(barKey)
+            barDB.TextVisibility.HideChargeText = checked
+            ActionBars:ApplySettings(Apply.Text, barKey)
         end,
     })
     visibilityRow2:Checkbox(L['Hide Profession Texture'], {
@@ -655,12 +730,13 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         conditions = { 'customVisibility' },
         value = barDB.TextVisibility.HideProfTexture,
         callback = function(checked)
-            barDB.TextVisibility.HideProfTexture = checked; Update('profTextures')
+            barDB.TextVisibility.HideProfTexture = checked
+            ActionBars:ApplySettings(Apply.Visibility, barKey)
         end,
     })
 end
 
--- Bar Style Tab.
+-- Bar Style tab
 local function BuildBarStyleTab(page, db, barKey, barDB)
     page:SetCondition('bar', function() return barDB.Enabled end)
 
@@ -671,11 +747,12 @@ local function BuildBarStyleTab(page, db, barKey, barDB)
         value = barDB.HideEmptyBackdrops,
         tooltip = L['Hides the backdrop behind buttons that hold no action.'],
         callback = function(checked)
-            barDB.HideEmptyBackdrops = checked; ApplyBar(barKey)
+            barDB.HideEmptyBackdrops = checked
+            ActionBars:ApplySettings(Apply.Look, barKey)
         end,
     })
 
-    page:BackdropColorsCard({ db = barDB, title = L['Colors'], onChangeCallback = function() ApplyBar(barKey) end }, 'bar')
+    page:BackdropColorsCard({ db = barDB, title = L['Colors'], onChangeCallback = function() ActionBars:ApplySettings(Apply.Color, barKey) end }, 'bar')
 end
 
 GUI:RegisterPage(PAGE, {
@@ -687,7 +764,9 @@ GUI:RegisterPage(PAGE, {
         default = GLOBAL,
     },
     tabs = function(itemKey)
-        if itemKey == GLOBAL then return {} end
+        if itemKey == GLOBAL then
+            return {}
+        end
 
         return {
             { id = 'layout', text = L['Layout'] },
@@ -696,11 +775,13 @@ GUI:RegisterPage(PAGE, {
         }
     end,
     build = function(page, tabId, itemKey)
-        local db = ACB.namespace.profile
+        local db = ActionBars.namespace.profile
         if not db then return end
         page:SetEnabled(function() return db.Enabled end)
 
-        if itemKey == GLOBAL then return BuildGlobalPage(page, db) end
+        if itemKey == GLOBAL then
+            return BuildGlobalPage(page, db)
+        end
 
         local barDB = db.Bars[itemKey]
         if not barDB then return end

@@ -495,8 +495,12 @@ ActionBars.Defaults = {
     FontFace = "Expressway",
     FontOutline = "OUTLINE",
 
-    RangeOverlayColor = { 1, 0, 0, 0.2 },
+    RangeColor = { 0.8, 0.1, 0.1, 1 },
+    KeybindColor = { 1, 1, 1, 1 },
+    ColorKeybindOutOfRange = false,
+    ButtonStyle = NRSKNUI.Enum.ButtonStyle.Overlay,
     DesaturateOnCooldown = false,
+    HideZeroCount = false,
 
     -- Global Font Sizes (used when bar's FontSizes.GlobalOverride is true)
     FontSizes = {
@@ -569,6 +573,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -623,6 +630,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -677,6 +687,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -731,6 +744,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -785,6 +801,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -839,6 +858,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -893,6 +915,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -947,6 +972,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -1000,6 +1028,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
@@ -1053,6 +1084,9 @@ ActionBars.Defaults = {
                 MacroAnchor = "BOTTOM",
                 MacroXOffset = 0,
                 MacroYOffset = -2,
+                CooldownAnchor = 'CENTER',
+                CooldownXOffset = 0,
+                CooldownYOffset = 0,
             },
             TextVisibility = {
                 GlobalOverride = true,
