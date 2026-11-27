@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class RecuperateModule
 local Recuperate = NRSKNUI:GetModule('Recuperate')
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 local Anchors = NRSKNUI.Anchors
 local L = NRSKNUI.Libs.AL
 
@@ -29,7 +30,7 @@ function Recuperate:CreateButton()
     button:SetAttribute('type', 'spell')
     button:SetAttribute('spell', RECUPERATE_SPELL_ID)
     button:NCAddBorders()
-    button:NCStyleButton()
+    button:NCStyleButton(ButtonStyle.Overlay)
 
     RegisterStateDriver(button, 'visibility', self:GetVisibilityString())
 

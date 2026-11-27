@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class MissingBuffsModule
 local MissingBuffs = NRSKNUI:GetModule('MissingBuffs')
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 local L = NRSKNUI.Libs.AL
 
 local pairs = pairs
@@ -106,7 +107,7 @@ function MissingBuffs:GetButton(key)
     button = CreateFrame('Button', nil, UIParent, 'SecureActionButtonTemplate') --[[@as MissingBuffs.Button]]
     button:RegisterForClicks('AnyUp', 'AnyDown')
     button:SetAttribute('type', 'macro')
-    button:NCStyleButton()
+    button:NCStyleButton(ButtonStyle.Overlay)
     button:SetScript('PostClick', OnMainPostClick)
     button:SetScript('OnEnter', OnMainEnter)
     button:SetScript('OnLeave', GameTooltip_Hide)

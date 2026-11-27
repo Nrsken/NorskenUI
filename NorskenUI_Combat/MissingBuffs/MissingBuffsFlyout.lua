@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class MissingBuffsModule
 local MissingBuffs = NRSKNUI:GetModule('MissingBuffs')
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
 local ipairs = ipairs
 local tostring = tostring
@@ -70,7 +71,7 @@ function MissingBuffs:GetFlyoutButton(index)
     button:NCAddBorders()
     button.texture = button:CreateTexture(nil, 'BACKGROUND')
     button.count = button:CreateFontString(nil, 'OVERLAY')
-    button:NCStyleButton()
+    button:NCStyleButton(ButtonStyle.Overlay)
     button:SetScript('PostClick', OnFlyoutPostClick)
     button:SetScript('OnEnter', OnFlyoutEnter)
     button:SetScript('OnLeave', GameTooltip_Hide)

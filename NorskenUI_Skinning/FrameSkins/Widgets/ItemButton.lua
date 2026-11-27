@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
 local hooksecurefunc = hooksecurefunc
 local ipairs = ipairs
@@ -68,7 +69,7 @@ function Skinning:HandleItemButton(button)
     local normal = button.GetNormalTexture and button:GetNormalTexture()
     if normal then normal:SetAlpha(0) end
 
-    button:NCStyleButton()
+    button:NCStyleButton(ButtonStyle.Overlay)
 
     local highlight = button.GetHighlightTexture and button:GetHighlightTexture()
     local pushed = button.GetPushedTexture and button:GetPushedTexture()

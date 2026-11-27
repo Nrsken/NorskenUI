@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
 local select = select
 local ipairs = ipairs
@@ -55,7 +56,7 @@ local function SkinSlotButton(S, button, keepArt)
     local highlight = button.GetHighlightTexture and button:GetHighlightTexture()
     if highlight then highlight:SetAlpha(0) end
 
-    button:NCStyleButton(true) -- AddHighlight owns the hover, so only pushed and checked are ours
+    button:NCStyleButton(ButtonStyle.Overlay, true) -- AddHighlight owns the hover, so only pushed and checked are ours
     if button.pushed then button.pushed:SetDrawLayer('OVERLAY') end -- an opaque icon shares ARTWORK
 
     if button.InputOverlay then
