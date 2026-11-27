@@ -11,7 +11,7 @@ local rowHL = Theme.rowHeightLast
 
 local function ApplySettings() RerollKeystone:ApplySettings() end
 
--- General Settings Tab.
+-- General Settings Tab
 local function BuildGeneralSettingsTab(page, db)
     -- Card 1: Appearance
     local appearanceCard = page:Card(L['Appearance'], 'all')
@@ -44,7 +44,12 @@ local function BuildGeneralSettingsTab(page, db)
     })
 end
 
--- Font Settings Tab.
+-- Glow Settings Tab
+local function BuildGlowSettingsTab(page, db)
+    page:GlowSettingsCard({ db = db.Glow, onChangeCallback = ApplySettings })
+end
+
+-- Font Settings Tab
 local function BuildFontSettingsTab(page, db)
     page:FontSettingsCard({
         db = db,
@@ -58,7 +63,7 @@ local function BuildFontSettingsTab(page, db)
     })
 end
 
--- Position Settings Tab.
+-- Position Settings Tab
 local function BuildPositionSettingsTab(page, db)
     page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
@@ -68,6 +73,7 @@ GUI:RegisterPage('rerollKeystone', {
     search = {},
     tabs = {
         { id = 'general',  text = L['General Settings'] },
+        { id = 'glow',     text = L['Glow Settings'] },
         { id = 'font',     text = L['Font Settings'] },
         { id = 'position', text = L['Position Settings'] },
     },
@@ -78,6 +84,8 @@ GUI:RegisterPage('rerollKeystone', {
 
         if tabId == 'general' then
             BuildGeneralSettingsTab(page, db)
+        elseif tabId == 'glow' then
+            BuildGlowSettingsTab(page, db)
         elseif tabId == 'font' then
             BuildFontSettingsTab(page, db)
         elseif tabId == 'position' then

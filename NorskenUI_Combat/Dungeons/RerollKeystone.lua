@@ -5,8 +5,6 @@ local RerollKeystone = NRSKNUI:GetModule('RerollKeystone')
 local L = NRSKNUI.Libs.AL
 function RerollKeystone:UpdateDB() self.db = self.namespace.profile end
 
--- TODO: Add glow
-
 local Anchors = NRSKNUI.Anchors
 
 local GetInstanceInfo = GetInstanceInfo
@@ -69,6 +67,7 @@ function RerollKeystone:CreateFrame()
 
     frame:Hide()
     self.frame = frame
+    self.glow = NRSKNUI:NewGlow(frame)
     Anchors:Register(self, 'RerollKeystone', self.frame, 'rerollKeystone', { groups = 'alerts', displayName = L['Reroll Keystone'] })
 end
 
@@ -86,6 +85,16 @@ function RerollKeystone:ApplySettings()
 
     self.frame.keyText:SetFontStyle(self.db, self.db.FontSizeKey)
     self.frame.keyText:SetTextColor(kC[1], kC[2], kC[3], kC[4])
+    self:UpdateGlow(false)
+end
+
+---@param starting boolean plays the modern glow's burst, as the prompt shows
+function RerollKeystone:UpdateGlow(starting)
+    if self.db.Glow.Enabled then
+        self.glow:Start(self.db.Glow, self.db.Size, self.db.Size, starting)
+    else
+        self.glow:Stop()
+    end
 end
 
 -- Display --
@@ -109,6 +118,7 @@ function RerollKeystone:ShowDisplay()
 
     self:UpdateDisplay()
     self.frame:Show()
+    self:UpdateGlow(true)
 
     self.timer = self:ScheduleTimer('CancelDisplay', DISPLAY_DURATION)
     self:RegisterEvent('ITEM_CHANGED', 'KeystoneItemChanged')
@@ -201,6 +211,7 @@ function RerollKeystone:ShowPreview()
     self.frame.text:SetText(L['REROLL KEY?'])
     self.frame.keyText:SetText("Algeth'ar Academy\n21")
     self.frame:Show()
+    self:UpdateGlow(true)
 end
 
 function RerollKeystone:HidePreview()

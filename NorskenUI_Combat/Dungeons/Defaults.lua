@@ -21,17 +21,14 @@ RerollKeystone.Defaults = {
         XOffset = 300,
         YOffset = 0,
     },
-    GlowEnabled = true,
-    GlowType = "pixel",
-    GlowColor = { 0, 1, 0, 1 },
-    GlowLines = 5,
-    GlowFrequency = 0.25,
-    GlowLength = 10,
-    GlowThickness = 2,
-    GlowBorder = true,
-    GlowScale = 1,
-    GlowStartAnim = false,
-    GlowDuration = 1,
+    Glow = NRSKNUI:NewGlowSettings({
+        Enabled = true,
+        Type = 'pixel',
+        ColorMode = 'custom',
+        Color = { 0, 1, 0, 1 },
+        Lines = 5,
+        StartAnim = false,
+    }),
 }
 
 local DungeonCasts = NRSKNUI:GetModule('DungeonCasts')
