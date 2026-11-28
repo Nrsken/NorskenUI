@@ -798,7 +798,7 @@
 ---@field SwipeColorMode string
 ---@field Texture string
 
----@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar
+---@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar : NorskenCore.PositionedSettings
 ---@field [string] any
 ---@field BackdropColor table
 ---@field BorderColor table
@@ -857,7 +857,7 @@
 ---@field TickColor table
 ---@field TickWidth number
 
----@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar.Position
+---@class NRSKNUI.DBProfile.Miscellaneous.FocusCastbar.Position : NorskenCore.Position
 ---@field [string] any
 ---@field AnchorFrom string
 ---@field AnchorTo string
@@ -1416,7 +1416,7 @@
 ---@field XOffset number
 ---@field YOffset number
 
----@class NRSKNUI.DBProfile.RerollKeystone
+---@class NRSKNUI.DBProfile.RerollKeystone : NorskenCore.PositionedSettings
 ---@field [string] any
 ---@field Enabled boolean
 ---@field FontColor table
@@ -1433,7 +1433,7 @@
 ---@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
----@class NRSKNUI.DBProfile.RerollKeystone.Position
+---@class NRSKNUI.DBProfile.RerollKeystone.Position : NorskenCore.Position
 ---@field [string] any
 ---@field AnchorFrom string
 ---@field AnchorTo string

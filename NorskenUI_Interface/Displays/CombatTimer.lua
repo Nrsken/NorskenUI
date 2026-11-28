@@ -74,19 +74,19 @@ function CombatTimer:ApplySettings()
         self.frame:SetBackdropShown(false)
     end
 
-    -- Mark for a resize on the next update, since the backdrop may have changed.
-    self.frame.NUIBackdropShape = nil
-    self:UpdateState()
+    -- The font or padding may have changed, so refit even on an unchanged shape
+    self:UpdateState(true)
 end
 
-function CombatTimer:TextOnUpdate()
+---@param refit boolean?
+function CombatTimer:TextOnUpdate(refit)
     if not self.frame then return end
 
     local totalTime = (self.running and (GetTime() - self.startTime)) or self.lastCombatDuration
     local status = NRSKNUI:FormatTime(totalTime, self.db.Format)
 
-    -- Keep the backdrop fitted to the current shape, a resize clobbers the fontstring.
-    local resized = self.frame:NCFitBackdropToText(self.frame.text, status, self.db.BackdropWidth, self.db.BackdropHeight)
+    -- Keep the backdrop fitted to the current shape, as a resize clobbers the font string
+    local resized = self.frame:NCFitBackdropToText(self.frame.text, status, self.db.BackdropWidth, self.db.BackdropHeight, refit)
 
     if resized or status ~= self.lastDisplayedText then
         self.frame.text:SetText(status)
@@ -94,13 +94,14 @@ function CombatTimer:TextOnUpdate()
     end
 end
 
-function CombatTimer:UpdateState()
+---@param refit boolean?
+function CombatTimer:UpdateState(refit)
     if not self.frame then return end
 
     local textColor = ((self.running or self.db.CombatOnly) and self.db.ColorInCombat) or self.db.ColorOutOfCombat
     self.frame.text:SetTextColor(unpack(textColor))
 
-    self:TextOnUpdate()
+    self:TextOnUpdate(refit)
 end
 
 function CombatTimer:OnUpdate(elapsed)

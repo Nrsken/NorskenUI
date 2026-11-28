@@ -185,11 +185,10 @@ function CombatRes:ApplySettings()
     self.coreFrame.text:SetFontStyle(db)
     self.coreFrame.text:SetFontJustify(db, nil, self.db.Position.AnchorFrom == 'CENTER' and 0 or 4, 0, nil, nil, true)
 
-    -- Mark for a resize on the next update, since the backdrop may have changed.
-    self.coreFrame.NUIBackdropShape = nil
+    -- The font or padding may have changed, so refit even on an unchanged shape
     self.coreFrame:NCFitBackdropToText(self.coreFrame.text,
         self:ResolveText(PREVIEW_CHARGES, NRSKNUI:FormatTime(PREVIEW_REMAINING, db.TimeFormat), true),
-        db.BackdropWidth, db.BackdropHeight)
+        db.BackdropWidth, db.BackdropHeight, true)
     self.lastText = nil
     self:Render()
 end
