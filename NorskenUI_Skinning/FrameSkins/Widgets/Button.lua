@@ -23,7 +23,7 @@ function SkinnedButtonMixin:NUIUpdateState(hovered)
     end
 
     -- A stripped icon stays at alpha 0 so Blizzard can't drive it back in.
-    if self.Icon and self.Icon.NUINoStrip then
+    if self.Icon and self.Icon.ncNoStrip then
         self.Icon:SetAlpha(disabled and dim or 1)
     end
 
@@ -82,7 +82,7 @@ function Skinning:HandleButton(button, template, skipRegister, keepIcon, ignoreD
     button.NUIIgnoreDisabled = ignoreDisabled
 
     if keepIcon and button.Icon then
-        button.Icon.NUINoStrip = true
+        button.Icon.ncNoStrip = true
     end
 
     if button.SetNormalTexture then

@@ -155,7 +155,7 @@ local function SkinEditPopup(S, popup)
             local selectedButton = selectedArea.SelectedIconButton
             if selectedButton then
                 -- Filled in long after this pass, so the icon has to survive the strip untouched.
-                selectedButton.Icon.NUINoStrip = true
+                selectedButton.Icon.ncNoStrip = true
                 selectedButton:NCStripTextures()
                 S:HandleIcon(selectedButton.Icon, true)
             end

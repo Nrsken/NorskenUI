@@ -67,7 +67,7 @@ end
 ---UIPanelSquareButton keeps its glyph in a plain region, which the button strip would wipe.
 ---@param button Button
 local function SkinSquareButton(button)
-    button.icon.NUINoStrip = true
+    button.icon.ncNoStrip = true
 
     Skinning:HandleButton(button)
 end

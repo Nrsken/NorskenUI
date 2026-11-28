@@ -619,7 +619,7 @@ local function SkinSpecTabs(page)
 
     for tab in page.tabsPool:EnumerateActive() do
         -- The lock glyph is a region on the tab, and the mixin only re-drives its shown state.
-        if tab.StateIcon then tab.StateIcon.NUINoStrip = true end
+        if tab.StateIcon then tab.StateIcon.ncNoStrip = true end
         Skinning:HandleTab(tab, true)
     end
 end
@@ -726,7 +726,7 @@ local function SkinOrderView(S, view)
         S:HandleButton(info.ReleaseOrderButton)
         -- Its glyph is the lowercase key, which HandleButton's keepIcon doesn't cover.
         if info.SocialDropdown and info.SocialDropdown.icon then
-            info.SocialDropdown.icon.NUINoStrip = true
+            info.SocialDropdown.icon.ncNoStrip = true
         end
         S:HandleButton(info.SocialDropdown)
         SkinNoteBox(S, info.NoteBox)
@@ -745,7 +745,7 @@ local function SkinOrderView(S, view)
 
     local details = view.OrderDetails
     if details then
-        if details.MinimumQualityIcon then details.MinimumQualityIcon.NUINoStrip = true end
+        if details.MinimumQualityIcon then details.MinimumQualityIcon.ncNoStrip = true end
         details:NCStripTextures('Keyed')
         S:CreatePanelBackdrop(details)
         if details.Background then details.Background:SetAlpha(PARCHMENT_ALPHA) end
@@ -1050,7 +1050,7 @@ Skinning:RegisterSkin('Blizzard_ProfessionsBook', 'Professions', function(S)
     for _, name in ipairs({ 'ProfessionsBookPage1', 'ProfessionsBookPage2' }) do
         local page = _G[name]
         if page then
-            page.NUINoStrip = true
+            page.ncNoStrip = true
             page:SetAlpha(BOOK_ART_ALPHA)
         end
     end

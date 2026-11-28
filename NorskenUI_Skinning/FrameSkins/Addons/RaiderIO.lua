@@ -313,7 +313,7 @@ local function SkinBuildsFrame(frame)
 
     local empty = frame.EmptyContainer
     if empty then
-        if empty.Image then empty.Image.NUINoStrip = true end
+        if empty.Image then empty.Image.ncNoStrip = true end
         empty:NCStripTextures('Alpha')
         Skinning:CreatePanelBackdrop(empty, 'Transparent')
         Skinning:HandleAccentFont(empty.Text)

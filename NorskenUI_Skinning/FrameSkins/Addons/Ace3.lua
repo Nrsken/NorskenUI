@@ -505,7 +505,7 @@ local function SkinSharedMedia(widget)
     local frame = widget.frame
     local button = frame.dropButton
 
-    if widget.bar then widget.bar.NUINoStrip = true end
+    if widget.bar then widget.bar.ncNoStrip = true end
     frame:NCStripTextures()
 
     local backdrop = Skinning:CreatePanelBackdrop(frame, nil, nil, true)
@@ -834,7 +834,7 @@ local function SkinTreeButton(button)
     if button.NUISkinned then return end
     button.NUISkinned = true
 
-    button.icon.NUINoStrip = true
+    button.icon.ncNoStrip = true
     button:NCStripTextures()
     button:SetHeight(TREE_ROW_HEIGHT)
 
