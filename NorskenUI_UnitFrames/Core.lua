@@ -428,6 +428,10 @@ function UF:OnEnable()
 
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
 
+    if NSAPI then
+        NSAPI.RegisterCallback(self, 'NSRT_NICKNAME_UPDATED', function() NRSKNUI:RefreshAllTags() end)
+    end
+
     -- Deferring the spawn of units until combat has ended.
     NRSKNUI:RunWhenSafe(function() self:SpawnUnits() end)
 
@@ -506,6 +510,9 @@ end
 function UF:OnDisable()
     NRSKNUI.AuraTriggers:UnregisterCallback(self)
     NRSKNUI.AuraIndicators:UnregisterCallback(self)
+    if NSAPI then
+        NSAPI.UnregisterCallback(self, 'NSRT_NICKNAME_UPDATED')
+    end
     UF.Preview:ReleaseAll()
     NRSKNUI:RunWhenSafe(function()
         for _, frame in pairs(UF.frames) do

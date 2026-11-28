@@ -186,3 +186,12 @@ UF.Elements.Tags = {
         self:UpdateTags()
     end,
 }
+
+-- Refresh --
+
+---For other addons whose tag data changed, such as NSRT nicknames
+function NRSKNUI:RefreshAllTags()
+    UF:ForEachFrame(function(frame)
+        frame:UpdateTags()
+    end)
+end

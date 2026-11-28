@@ -223,9 +223,34 @@ UF:RegisterTag('NUF:name', L['Name'], 'name', 'UNIT_NAME_UPDATE', function(unit)
 	return UnitNameUnmodified(unit)
 end)
 
+--* NSRT Nickname or Unmodified unit name
+UF:RegisterTag('NSRT:nickname', L['NSRT Nickname'], 'name', 'UNIT_NAME_UPDATE', function(unit)
+	local returnName
+	if _G.NSAPI then
+		returnName = _G.NSAPI:GetName(unit)
+	else
+		returnName = UnitNameUnmodified(unit)
+	end
+
+	return returnName
+end)
+
 --* Unmodified unit name, smart colored.
 UF:RegisterTag('NUF:name:smartcolor', L['Name (Colored)'], 'name', NAME_COLOR_EVENTS, function(unit)
 	local name = UnitNameUnmodified(unit)
+	if not name then return '' end
+
+	return Colored(name, SmartColor(unit, _FRAME))
+end)
+
+--* NSRT Nickname or Unmodified unit name, smart colored
+UF:RegisterTag('NSRT:nickname:smartcolor', L['NSRT Nickname (Colored)'], 'name', NAME_COLOR_EVENTS, function(unit)
+	local name
+	if _G.NSAPI then
+		name = _G.NSAPI:GetName(unit)
+	else
+		name = UnitNameUnmodified(unit)
+	end
 	if not name then return '' end
 
 	return Colored(name, SmartColor(unit, _FRAME))
