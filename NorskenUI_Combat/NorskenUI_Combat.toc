@@ -1,4 +1,4 @@
-## Interface: 120105, 120107
+## Interface: 120107
 ## Title: |cffd9ff63Norsken|r|cffb3b3b3UI Combat|r
 ## Notes: Combat, alert, class and dungeon utilities, BigWigs timers and missing buffs
 ## Category: |cffe51039Norsken|r |cffb3b3b3Addons|r

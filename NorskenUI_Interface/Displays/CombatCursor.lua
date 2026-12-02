@@ -155,7 +155,7 @@ function CursorCircle:UpdateTracking()
 
     local mode = self.db.VisibilityMode
     local combatOnly = mode == 'combat' or mode == 'mouseDownCombat'
-    local show = self.db.Enabled and (not combatOnly or self.inCombat)
+    local show = self.db.Enabled and (not combatOnly or NRSKNUI:InCombat())
 
     self.trackHold = mode == 'mouseDown' or mode == 'mouseDownCombat'
 
@@ -223,7 +223,7 @@ function CursorCircle:UpdateGCDVisibility()
     if not self.gcdRing then return end
 
     local show = self.db.Enabled and self.db.GCD.Mode == 'separate'
-    if self.db.GCD.HideOutOfCombat and not self.inCombat then
+    if self.db.GCD.HideOutOfCombat and not NRSKNUI:InCombat() then
         show = false
     end
 
@@ -240,7 +240,7 @@ function CursorCircle:UpdateGCDCooldown()
     local separate = self.gcdRing.cooldown
 
     -- If GCD is disabled or hidden out of combat, hide both cooldowns.
-    if self.db.GCD.Mode == 'disabled' or (self.db.GCD.HideOutOfCombat and not self.inCombat) then
+    if self.db.GCD.Mode == 'disabled' or (self.db.GCD.HideOutOfCombat and not NRSKNUI:InCombat()) then
         integrated:Hide()
         separate:Hide()
         return
@@ -265,10 +265,7 @@ function CursorCircle:UpdateGCDCooldown()
     end
 end
 
----PLAYER_REGEN event pair handler.
----@param event string
-function CursorCircle:OnCombatChanged(event)
-    self.inCombat = (event == 'PLAYER_REGEN_DISABLED')
+function CursorCircle:OnCombatChanged()
     self:UpdateTracking()
     self:UpdateGCDVisibility()
     self:UpdateGCDCooldown()
@@ -283,16 +280,14 @@ end
 
 function CursorCircle:OnEnable()
     self:CreateFrames()
-    self.inCombat = NRSKNUI:InCombat() -- Get initial combat state.
     self:ApplySettings()
 
-    self.themeSub = NRSKNUI.GUI:OnThemeChanged(function()
+    NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
         if self.db.ColorMode ~= "theme" then return end
         self:ApplySettings()
     end)
 
-    self:RegisterEvent('PLAYER_REGEN_DISABLED', 'OnCombatChanged')
-    self:RegisterEvent('PLAYER_REGEN_ENABLED', 'OnCombatChanged')
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
     self:RegisterEvent('SPELL_UPDATE_COOLDOWN', 'UpdateGCDCooldown')
     self:RegisterEvent('ACTIONBAR_UPDATE_COOLDOWN', 'UpdateGCDCooldown')
     self:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED')
@@ -301,9 +296,6 @@ end
 function CursorCircle:OnDisable()
     if self.follower then
         self.follower:Hide()
-        if self.themeSub then
-            self.themeSub()
-            self.themeSub = nil
-        end
+        NRSKNUI.GUI.UnregisterCallback(self, 'ThemeChanged')
     end
 end

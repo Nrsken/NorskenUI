@@ -4,7 +4,6 @@
 
 ---@class GUIFrame : KajiGUIWindow
 ---@field ReloadText string
----@field ApplyThemeColors fun(self: GUIFrame): void
 ---@field mainFrame Frame
 ---@field SidebarConfig table
 

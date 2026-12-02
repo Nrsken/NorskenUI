@@ -41,6 +41,9 @@ local DND = DND
 local GetServerTime = GetServerTime
 local PlaySound = PlaySound
 
+local SetCVar = C_CVar.SetCVar
+local After = C_Timer.After
+
 local ChatEditSetLastActiveWindow = (_G.ChatFrameUtil and _G.ChatFrameUtil.SetLastActiveWindow) or
     _G.ChatEdit_SetLastActiveWindow
 local SOUND_U_CHAT_SCROLL_BUTTON = SOUNDKIT.U_CHAT_SCROLL_BUTTON or 1115
@@ -65,7 +68,6 @@ local function NormalizeFontOutline(outline)
     return outline
 end
 local TAB_TEXTURES = { "", "Selected", "Active", "Highlight" }
-local BACKDROP_TEMPLATE = { bgFile = NRSKNUI.WhiteTexture, edgeFile = NRSKNUI.WhiteTexture, edgeSize = 1, }
 
 local TAB_STYLES = {
     NONE   = "%s",
@@ -98,15 +100,13 @@ local HYPERLINK_TYPES = {
 
 -- Cached values to avoid repeated lookups
 local cachedFontPath
-local cachedTabAccentColor = { r = 1, g = 0.82, b = 0 }
 local cachedThemeAccentColor = { r = 1, g = 1, b = 1 }
 
----The colour of a tab that isn't selected, the chat accent until a custom one is picked.
 ---@param db table
 ---@return number r, number g, number b
 local function InactiveTabColor(db)
-    local customColor = db.TabTextColor or cachedTabAccentColor
-    local r, g, b = NRSKNUI:GetAccentColor(db.TabTextColorMode or "custom", { customColor.r, customColor.g, customColor.b, 1 })
+    local customColor = db.TabTextColor
+    local r, g, b = NRSKNUI:GetAccentColor(db.TabTextColorMode, { customColor.r, customColor.g, customColor.b, 1 })
     return r, g, b
 end
 
@@ -153,12 +153,6 @@ CHAT.originalStates = {}
 function CHAT:UpdateDB()
     self.db = NRSKNUI.Skinning.namespace.profile.Chatv2
     cachedFontPath = NRSKNUI:GetFont(self.db)
-    local customColor = self.db.TabTextColor
-    if customColor then
-        cachedTabAccentColor.r = customColor.r or 1
-        cachedTabAccentColor.g = customColor.g or 0.82
-        cachedTabAccentColor.b = customColor.b or 0
-    end
     cachedThemeAccentColor.r = Theme.accent[1]
     cachedThemeAccentColor.g = Theme.accent[2]
     cachedThemeAccentColor.b = Theme.accent[3]
@@ -298,7 +292,7 @@ function CHAT:BuildCopyChatFrame()
 
     local frame = CreateFrame("Frame", "NRSKNUI_CopyChatFrame", UIParent, "BackdropTemplate")
     tinsert(_G.UISpecialFrames, "NRSKNUI_CopyChatFrame")
-    frame:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture, edgeFile = NRSKNUI.WhiteTexture, edgeSize = 1, })
+    frame:SetBackdrop(NRSKNUI.FlatBackdrop)
     frame:SetBackdropColor(Theme.bgDark[1], Theme.bgDark[2], Theme.bgDark[3], Theme.bgDark[4])
     frame:SetBackdropBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], 1)
     frame:SetSize(COPY_FRAME_WIDTH, COPY_FRAME_HEIGHT)
@@ -396,7 +390,7 @@ function CHAT:BuildCopyChatFrame()
     scrollbar:SetWidth(SCROLLBAR_WIDTH)
     scrollbar:SetPoint("TOPRIGHT", contentArea, "TOPRIGHT", 0, 0)
     scrollbar:SetPoint("BOTTOMRIGHT", contentArea, "BOTTOMRIGHT", 0, 0)
-    scrollbar:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture, edgeFile = NRSKNUI.WhiteTexture, edgeSize = 1, })
+    scrollbar:SetBackdrop(NRSKNUI.FlatBackdrop)
     scrollbar:SetBackdropColor(Theme.bgDark[1], Theme.bgDark[2], Theme.bgDark[3], 0.5)
     scrollbar:SetBackdropBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], 1)
     scrollbar:SetOrientation("VERTICAL")
@@ -459,7 +453,7 @@ function CHAT:BuildCopyChatFrame()
 
     editBox:SetScript("OnTextChanged", function(_, userInput)
         if userInput then return end
-        C_Timer.After(0.01, function()
+        After(0.01, function()
             local _, maxVal = scrollbar:GetMinMaxValues()
             scrollbar:SetValue(maxVal)
         end)
@@ -532,7 +526,7 @@ function CHAT:OnEnable()
     self:ForceInlineWhispers()
     self:AddWhisperModeWarning()
 
-    self.themeSub = NRSKNUI.GUI:OnThemeChanged(function()
+    NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
         self:ApplySettings()
     end)
 
@@ -564,7 +558,7 @@ end
 function CHAT:OnCVAR_UPDATE(_, cvar, value)
     if cvar == "chatStyle" then self:UpdateEditboxAnchors() end
     if cvar == "whisperMode" and value ~= "inline" then
-        C_Timer.After(0, function() C_CVar.SetCVar("whisperMode", "inline") end)
+        After(0, function() SetCVar('whisperMode', 'inline') end)
     end
 end
 
@@ -574,10 +568,10 @@ function CHAT:ForceInlineWhispers()
     if self.inlineWhispersSetup then return end
     self.inlineWhispersSetup = true
 
-    C_CVar.SetCVar("whisperMode", "inline")
-    local frame = CreateFrame("Frame")
-    frame:RegisterEvent("VARIABLES_LOADED")
-    frame:SetScript("OnEvent", function() C_CVar.SetCVar("whisperMode", "inline") end)
+    SetCVar('whisperMode', 'inline')
+    -- Not the module, which drops its events when disabled and this is set up once
+    local events = NRSKNUI:EmbedEvents({})
+    events:RegisterEvent('VARIABLES_LOADED', function() SetCVar('whisperMode', 'inline') end)
 end
 
 -- Adds a warning label w/ tooltip that explains why i need to force inline mode
@@ -653,11 +647,11 @@ function CHAT:AddWhisperModeWarning()
         end
     end
 
-    local frame = CreateFrame("Frame")
-    frame:RegisterEvent("ADDON_LOADED")
-    frame:SetScript("OnEvent", function(_, _, addon)
-        if addon == "Blizzard_Settings" or addon == "Blizzard_SettingsDefinitions_Frame" then
-            C_Timer.After(0.5, SetupHooks)
+    -- Not the module, which has its own ADDON_LOADED and drops it when disabled
+    local events = NRSKNUI:EmbedEvents({})
+    events:RegisterEvent('ADDON_LOADED', function(_, addon)
+        if addon == 'Blizzard_Settings' or addon == 'Blizzard_SettingsDefinitions_Frame' then
+            After(0.5, SetupHooks)
         end
     end)
 
@@ -674,10 +668,7 @@ function CHAT:OnDisable()
     self:RestoreAllChats()
     self:UnregisterAnchor()
     self.hooksSecured = false
-    if self.themeSub then
-        self.themeSub()
-        self.themeSub = nil
-    end
+    NRSKNUI.GUI.UnregisterCallback(self, 'ThemeChanged')
     if self.panel then self.panel:Hide() end
 end
 
@@ -742,7 +733,7 @@ function CHAT:UpdateTabBackdrop()
     local tabBorderColor = NRSKNUI:GetBorderColor(db.TabBackdrop)
     local tabBackdropEnabled = db.TabBackdrop.Enabled
 
-    tabBackdrop:SetBackdrop(BACKDROP_TEMPLATE)
+    tabBackdrop:SetBackdrop(NRSKNUI.FlatBackdrop)
 
     if tabBackdropEnabled then
         tabBackdrop:SetBackdropColor(tabBgColor[1], tabBgColor[2], tabBgColor[3], tabBgColor[4] or 0.5)
@@ -757,7 +748,7 @@ end
 function CHAT:ApplyBackdrop(backdrop)
     local db = self.db
 
-    backdrop:SetBackdrop(BACKDROP_TEMPLATE)
+    backdrop:SetBackdrop(NRSKNUI.FlatBackdrop)
 
     if db.Backdrop.Enabled ~= false then
         local bg = NRSKNUI:GetBackdropColor(db.Backdrop, 'Color')
@@ -2036,7 +2027,9 @@ function CHAT:SetupChatScripts(chat)
 
     -- Replace OnEvent with our handler to prevent taint from secret valuesTable
     if allowHooks and NRSKNUI.ChatMessageHandler then
-        chat:SetScript("OnEvent", function(frame, event, ...)
+        -- Its edit box reset run from our script leaves every later chat input tainted
+        chat:UnregisterEvent('SETTINGS_LOADED')
+        chat:SetScript('OnEvent', function(frame, event, ...)
             NRSKNUI.ChatMessageHandler:FloatingChatFrame_OnEvent(frame, event, ...)
         end)
     end
@@ -2274,7 +2267,7 @@ function CHAT:StyleCombatLog()
             end
         end
 
-        bar:SetBackdrop(BACKDROP_TEMPLATE)
+        bar:SetBackdrop(NRSKNUI.FlatBackdrop)
         bar:SetBackdropColor(0, 0, 0, 0.6)
         bar:SetBackdropBorderColor(0, 0, 0, 1)
         bar.styled = true
@@ -2317,7 +2310,7 @@ end
 
 function CHAT:ChatFrame_SetScript(frame, scriptType)
     if scriptType == "OnMouseWheel" and not frame.nrsknSettingMouseWheel then
-        C_Timer.After(0, function()
+        After(0, function()
             if frame and frame.scriptsSet and not frame.nrsknSettingMouseWheel then
                 frame.nrsknSettingMouseWheel = true
                 frame:SetScript("OnMouseWheel", function(f, delta) self:ChatFrame_OnMouseWheel(f, delta) end)
@@ -2502,7 +2495,7 @@ function CHAT:SetupBlizzEditModeLockHandlers(frame)
         self:SetBlizzEditModeLockText(frame, true)
         state.lockTextToken = (state.lockTextToken or 0) + 1
         local token = state.lockTextToken
-        C_Timer.After(3, function()
+        After(3, function()
             if state.lockTextToken == token then self:SetBlizzEditModeLockText(frame, false) end
         end)
     end)

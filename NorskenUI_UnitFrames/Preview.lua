@@ -123,17 +123,17 @@ end
 local function UpdateCombatWatch()
     for _, state in pairs(groups) do
         if state.wanted then
-            UF:RegisterEvent('PLAYER_REGEN_DISABLED')
+            UF:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnPreviewCombat')
             return
         end
     end
     for _, state in pairs(groupStates) do
         if state.wanted then
-            UF:RegisterEvent('PLAYER_REGEN_DISABLED')
+            UF:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnPreviewCombat')
             return
         end
     end
-    UF:UnregisterEvent('PLAYER_REGEN_DISABLED')
+    UF:UnregisterMessage('NRSKNUI_COMBAT_CHANGED')
 end
 
 ---Apply a group that is wanted but not yet showing.
@@ -690,7 +690,10 @@ function UF:PreviewIndicator(unit, indicator)
     Preview:RequestIndicator(unit, indicator)
 end
 
-function UF:PLAYER_REGEN_DISABLED()
+---@param inCombat boolean
+function UF:OnPreviewCombat(_, inCombat)
+    if not inCombat then return end
+
     for _, state in pairs(groups) do
         Restore(state) -- `wanted` survives, so the resume below puts it back.
     end

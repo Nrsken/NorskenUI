@@ -160,15 +160,6 @@ local function ShownMembers(group, gDB)
     return max(count, 1)
 end
 
----Centering the header on the container lands on a half pixel for odd widths; the bias fixes .5 rounding.
----@param empty number empty slots
----@param step number one frame plus spacing, on the pixel grid
----@return number
-local function CenterShift(empty, step)
-    local mult = Pixel.GetMult()
-    return floor(empty * step / 2 / mult + 0.5 + 0.001) * mult
-end
-
 ---One header per subgroup on a grid. Party is the one-slot case.
 ---@param group UnitFramesGroup
 ---@param uDB table
@@ -210,7 +201,8 @@ local function LayoutPerGroup(group, uDB, gDB, dir, spacing, subgroups)
             if count == 1 and gDB.StartFromCenter then
                 local members = ShownMembers(group, gDB)
                 local step = (dir.x ~= 0 and Pixel.ToPixelGrid(uDB.Width) or Pixel.ToPixelGrid(uDB.Height)) + spacing
-                local shift = CenterShift(UF.GROUP_SIZE - members, step)
+                -- From the corner, as centring the header on the container lands an odd row on a half pixel
+                local shift = Pixel.CenterOffset(UF.GROUP_SIZE * step, members * step)
                 group.centeredFor = members
                 header:SetPoint(corner, container, corner, dir.x * shift, dir.y * shift)
             else

@@ -65,7 +65,6 @@ function FocusCastbar:CreateFrame()
     coreFrame:NCCreateBackdrop()
     coreFrame:NCDisablePixelSnap()
     coreFrame:Hide()
-    coreFrame:SetScript('OnEvent', function(_, event, ...) self[CAST_EVENTS[event]](self, event, ...) end)
     self.coreFrame = coreFrame
     self.glow = NRSKNUI:NewGlow(coreFrame)
 
@@ -749,8 +748,8 @@ function FocusCastbar:OnEnable()
     self:CreateFrame()
     self:ApplySettings()
 
-    for event in pairs(CAST_EVENTS) do
-        self.coreFrame:RegisterUnitEvent(event, 'focus')
+    for event, method in pairs(CAST_EVENTS) do
+        self:RegisterUnitEvent(event, 'focus', method)
     end
 
     self:RegisterEvent('PLAYER_FOCUS_CHANGED')
@@ -773,7 +772,6 @@ function FocusCastbar:OnDisable()
     end
 
     if self.coreFrame then
-        self.coreFrame:UnregisterAllEvents()
         self:ResetGlow()
         self:HideAll()
     end

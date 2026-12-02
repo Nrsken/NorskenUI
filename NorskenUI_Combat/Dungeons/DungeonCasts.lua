@@ -99,13 +99,6 @@ function DungeonCasts:CreateFrames()
     self.group = NRSKNUI:CreateDynamicGroup('NRSKNUI_DungeonCasts', UIParent)
     self.group:SetRolesets('encounterUI')
 
-    local eventFrame = CreateFrame('Frame')
-    eventFrame:SetScript('OnEvent', function(_, event, unit, ...)
-        if not IsNameplate(unit) then return end
-
-        self[EVENT_HANDLERS[event]](self, event, unit, ...)
-    end)
-    self.eventFrame = eventFrame
 
     -- The group owns its own OnUpdate for layout scheduling, so the timer text rides a separate frame.
     local updater = CreateFrame('Frame')
@@ -597,24 +590,34 @@ end
 
 -- Instance gating --
 
+-- Its own owner, as leaving an instance drops all of these and none of the module's others
+local plateEvents = NRSKNUI:EmbedEvents({})
+
+-- Nameplate tokens come and go, so these listen unfiltered and keep only nameplates
+local function OnPlateEvent(event, unit, ...)
+    if not IsNameplate(unit) then return end
+
+    DungeonCasts[EVENT_HANDLERS[event]](DungeonCasts, event, unit, ...)
+end
+
 ---@param active boolean
 function DungeonCasts:SetActive(active)
     if self.active == active then return end
     self.active = active
 
     if active then
-        self.eventFrame:RegisterEvent('NAME_PLATE_UNIT_ADDED')
-        self.eventFrame:RegisterEvent('NAME_PLATE_UNIT_REMOVED')
-        self.eventFrame:RegisterEvent('UNIT_FLAGS')
-        self.eventFrame:RegisterEvent('UNIT_THREAT_LIST_UPDATE')
+        plateEvents:RegisterEvent('NAME_PLATE_UNIT_ADDED', OnPlateEvent)
+        plateEvents:RegisterEvent('NAME_PLATE_UNIT_REMOVED', OnPlateEvent)
+        plateEvents:RegisterEvent('UNIT_FLAGS', OnPlateEvent)
+        plateEvents:RegisterEvent('UNIT_THREAT_LIST_UPDATE', OnPlateEvent)
         for event in pairs(CAST_EVENTS) do
-            self.eventFrame:RegisterEvent(event)
+            plateEvents:RegisterEvent(event, OnPlateEvent)
         end
 
         self.group:Show()
         self:ScanNameplates()
     else
-        self.eventFrame:UnregisterAllEvents()
+        plateEvents:UnregisterAllEvents()
         self:ReleaseAllBars()
         self.group:Hide()
     end

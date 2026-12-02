@@ -309,14 +309,14 @@ function CombatCross:UpdateVisibility()
     end
 end
 
-function CombatCross:PLAYER_REGEN_DISABLED()
+---@param inCombat boolean
+function CombatCross:OnCombatChanged(_, inCombat)
     self:UpdateVisibility()
-    self:SyncRangeCheck()
-end
-
-function CombatCross:PLAYER_REGEN_ENABLED()
-    self:UpdateVisibility()
-    self:StopRangeCheck()
+    if inCombat then
+        self:SyncRangeCheck()
+    else
+        self:StopRangeCheck()
+    end
 end
 
 function CombatCross:OnEnable()
@@ -328,7 +328,7 @@ function CombatCross:OnEnable()
     self:ApplySettings()
     self:UpdateVisibility()
 
-    self.themeSub = NRSKNUI.GUI:OnThemeChanged(function()
+    NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
         if self.db.ColorMode ~= "theme" then return end
         self:ApplySettings()
     end)
@@ -336,8 +336,7 @@ function CombatCross:OnEnable()
     -- Reg events
     self:RegisterEvent('PLAYER_SPECIALIZATION_CHANGED')
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'SyncRangeCheck')
-    self:RegisterEvent('PLAYER_REGEN_DISABLED')
-    self:RegisterEvent('PLAYER_REGEN_ENABLED')
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
 end
 
 function CombatCross:OnDisable()
@@ -345,10 +344,7 @@ function CombatCross:OnDisable()
     self:StopRangeCheck()
     if self.coreFrame then
         self.coreFrame:Hide()
-        if self.themeSub then
-            self.themeSub()
-            self.themeSub = nil
-        end
+        NRSKNUI.GUI.UnregisterCallback(self, 'ThemeChanged')
     end
 end
 

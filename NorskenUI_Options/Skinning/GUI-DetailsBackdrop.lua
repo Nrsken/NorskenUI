@@ -135,14 +135,14 @@ end
 local function BuildStyleTab(page, index, bgDB)
     page:SetCondition('backdrop', function() return bgDB.Enabled end)
 
-    page:BackdropColorsCard({ db = bgDB, backdropKey = 'BackgroundColor', onChangeCallback = function() Apply(index) end }, 'backdrop')
+    page:PremadeCard('BackdropColorsCard', { db = bgDB, backdropKey = 'BackgroundColor', onChangeCallback = function() Apply(index) end }, 'backdrop')
 end
 
 -- Position Settings Tab.
 local function BuildPositionTab(page, index, bgDB)
     page:SetCondition('backdrop', function() return bgDB.Enabled end)
 
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = bgDB,
         showAnchorFrameType = true,
         showStrata = true,

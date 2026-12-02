@@ -46,12 +46,12 @@ end
 
 -- Glow Settings Tab
 local function BuildGlowSettingsTab(page, db)
-    page:GlowSettingsCard({ db = db.Glow, onChangeCallback = ApplySettings })
+    page:PremadeCard('GlowSettingsCard', { db = db.Glow, onChangeCallback = ApplySettings })
 end
 
 -- Font Settings Tab
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         fontSizes = {
             { label = L['Text Size'],     dbKey = 'FontSize' },
@@ -59,13 +59,12 @@ local function BuildFontSettingsTab(page, db)
         },
         includeSoftOutline = false,
         onChangeCallback = ApplySettings,
-        globalOverride = {},
     })
 end
 
 -- Position Settings Tab
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('rerollKeystone', {

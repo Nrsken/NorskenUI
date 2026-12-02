@@ -242,7 +242,7 @@ function NRSKNUI:UpgradeOldAuraGroup(cfg, old, look)
     end
 end
 
----Old layouts, fixed right after AceDB loads and before any module takes its namespace.
+---Old layouts, fixed right after AceDB loads and on every import, before modules read them
 ---@param db NRSKNUI.DBObject
 function NRSKNUI:UpgradeSavedProfiles(db)
     RunProfileScopeMigration(db)

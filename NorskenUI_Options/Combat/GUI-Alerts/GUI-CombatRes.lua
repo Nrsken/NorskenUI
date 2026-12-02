@@ -29,7 +29,7 @@ local function BuildGeneralSettingsTab(page, db)
 
     local tokenHeight = 70
     local tokenLegendRow = textFormatCard:Row(tokenHeight)
-    tokenLegendRow:Text(GUI:ColorText(L['Available Tokens']), {
+    tokenLegendRow:Text(GUI:AccentText(L['Available Tokens']), {
         width = 1,
         text = {
             db.TextCharge .. '  —  ' .. L['Battle res charges'],
@@ -159,17 +159,17 @@ local function BuildBackdropSettingsTab(page, db)
         end
     })
 
-    page:BackdropColorsCard({ db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings }, 'backdrop')
+    page:PremadeCard('BackdropColorsCard', { db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings }, 'backdrop')
 end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({ db = db, onChangeCallback = ApplySettings, globalOverride = {}, })
+    page:PremadeCard('FontSettingsCard', { db = db, onChangeCallback = ApplySettings })
 end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('combatRes', {

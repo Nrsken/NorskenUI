@@ -193,12 +193,8 @@ local function BuildCut(header, tab, size, cut)
     tabLine:NCSetWidth(size)
     tabLine:NCSetPoint('BOTTOMLEFT', header, 'TOPLEFT', 0, -size)
 
-    -- Runs through the centre of both 1px edges it joins, so the corners meet without a notch.
-    local half = Pixel.ToPixelGrid(1) / 2
     local slope = tab:CreateLine(nil, 'BORDER')
-    slope:SetThickness(Pixel.ToPixelGrid(1))
-    slope:SetStartPoint('TOPLEFT', header, Pixel.ToPixelGrid(size), -Pixel.ToPixelGrid(size) + half)
-    slope:SetEndPoint('TOPLEFT', header, Pixel.ToPixelGrid(size + cut), -Pixel.ToPixelGrid(HEADER_HEIGHT) + half)
+    slope:NCSetDiagonal(header, size, -size, size + cut, -HEADER_HEIGHT)
     tinsert(header.NUILines, slope)
 end
 

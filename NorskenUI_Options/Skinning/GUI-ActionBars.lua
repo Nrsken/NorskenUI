@@ -378,7 +378,7 @@ local function BuildGlobalPage(page, db)
                     db.Bars[bar.key].Enabled = checked
                     ActionBars:ApplySettings(Apply.Visibility, bar.key)
                     if checked then
-                        NRSKNUI:CreateReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
+                        NRSKNUI.GUI:ReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
                     end
                     RefreshSidebar()
                 end,
@@ -406,7 +406,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
             barDB.Enabled = checked
             ActionBars:ApplySettings(Apply.Visibility, barKey)
             if checked then
-                NRSKNUI:CreateReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
+                NRSKNUI.GUI:ReloadPrompt(L['Enabling bars requires a reload to take full effect.'])
             end
             RefreshSidebar()
             page:Refresh()
@@ -498,7 +498,7 @@ local function BuildBarLayoutTab(page, db, barKey, barDB)
     end
 
     -- Card 3: Position
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = barDB,
         showAnchorFrameType = false,
         onChangeCallback = function() ActionBars:ApplySettings(Apply.Position, barKey) end,
@@ -752,7 +752,7 @@ local function BuildBarStyleTab(page, db, barKey, barDB)
         end,
     })
 
-    page:BackdropColorsCard({ db = barDB, title = L['Colors'], onChangeCallback = function() ActionBars:ApplySettings(Apply.Color, barKey) end }, 'bar')
+    page:PremadeCard('BackdropColorsCard', { db = barDB, title = L['Colors'], onChangeCallback = function() ActionBars:ApplySettings(Apply.Color, barKey) end }, 'bar')
 end
 
 GUI:RegisterPage(PAGE, {
@@ -797,5 +797,5 @@ GUI:RegisterPage(PAGE, {
 })
 
 NRSKNUI.ModuleHeader:OnToggle('ActionBars', function()
-    NRSKNUI:CreateReloadPrompt(L['Enabling/Disabling Action Bars requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Enabling/Disabling Action Bars requires a reload to take full effect.'])
 end)

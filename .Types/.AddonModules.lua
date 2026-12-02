@@ -34,6 +34,7 @@
 
 ---@class AuctionHouseFilterModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class VendorModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class TalentsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class AutomationModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TweaksModule : NorskenCore.ModuleBase, AceEvent-3.0, AceHook-3.0
 ---@class XPBarModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -92,7 +93,7 @@
 ---@class CombatResModule : NorskenCore.ModuleBase, AceEvent-3.0, AceTimer-3.0
 ---@field chargeInfo CombatResChargeInfo? the battle res spell's charges are never secret
 ---@class CombatCursorModule : NorskenCore.ModuleBase, AceEvent-3.0
----@class FocusCastbarModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class FocusCastbarModule : NorskenCore.ModuleBase, AceEvent-3.0, NorskenUnitEvents
 ---@field db NRSKNUI.DBProfile.Miscellaneous.FocusCastbar
 ---@field glow NorskenCore.Glow the important spell glow, shown by its host's alpha
 ---@field glowInitialized boolean? started since the last ResetGlow
@@ -146,7 +147,7 @@
 ---@field matchDirty boolean?
 ---@class AuraMatrixModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class DelveInfoModule : NorskenCore.ModuleBase, AceEvent-3.0
----@class MissingBuffsModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class MissingBuffsModule : NorskenCore.ModuleBase, AceEvent-3.0, NorskenUnitEvents
 ---@field db NRSKNUI.DBProfile.MissingBuffs
 ---@field groups table<string, NorskenCore.DynamicGroup>?
 ---@field flyoutKey string? the buff whose item picker is open
@@ -164,6 +165,7 @@
 ---@field oUFPrefix string the X-oUF style prefix from NorskenUI_UnitFrames.toc
 ---@field AuctionHouseFilter AuctionHouseFilterModule
 ---@field Vendor VendorModule
+---@field Talents TalentsModule
 ---@field Automation AutomationModule
 ---@field Tweaks TweaksModule
 ---@field XPBar XPBarModule
@@ -213,6 +215,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "Minimap", silent?: boolean): MinimapModule
 ---@overload fun(self: NorskenUI, name: "AuctionHouseFilter", silent?: boolean): AuctionHouseFilterModule
 ---@overload fun(self: NorskenUI, name: "Vendor", silent?: boolean): VendorModule
+---@overload fun(self: NorskenUI, name: "Talents", silent?: boolean): TalentsModule
 ---@overload fun(self: NorskenUI, name: "Automation", silent?: boolean): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", silent?: boolean): TweaksModule
 ---@overload fun(self: NorskenUI, name: "XPBar", silent?: boolean): XPBarModule
@@ -258,6 +261,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "Tooltips", ...: string): TooltipsModule
 ---@overload fun(self: NorskenUI, name: "Minimap", ...: string): MinimapModule
 ---@overload fun(self: NorskenUI, name: "AuctionHouseFilter", ...: string): AuctionHouseFilterModule
+---@overload fun(self: NorskenUI, name: "Talents", ...: string): TalentsModule
 ---@overload fun(self: NorskenUI, name: "Vendor", ...: string): VendorModule
 ---@overload fun(self: NorskenUI, name: "Automation", ...: string): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", ...: string): TweaksModule

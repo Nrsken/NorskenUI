@@ -10,8 +10,6 @@ local GetTime = GetTime
 local unpack = unpack
 local format = string.format
 
-local IsEncounterInProgress = C_InstanceEncounter.IsEncounterInProgress
-
 CombatTimer.lastCombatDuration = 0
 
 function CombatTimer:UpdateDB()
@@ -148,7 +146,7 @@ end
 function CombatTimer:StopTimer(isEncounterEvent)
     if not self.running then return end
 
-    local shouldStop = (self.isEncounter == isEncounterEvent) or (self.isEncounter and not IsEncounterInProgress())
+    local shouldStop = (self.isEncounter == isEncounterEvent) or (self.isEncounter and not NRSKNUI:InEncounter())
     if not shouldStop then return end
 
     self.lastCombatDuration = GetTime() - self.startTime
@@ -168,6 +166,17 @@ function CombatTimer:StopTimer(isEncounterEvent)
     self:UpdateState()
 end
 
+---@param message string
+---@param active boolean
+function CombatTimer:OnFightChanged(message, active)
+    local isEncounter = message == 'NRSKNUI_ENCOUNTER_CHANGED'
+    if active then
+        self:StartTimer(isEncounter)
+    else
+        self:StopTimer(isEncounter)
+    end
+end
+
 function CombatTimer:OnEnable()
     self:CreateFrame()
     self:ApplySettings()
@@ -176,14 +185,11 @@ function CombatTimer:OnEnable()
         self.frame:Show()
     end
 
-    self:RegisterEvent('PLAYER_REGEN_DISABLED', function() self:StartTimer(false) end)
-    self:RegisterEvent('PLAYER_REGEN_ENABLED', function() self:StopTimer(false) end)
-    self:RegisterEvent('ENCOUNTER_START', function() self:StartTimer(true) end)
-    self:RegisterEvent('ENCOUNTER_END', function() self:StopTimer(true) end)
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnFightChanged')
+    self:RegisterMessage('NRSKNUI_ENCOUNTER_CHANGED', 'OnFightChanged')
 end
 
 function CombatTimer:OnDisable()
-    self:UnregisterAllEvents()
     if self.frame then
         self:SetTicking(false)
         self.frame:Hide()

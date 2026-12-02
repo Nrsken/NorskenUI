@@ -58,7 +58,7 @@ local function BuildGeneralSettingsTab(page, db)
     page:SetCondition('customAccent', function() return db.General.AccentMode == 'custom' end)
 
     -- Card 1: Frame Colors
-    page:BackdropColorsCard({
+    page:PremadeCard('BackdropColorsCard', {
         db = db.General,
         title = L['Frame Colors'],
         backdropKey = 'BackgroundColor',
@@ -140,7 +140,7 @@ local function BuildToggleCard(card, db, specs)
                     if checked then
                         ApplySettings(Apply.All)
                     else
-                        NRSKNUI:CreateReloadPrompt(format(L['Restoring the default %s requires a reload to take full effect.'], spec.label))
+                        NRSKNUI.GUI:ReloadPrompt(format(L['Restoring the default %s requires a reload to take full effect.'], spec.label))
                     end
                 end,
             })
@@ -155,13 +155,12 @@ end
 
 -- Font Settings Tab
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         fontSizes = fontSizes,
         fontSizeRange = { 8, 24 },
         includeSoftOutline = false,
         onChangeCallback = function() ApplySettings(Apply.Text) end,
-        globalOverride = {},
     })
 end
 
@@ -195,5 +194,5 @@ NRSKNUI.ModuleHeader:OnToggle('Skinning', function(enabled)
         ApplySettings(Apply.All)
         return
     end
-    NRSKNUI:CreateReloadPrompt(L['Restoring the default frames requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Restoring the default frames requires a reload to take full effect.'])
 end)

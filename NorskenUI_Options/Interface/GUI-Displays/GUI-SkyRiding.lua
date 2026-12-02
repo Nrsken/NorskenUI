@@ -309,7 +309,7 @@ local function BuildColorSettingsTab(page, db)
         end,
     })
 
-    page:BackdropColorsCard({ db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
 
     -- Card 3
     local textColorCard = page:Card(L['Speed Text'], 'all')
@@ -327,19 +327,18 @@ end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         title = L['Speed Text Font'],
         db = db.SpeedText,
         onChangeCallback = ApplySettings,
         fontSizeRange = { 8, 32 },
         includeSoftOutline = false,
-        globalOverride = {},
     })
 end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = db,
         showAnchorFrameType = false,
         showStrata = true,

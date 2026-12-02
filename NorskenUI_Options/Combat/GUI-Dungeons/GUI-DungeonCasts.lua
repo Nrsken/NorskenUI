@@ -81,20 +81,18 @@ local function BuildGeneralSettingsTab(page, db)
         end,
     })
 
-    page:BackdropColorsCard({ db = db, onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, onChangeCallback = ApplySettings })
 
-    page:SparkSettingsCard({
+    page:PremadeCard('SparkSettingsCard', {
         title = L['Spark'],
         db = db,
         onChangeCallback = ApplySettings,
-        globalOverride = { label = L['Use Global Spark'] },
-        labels = { texture = L['Spark Texture'], scale = L['Spark Scale'], width = L['Spark Width'], color = L['Spark Color'] },
     })
 end
 
 -- Layout Settings Tab.
 local function BuildLayoutSettingsTab(page, db)
-    page:DynamicGroupCard({ title = L['Layout'], db = db.Config, onChangeCallback = ApplySettings })
+    page:PremadeCard('DynamicGroupCard', { title = L['Layout'], db = db.Config, onChangeCallback = ApplySettings })
 end
 
 -- Colors Tab.
@@ -266,20 +264,19 @@ end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         includeSoftOutline = false,
         fontSizes = {
             { label = L['Spell Name'], dbKey = 'FontSize' },
         },
         onChangeCallback = ApplySettings,
-        globalOverride = {},
     })
 end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('dungeonCasts', {

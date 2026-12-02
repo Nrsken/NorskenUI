@@ -78,5 +78,20 @@ GroupFinder.Defaults = {
     UseGlobalFont = true,
     FontFace = "Expressway",
     FontSize = 11,
-    FontOutline = "OUTLINE",
+    FontOutline = 'OUTLINE',
+    FontShadow = {
+        Enabled = false,
+        Color = { 0, 0, 0, 1 },
+        OffsetX = 1,
+        OffsetY = -1,
+    },
+}
+
+local Talents = NRSKNUI:GetModule('Talents')
+Talents.dbKey = 'Miscellaneous.Talents'
+Talents.Defaults = {
+    Enabled = true,
+    SpecButtons = true,
+    HeroSwitch = true,
+    HideLearnMessages = true,
 }

@@ -200,7 +200,12 @@ local function UpdateCooldownDesaturation(button)
         end
     end
 
-    icon:SetDesaturation(duration and duration:EvaluateRemainingDuration(NRSKNUI.curves.ActionDesaturation) or 0)
+    local desaturation = 0
+    if duration then
+        -- A number curve gives a number, the stub can't tell it from a color curve
+        desaturation = duration:EvaluateRemainingDuration(NRSKNUI.curves.ActionDesaturation) --[[@as number]]
+    end
+    icon:SetDesaturation(desaturation)
 end
 
 -- Hooked the first time the setting is on, the hooks read it from then on
@@ -347,9 +352,9 @@ local BACKDROP_EVENT_BARS = {
     UPDATE_SHAPESHIFT_FORMS = 'StanceBar',
 }
 
-local backdropEvents ---@type Frame?
+local backdropEvents = NRSKNUI:EmbedEvents({})
 
-local function OnBackdropEvent(_, event, slot)
+local function OnBackdropEvent(event, slot)
     if event == 'ACTIONBAR_SHOWGRID' or event == 'ACTIONBAR_HIDEGRID' then
         isDraggingSpell = event == 'ACTIONBAR_SHOWGRID'
     end
@@ -789,7 +794,7 @@ end
 
 -- Pet and stance bars hide by alpha, so the mouseover keeps working
 local function SetupSpecialBarVisibility(container, events, visibilityCheckFn, barKey)
-    if container._visibilityFrame then return end
+    if container._visibilityEvents then return end
     container._hasPetOrStance = false
 
     local function UpdateVisibility()
@@ -807,13 +812,13 @@ local function SetupSpecialBarVisibility(container, events, visibilityCheckFn, b
 
     container._updatePetVisibility = UpdateVisibility
 
-    local eventFrame = CreateFrame('Frame')
+    -- Not the module, whose own PLAYER_ENTERING_WORLD this would replace
+    local owner = NRSKNUI:EmbedEvents({})
     for _, event in ipairs(events) do
-        eventFrame:RegisterEvent(event)
+        owner:RegisterEvent(event, UpdateVisibility)
     end
-    eventFrame:SetScript('OnEvent', UpdateVisibility)
     UpdateVisibility()
-    container._visibilityFrame = eventFrame
+    container._visibilityEvents = owner
 end
 
 local function HideMainBarArt()
@@ -877,12 +882,8 @@ local function InitializeBars()
 
     SetCVar('countdownForCooldowns', 1)
 
-    if not backdropEvents then
-        backdropEvents = CreateFrame('Frame')
-        for _, event in ipairs(BACKDROP_EVENTS) do
-            backdropEvents:RegisterEvent(event)
-        end
-        backdropEvents:SetScript('OnEvent', OnBackdropEvent)
+    for _, event in ipairs(BACKDROP_EVENTS) do
+        backdropEvents:RegisterEvent(event, OnBackdropEvent)
     end
 
     -- Hooked once, the module can be enabled again from the options

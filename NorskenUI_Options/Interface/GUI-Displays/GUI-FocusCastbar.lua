@@ -68,14 +68,12 @@ local function BuildGeneralSettingsTab(page, db)
         end,
     })
 
-    page:BackdropColorsCard({ db = db, onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, onChangeCallback = ApplySettings })
 
-    page:SparkSettingsCard({
+    page:PremadeCard('SparkSettingsCard', {
         title = L['Spark'],
         db = db,
         onChangeCallback = ApplySettings,
-        globalOverride = { label = L['Use Global Spark'] },
-        labels = { texture = L['Spark Texture'], scale = L['Spark Scale'], width = L['Spark Width'], color = L['Spark Color'] },
         scaleTooltip = L['Scales the spark against the bar height. Art sparks keep their own proportions.'],
     })
 end
@@ -204,7 +202,7 @@ end
 
 -- Glow Settings Tab.
 local function BuildGlowSettingsTab(page, db)
-    page:GlowSettingsCard({
+    page:PremadeCard('GlowSettingsCard', {
         title = L['Important Spell Glow'],
         db = db.ImportantGlow,
         glowTypes = { 'pixel', 'autocast' },
@@ -300,7 +298,7 @@ end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         includeSoftOutline = true,
         fontSizes = {
@@ -308,13 +306,12 @@ local function BuildFontSettingsTab(page, db)
             { label = L['Target Name'], dbKey = 'TargetNames.FontSize' },
         },
         onChangeCallback = ApplySettings,
-        globalOverride = {},
     })
 end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('focusCastbar', {

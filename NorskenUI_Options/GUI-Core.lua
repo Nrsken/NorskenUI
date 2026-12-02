@@ -17,25 +17,6 @@ local UI_MEDIA = 'Interface\\AddOns\\NorskenUI\\Media\\Logo\\'
 
 NRSKNUI.GUIFrame.ReloadText = L['Disabling/Enabling this requires a reload to take full effect.']
 
--- Fired whenever the GUI edits a position, so the live anchor overlay and its nudge panel follow the sliders.
--- The reverse direction (drag/nudge -> sliders) goes through GUI:RefreshPositionCards().
-local positionSync = {
-    Changed = function()
-        if NRSKNUI.Anchors and NRSKNUI.Anchors:IsActive() then
-            NRSKNUI.Anchors:OnExternalPositionChange()
-        end
-    end,
-}
-
----Gets the GUI instance for NorskenUI, providing access to GUI creation and management functions.
----@return KajiGUIInstance
-function NRSKNUI:GetGUI()
-    ---@type KajiGUIInstance
-    local GUI = self.GUI
-    GUI.services.positionSync = positionSync
-    return GUI
-end
-
 -- a function: each window paints its own copy of the layers
 function NRSKNUI.GUILogoConfig()
     return {
@@ -60,7 +41,7 @@ function NRSKNUI.GUILogoConfig()
     }
 end
 
-local GUI = NRSKNUI:GetGUI()
+local GUI = NRSKNUI.GUI
 ---@type GUIFrame
 local window = GUI:CreateGUIWindow({
     name = 'NorskenUIGUIFrame',

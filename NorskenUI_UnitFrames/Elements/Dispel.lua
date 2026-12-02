@@ -4,10 +4,12 @@ local NRSKNUI = _G.NorskenUI
 local UF = NRSKNUI:GetModule('UnitFrames')
 ---@class NorskenUF
 local oUF = NRSKNUI.oUF
+
 local CreateFrame = CreateFrame
 local ipairs = ipairs
-local select = select
 local wipe = wipe
+
+local IsSpellInSpellBook = C_SpellBook.IsSpellInSpellBook
 
 local AuraFilters = AuraUtil.AuraFilters
 
@@ -17,25 +19,42 @@ local SOURCE_TOKENS = {
 }
 
 -- the size a slot's button is made at, before it covers its target
-local SLOT_LAYOUT = { width = 24, height = 24, disableMouse = true }
+local SLOT_LAYOUT = {
+    width = 24,
+    height = 24,
+    disableMouse = true,
+}
 
 -- the highlight keeps to units the player can help
 local SLOT_OPTIONS = { assistOnly = true }
 
 -- RAID_PLAYER_DISPELLABLE counts Arcane Torrent as a Magic dispel,
 -- so torrent-only Blood Elves drop Magic
-local FRIENDLY_MAGIC_DISPELS = { 527, 32375, 4987, 88423, 77130, 115450, 360823, 378438, 412113, 132411 }
-local PET_MAGIC_DISPELS = { 89808 } -- Imp's Singe Magic
+local FRIENDLY_MAGIC_DISPELS = {
+    527,
+    32375,
+    4987,
+    88423,
+    77130,
+    115450,
+    360823,
+    378438,
+    412113,
+    132411,
+}
+local PET_MAGIC_DISPELS = {
+    89808, -- Imp's Singe Magic
+}
 
 local magicFromTorrentOnly = false
 
 ---@return boolean
 local function KnowsFriendlyMagicDispel()
     for _, spellID in ipairs(FRIENDLY_MAGIC_DISPELS) do
-        if C_SpellBook.IsSpellInSpellBook(spellID, nil, true) then return true end
+        if IsSpellInSpellBook(spellID, nil, true) then return true end
     end
     for _, spellID in ipairs(PET_MAGIC_DISPELS) do
-        if C_SpellBook.IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Pet, true) then return true end
+        if IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Pet, true) then return true end
     end
     return false
 end
@@ -177,16 +196,18 @@ local function Repoint()
     end
 end
 
-local spellWatcher = CreateFrame('Frame')
-spellWatcher:RegisterEvent('SPELLS_CHANGED')
-spellWatcher:RegisterUnitEvent('UNIT_PET', 'player')
-spellWatcher:SetScript('OnEvent', function()
-    local torrentOnly = select(2, UnitRace('player')) == 'BloodElf' and not KnowsFriendlyMagicDispel()
+local spellEvents = NRSKNUI:EmbedEvents({})
+
+local function OnSpellsChanged()
+    local torrentOnly = NRSKNUI.MyRaceID == 10 and not KnowsFriendlyMagicDispel()
     if torrentOnly == magicFromTorrentOnly then return end
     magicFromTorrentOnly = torrentOnly
 
     NRSKNUI:RunWhenSafe(Repoint)
-end)
+end
+
+spellEvents:RegisterEvent('SPELLS_CHANGED', OnSpellsChanged)
+spellEvents:RegisterUnitEvent('UNIT_PET', 'player', OnSpellsChanged)
 
 ---@class UnitFramesElements
 ---@field Dispel UnitFramesDispelElement
@@ -214,8 +235,15 @@ UF.Elements.Dispel = {
                 Base = AuraFilters.Harmful,
                 branches = { { tokens = {} } },
             },
-            tint = NRSKNUI:NewSubRegion('tint', { ColorMode = 'dispel', Solid = true, Color = { 1, 1, 1, 1 } }),
-            border = NRSKNUI:NewSubRegion('border', { DispelColor = true, Color = { 1, 1, 1, 1 } }),
+            tint = NRSKNUI:NewSubRegion('tint', {
+                ColorMode = 'dispel',
+                olid = true,
+                Color = { 1, 1, 1, 1 },
+            }),
+            border = NRSKNUI:NewSubRegion('border', {
+                DispelColor = true,
+                Color = { 1, 1, 1, 1 },
+            }),
             style = style,
             look = NRSKNUI:ReadStyle(style, NRSKNUI.ICON_STYLE_TEMPLATE),
         }

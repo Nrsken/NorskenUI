@@ -282,7 +282,19 @@ local function RunSubRegionMigration(db)
     end
 end
 
----Old layouts, fixed while the settings still sit in profile.UnitFrames, before they move into the namespace.
+-- General.statusBar became StatusBarTexture (2026-11), read off the save so imports move it
+---@param db NRSKNUI.DBObject
+local function RunStatusBarRename(db)
+    NRSKNUI:UpgradeEachSave(db, UF, function(settings)
+        local general = settings.General
+        if general and general.statusBar ~= nil then
+            general.StatusBarTexture = general.statusBar
+            general.statusBar = nil
+        end
+    end)
+end
+
+---Old layouts, fixed while the settings still sit in profile.UnitFrames
 ---@param db NRSKNUI.DBObject
 function UF:UpgradeSavedProfiles(db)
     RunLayerMigration(db)
@@ -290,4 +302,5 @@ function UF:UpgradeSavedProfiles(db)
     RunAuraGroupMigration(db)
     RunIndicatorLookMigration(db)
     RunSubRegionMigration(db)
+    RunStatusBarRename(db)
 end

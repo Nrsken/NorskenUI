@@ -101,5 +101,5 @@ NRSKNUI.ModuleHeader:OnToggle('BlizzObjectiveTracker', function(enabled)
         ApplySettings()
         return
     end
-    NRSKNUI:CreateReloadPrompt(L['Restoring the default Objective Tracker requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Restoring the default Objective Tracker requires a reload to take full effect.'])
 end)

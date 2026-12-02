@@ -96,7 +96,7 @@ local function BuildGeneralSection(page, db)
             value = NRSKNUI.db.profile.UseOtherUF.Enabled,
             callback = function(checked)
                 NRSKNUI.db.profile.UseOtherUF.Enabled = checked
-                NRSKNUI:CreateReloadPrompt(L['Unit frame ownership only changes on a fresh load.'])
+                NRSKNUI.GUI:ReloadPrompt(L['Unit frame ownership only changes on a fresh load.'])
             end,
         })
     end
@@ -120,7 +120,7 @@ local function BuildGeneralSection(page, db)
             if checked then
                 UF:HideBlizzardRaidFrames()
             else
-                NRSKNUI:CreateReloadPrompt(L['Blizzard only builds its raid frames once, so handing them back needs a reload.'])
+                NRSKNUI.GUI:ReloadPrompt(L['Blizzard only builds its raid frames once, so handing them back needs a reload.'])
             end
         end,
     })
@@ -232,7 +232,7 @@ local function BuildTexturesSection(page, db)
         tooltip = L['Use the foreground texture for the missing-health background.'],
         value = general.BackgroundTexture == '',
         callback = function(checked)
-            general.BackgroundTexture = checked and '' or general.statusBar
+            general.BackgroundTexture = checked and '' or general.StatusBarTexture
             UpdateHealth(Apply.Look)
             page:Refresh()
         end,
@@ -240,13 +240,13 @@ local function BuildTexturesSection(page, db)
     card:Separator()
 
     local dropdownRow = card:Row(rowHL, 0)
-    TextureDropdown(dropdownRow, L['Foreground Texture'], general, 'statusBar', UpdateBarTextures, { 'ownBar' })
+    TextureDropdown(dropdownRow, L['Foreground Texture'], general, 'StatusBarTexture', UpdateBarTextures, { 'ownBar' })
     dropdownRow:Dropdown(L['Background Texture'], {
         width = half,
         media = 'statusbar',
         searchable = true,
         conditions = { 'ownBackground' },
-        value = general.BackgroundTexture ~= '' and general.BackgroundTexture or general.statusBar,
+        value = general.BackgroundTexture ~= '' and general.BackgroundTexture or general.StatusBarTexture,
         callback = function(key)
             general.BackgroundTexture = key
             UpdateHealth(Apply.Look)
@@ -322,12 +322,10 @@ local function BuildCastbarSection(page, db)
         L['Shows your latency at the end of the cast, on the player frame only.'])
     ColorPicker(safeZoneCard:Row(rowHL, 0), L['Color'], general.SafeZone, 'Color', UpdateCastbar, { 'safeZoneOn' })
 
-    page:SparkSettingsCard({
+    page:PremadeCard('SparkSettingsCard', {
         title = L['Castbar Spark'],
         db = general,
         onChangeCallback = function() UpdateCastbar(Apply.Look) end,
-        globalOverride = { label = L['Use Global Spark'] },
-        labels = { texture = L['Spark Texture'], scale = L['Spark Scale'], width = L['Spark Width'], color = L['Spark Color'] },
         scaleTooltip = L['Scales the spark against the bar height. Art sparks keep their own proportions.'],
     })
 end

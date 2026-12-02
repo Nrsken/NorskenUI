@@ -193,7 +193,7 @@ GUI:RegisterPage('combatCross', {
         })
 
         -- Card 4: Position
-        page:PositionCard({
+        page:PremadeCard('PositionCard', {
             db = db,
             showAnchorFrameType = false,
             showStrata = true,

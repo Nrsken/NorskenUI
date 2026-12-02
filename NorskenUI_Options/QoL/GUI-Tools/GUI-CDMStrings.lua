@@ -13,11 +13,7 @@ local date = date
 local ipairs = ipairs
 local tsort = table.sort
 local format = string.format
-local GetNumClasses = GetNumClasses
-local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
 
-local GetClassInfo = C_CreatureInfo.GetClassInfo
-local GetNumSpecializationsForClassID = C_SpecializationInfo.GetNumSpecializationsForClassID
 
 local PAGE = 'cdmStrings'
 local EDITBOX_HEIGHT = 130
@@ -37,17 +33,13 @@ local specOptions
 ---@return table[]
 local function BuildSpecOptions()
     local options = {}
-    for classID = 1, GetNumClasses() do
-        local classInfo = GetClassInfo(classID)
-        for specIndex = 1, GetNumSpecializationsForClassID(classID) do
-            local specID, specName, _, specIcon = GetSpecializationInfoForClassID(classID, specIndex)
-            if specID then
-                options[#options + 1] = {
-                    key = specID,
-                    text = SpecLabel(classInfo.className .. ' - ' .. specName, specIcon),
-                    color = NRSKNUI:GetClassColor(classInfo.classFile),
-                }
-            end
+    for _, class in ipairs(NRSKNUI:GetClassSpecs()) do
+        for _, spec in ipairs(class.specs) do
+            options[#options + 1] = {
+                key = spec.id,
+                text = SpecLabel(class.name .. ' - ' .. spec.name, spec.icon),
+                color = NRSKNUI:GetClassColor(class.file),
+            }
         end
     end
 
@@ -360,8 +352,8 @@ GUI:RegisterPage(PAGE, {
         local db = NRSKNUI.CooldownStrings.db
 
         page:SetEnabled(function() return db.Enabled end)
-        page:SetCondition('hasLiveLayout', function() return itemKey and CooldownStrings:GetLiveLayoutFor(itemKey) ~= nil end)
-        page:SetCondition('sameClass', function() return itemKey and CooldownStrings:IsForThisClass(itemKey) end)
+        page:SetCondition('hasLiveLayout', function() return itemKey ~= nil and CooldownStrings:GetLiveLayoutFor(itemKey) ~= nil end)
+        page:SetCondition('sameClass', function() return itemKey ~= nil and CooldownStrings:IsForThisClass(itemKey) end)
 
         -- Card 1
         BuildInfoCard(page)

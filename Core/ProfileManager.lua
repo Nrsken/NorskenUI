@@ -10,10 +10,10 @@ local LDS = NRSKNUI.Libs.LDS
 -- Globally exposed API table for WagoUI Packs & profile installer addons.
 local NorskenUIAPI = _G.NorskenUIAPI
 
-local geterrorhandler, error = geterrorhandler, error
+local error = error
 local type, next, wipe, time = type, next, wipe, time
 local GetSpecializationRole = GetSpecializationRole
-local pcall, xpcall = pcall, xpcall
+local pcall = pcall
 local pairs, ipairs = pairs, ipairs
 local format = string.format
 local strtrim, strlenutf8 = strtrim, strlenutf8
@@ -240,29 +240,13 @@ local function WithoutPrompt(fn)
     if not ok then error(err, 0) end
 end
 
-local function ErrorHandler(err)
-    local handler = geterrorhandler()
-    if handler then
-        return handler(err)
-    end
-end
-
----Run one module's refresh step in isolation.
----@param aceModule table
----@param method string
-local function SafeCall(aceModule, method, ...)
-    local fn = aceModule[method]
-    if not fn then return end
-    xpcall(fn, ErrorHandler, aceModule, ...)
-end
-
 ---Open the reload prompt after a profile change. A refresh re-reads every setting, but anything
 ---already built (frames, hooks, skins) only fully matches the new profile once the UI reloads.
 function ProfileManager:PromptReload()
     if suppressDepth > 0 or promptMuteDepth > 0 or not promptsReady or reloadPrompted then return end
     reloadPrompted = true
     NRSKNUI:RunWhenSafe(function()
-        NRSKNUI:CreateReloadPrompt(L['Profile changed. A UI reload is recommended to fully apply all settings.'])
+        NRSKNUI.GUI:ReloadPrompt(L['Profile changed. A UI reload is recommended to fully apply all settings.'])
     end)
 end
 
@@ -730,7 +714,7 @@ function ProfileManager:SettleRole()
     if not PointNamespaces(CurrentRole()) then return end
 
     for _, aceModule in NRSKNUI:IterateModules() do
-        SafeCall(aceModule, 'UpdateDB')
+        NRSKNUI:SafeCall(aceModule.UpdateDB, aceModule)
     end
 end
 
@@ -1032,13 +1016,14 @@ local function ImportIntoNamespaces(profileName)
     local db = NRSKNUI.db
     local data = db.profiles[profileName]
 
-    -- the refill below lands in the profile's own tables; the old role sets go with the old profile
+    -- The refill below lands in the profile's own tables, so the old role sets go with it
     if profileName == db:GetCurrentProfile() then
         PointNamespaces(nil)
     end
     DropRoleSets(profileName)
 
-    -- role sets ride along as _roles[namespace][role], straight into the save so unloaded modules get theirs too
+    -- Role sets ride along as _roles[namespace][role]
+    -- They go straight into the save so unloaded modules get theirs too
     local roles = data._roles
     data._roles = nil
     if type(roles) == 'table' then
@@ -1048,7 +1033,7 @@ local function ImportIntoNamespaces(profileName)
                 local saved = db.sv.namespaces[name] or {}
                 db.sv.namespaces[name] = saved
                 saved.profiles = saved.profiles or {}
-                -- the pasted string is untrusted: known roles only and one role always left on the module's own settings
+                -- The pasted string is untrusted, so known roles only and one left on the module's own
                 local count = 0
                 for role, set in pairs(sets) do
                     if ROLES[role] and type(set) == 'table' and count < 2 then
@@ -1060,14 +1045,14 @@ local function ImportIntoNamespaces(profileName)
         end
     end
 
-    -- an older string's settings take today's shape before a loaded module reads them
+    -- An older string's settings take today's shape before a loaded module reads them
     for _, aceModule in NRSKNUI:IterateModules() do
         if aceModule.UpgradeSavedProfiles then
             aceModule:UpgradeSavedProfiles(db)
         end
     end
 
-    -- modules that aren't loaded pick their part up from the profile once they register
+    -- Modules that aren't loaded pick their part up from the profile once they register
     for name, saved in pairs(db.sv.namespaces or {}) do
         if not namespaces[name] and saved.profiles then
             saved.profiles[profileName] = nil
@@ -1078,7 +1063,7 @@ local function ImportIntoNamespaces(profileName)
         local ns = namespaces[name]
         local saved = Take(data, OldPath(name))
         if profileName == db:GetCurrentProfile() then
-            -- AceDB keeps serving its own table for the active profile, so refill that one.
+            -- AceDB keeps serving its own table for the active profile, so refill that one
             wipe(ns.profile)
             for k, v in pairs(saved or {}) do
                 ns.profile[k] = v
@@ -1190,7 +1175,7 @@ function ProfileManager:ExportProfile(profileName, includeShared)
 
     -- Create export package with metadata
     local exportData = {
-        _v = 4,           -- Version
+        _v = 5,           -- Version
         _n = profileName, -- Original profile name
         _t = time(),      -- Timestamp
         d = profileData   -- Profile data
@@ -1358,7 +1343,7 @@ function RefreshModules(only)
     -- module still holding the old table reads empty sub-tables and nil fields.
     for name, aceModule in NRSKNUI:IterateModules() do
         if not only or only[name] then
-            SafeCall(aceModule, 'UpdateDB')
+            NRSKNUI:SafeCall(aceModule.UpdateDB, aceModule)
         end
     end
     -- a namespace that isn't one module's whole db (Skinning's) is read by others too
@@ -1368,7 +1353,7 @@ function RefreshModules(only)
         if aceModule and children[name] and aceModule.db ~= children[name].profile then
             only = nil
             for _, each in NRSKNUI:IterateModules() do
-                SafeCall(each, 'UpdateDB')
+                NRSKNUI:SafeCall(each.UpdateDB, each)
             end
             break
         end
@@ -1377,11 +1362,11 @@ function RefreshModules(only)
     -- Only now, on the new db. HidePreview runs a module's apply path, so stopping previews
     -- any earlier applies the old profile's stripped table.
     if previews and not only then
-        SafeCall(previews, 'StopAllPreviews')
+        NRSKNUI:SafeCall(previews.StopAllPreviews, previews)
     elseif previews then
         for name, aceModule in NRSKNUI:IterateModules() do
             if only[name] then
-                SafeCall(previews, 'StopPreview', aceModule)
+                NRSKNUI:SafeCall(previews.StopPreview, previews, aceModule)
             end
         end
     end
@@ -1395,21 +1380,20 @@ function RefreshModules(only)
             local shouldRun = ShouldRun(aceModule)
 
             if shouldRun and not wasEnabled then
-                xpcall(NRSKNUI.EnableModule, ErrorHandler, NRSKNUI, name)
+                NRSKNUI:SafeCall(NRSKNUI.EnableModule, NRSKNUI, name)
             elseif wasEnabled and not shouldRun then
-                xpcall(NRSKNUI.DisableModule, ErrorHandler, NRSKNUI, name)
+                NRSKNUI:SafeCall(NRSKNUI.DisableModule, NRSKNUI, name)
             elseif shouldRun then
-                SafeCall(aceModule, 'ApplySettings', NRSKNUI.Enum.Apply.All)
+                NRSKNUI:SafeCall(aceModule.ApplySettings, aceModule, NRSKNUI.Enum.Apply.All)
             end
         end
     end
 
     -- the theme is the profile's own, never a role set's
     if not only then
-        SafeCall(NRSKNUI.GUI, 'ApplyTheme') -- profile-scoped, so it re-resolves after the UpdateDB pass
-        if NRSKNUI.GUIFrame then SafeCall(NRSKNUI.GUIFrame, 'ApplyThemeColors') end
+        NRSKNUI:SafeCall(NRSKNUI.GUI.ApplyTheme, NRSKNUI.GUI) -- profile-scoped, so it re-resolves after the UpdateDB pass
     end
-    if previews then SafeCall(previews, 'Refresh') end
+    if previews then NRSKNUI:SafeCall(previews.Refresh, previews) end
 end
 
 ---Every module onto the active profile: which ones run and their settings applied.

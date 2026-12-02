@@ -427,7 +427,7 @@ local function BuildSpellBrowser(page, instanceId, bossId, action)
 
                     local bossLabel = spell.bossNum and format(L['B%d %s'], spell.bossNum, spell.bossName) or spell.bossName
 
-                    c:Row(BOSS_HEADER_HEIGHT, 0):Text(GUI:ColorText(bossLabel), {
+                    c:Row(BOSS_HEADER_HEIGHT, 0):Text(GUI:AccentText(bossLabel), {
                         width = 1,
                         height = BOSS_HEADER_HEIGHT,
                         bgMode = 'hide',
@@ -945,7 +945,7 @@ local function RegisterTriggerPage(pageId, kind, title)
         search = { title, L['BigWigs Timers'] },
         sidebar = {
             width = 260,
-            create = NRSKNUI.Kaji.CreateItemTree,
+            create = NRSKNUI.GUI.CreateItemTree,
             locked = function() return not NRSKNUI.BigWigsTimers.db.Enabled end,
             items = TreeContent(kind),
             -- bands start open and remember closing, groups start folded and remember opening
@@ -1004,7 +1004,7 @@ local function RegisterTriggerPage(pageId, kind, title)
             elseif tabId == 'display' then
                 BuildDisplayTab(page, trigger)
             elseif tabId == 'load' then
-                page:LoadConditionsCard({ db = trigger.LoadConditions, specs = true, onChangeCallback = Apply })
+                page:PremadeCard('LoadConditionsCard', { db = trigger.LoadConditions, specs = true, onChangeCallback = Apply })
             elseif tabId == 'actions' then
                 BuildActionsTab(page, trigger)
             end

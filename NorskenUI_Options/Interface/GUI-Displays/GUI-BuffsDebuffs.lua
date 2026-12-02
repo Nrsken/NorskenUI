@@ -168,5 +168,5 @@ GUI:RegisterPage(PAGE, {
 NRSKNUI.ModuleHeader:OnToggle('PlayerAuras', function(enabled)
     if enabled then return end
 
-    NRSKNUI:CreateReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
 end)

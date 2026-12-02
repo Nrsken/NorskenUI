@@ -814,8 +814,6 @@ L['Hide Empty Backdrops'] = true
 L['Hides the backdrop behind buttons that hold no action.'] = true
 
 -- Skinning: Chat --
-L['Chat Module Disabled'] = true
-L['The chat module has been disabled.'] = true
 L['A UI reload is recommended to fully restore the default chat.'] = true
 L['Panel Size'] = true
 L['Editbox & History'] = true
@@ -1143,3 +1141,12 @@ L['Elements'] = true
 L['Backdrops'] = true
 L['Dispel Type'] = true
 L['Add Tint'] = true
+
+-- Talents
+L['Talents'] = true
+L['Spec Buttons'] = true
+L['Buttons on the talent tree that switch your specialization.'] = true
+L['Hero Talent Switch'] = true
+L['Right-click the hero talent button to switch to your other hero talents.'] = true
+L['Hide Learned Spell Messages'] = true
+L['Hides the learned and unlearned spell lines in chat, level ups included.'] = true

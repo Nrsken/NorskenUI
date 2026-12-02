@@ -112,7 +112,7 @@ local function BuildResultsSettingsTab(page, db)
         end,
     })
 
-    page:FontSettingsCard({ db = db, onChangeCallback = ApplySettings, globalOverride = {}, })
+    page:PremadeCard('FontSettingsCard', { db = db, onChangeCallback = ApplySettings })
 end
 
 GUI:RegisterPage('groupFinder', {

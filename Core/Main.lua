@@ -5,9 +5,7 @@ local GUI = NRSKNUI.GUI
 local AceDB = NRSKNUI.Libs.AceDB
 local L = NRSKNUI.Libs.AL
 
-local geterrorhandler = geterrorhandler
 local format = string.format
-local xpcall = xpcall
 
 local profilesDiffered -- said at login, a message this early can go unseen
 
@@ -33,7 +31,7 @@ function NRSKNUI:OnInitialize()
     -- RefreshAllModules owns the whole sequence so there is one ordering to reason about
     local function OnProfileRefresh()
         -- one broken module mustn't cost the rest: fonts go after it, since styled strings hold module db blocks
-        xpcall(function() self.ProfileManager:RefreshAllModules() end, geterrorhandler())
+        self:SafeCall(self.ProfileManager.RefreshAllModules, self.ProfileManager)
         -- a switch before OnEnable needs nothing, OnEnable registers on the profile it finds
         if self.launcherDB then
             self:RegisterLauncher(self.db.profile.Minimap)
@@ -49,16 +47,10 @@ end
 function NRSKNUI:OnEnable()
     GUI:ApplyTheme()
     self:RegisterLauncher(self.db.profile.Minimap)
-    -- what isn't an AceModule follows the theme from here
-    GUI:OnThemeChanged(function()
-        if self.Anchors:IsActive() then
-            self.Anchors:RefreshTheme()
-        end
-    end)
     self:SetUIScale()
 
     if self.db.profile.Minimap.hideMessage ~= true then
-        self:Print(format(L['%s to open the configuration window.'], GUI:ColorText('/nui')))
+        self:Print(format(L['%s to open the configuration window.'], GUI:AccentText('/nui')))
     end
     if profilesDiffered then
         self:Print(L['Fonts, textures and colors now apply to every profile. Yours differed, so check them in Global Settings.'])

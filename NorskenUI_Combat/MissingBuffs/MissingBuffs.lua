@@ -20,9 +20,12 @@ local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local ipairs, pairs, type, wipe = ipairs, pairs, type, wipe
 
-local IsInBattle = C_PetBattles.IsInBattle
 local GetSpellTexture = C_Spell.GetSpellTexture
+local IsInBattle = C_PetBattles.IsInBattle
 local GetSpellName = C_Spell.GetSpellName
+local NewTicker = C_Timer.NewTicker
+local NewTimer = C_Timer.NewTimer
+local After = C_Timer.After
 
 local GameTooltip = GameTooltip
 
@@ -116,7 +119,7 @@ local function OnIconEnter(icon)
 
     GameTooltip:SetOwner(icon, 'ANCHOR_NONE')
     GameTooltip:SetPoint('BOTTOMRIGHT', _G.NRSKNUI_TooltipAnchorFrame or GameTooltipDefaultContainer)
-    GameTooltip:AddLine(NRSKNUI.GUI:ColorText(MissingBuffs.GetEntryName(result.entry)))
+    GameTooltip:AddLine(NRSKNUI.GUI:AccentText(MissingBuffs.GetEntryName(result.entry)))
     GameTooltip:AddLine(L['None in your bags'], 0.70, 0.70, 0.70)
     GameTooltip:Show()
     MissingBuffs:SetTooltipIcon(result.icon)
@@ -324,7 +327,7 @@ function MissingBuffs:ScheduleNextChange(seconds)
         self.changeTimer = nil
     end
     if seconds then
-        self.changeTimer = C_Timer.NewTimer(seconds + 0.1, self.onTimedUpdate)
+        self.changeTimer = NewTimer(seconds + 0.1, self.onTimedUpdate)
     end
 end
 
@@ -333,7 +336,7 @@ function MissingBuffs:RequestUpdate()
     self.updatePending = true
 
     local wait = self.lastUpdate + UPDATE_INTERVAL - GetTime()
-    C_Timer.After(wait > 0 and wait or 0, self.onTimedUpdate)
+    After(wait > 0 and wait or 0, self.onTimedUpdate)
 end
 
 -- Events --
@@ -348,12 +351,14 @@ end
 
 -- Group payloads only matter out of combat and in a group, otherwise just player and pet.
 function MissingBuffs:RegisterAuraEvents()
-    local frame = self.auraFrame
-    frame:UnregisterEvent('UNIT_AURA')
-    if self.inCombat or not IsInGroup() then
-        frame:RegisterUnitEvent('UNIT_AURA', 'player', 'pet')
+    self:UnregisterEvent('UNIT_AURA')
+    self:UnregisterUnitEvent('UNIT_AURA', 'player')
+    self:UnregisterUnitEvent('UNIT_AURA', 'pet')
+    if NRSKNUI:InCombat() or not IsInGroup() then
+        self:RegisterUnitEvent('UNIT_AURA', 'player')
+        self:RegisterUnitEvent('UNIT_AURA', 'pet')
     else
-        frame:RegisterEvent('UNIT_AURA')
+        self:RegisterEvent('UNIT_AURA')
     end
 end
 
@@ -378,24 +383,19 @@ function MissingBuffs:OnTalentsChanged()
     self:RequestUpdate()
 end
 
-function MissingBuffs:PLAYER_REGEN_DISABLED()
-    self.inCombat = true
-    self:CloseFlyout() -- the last moment its secure buttons can still be hidden
+---@param inCombat boolean
+function MissingBuffs:OnCombatChanged(_, inCombat)
     self:RegisterAuraEvents()
-
-    -- Group payloads stay off in combat, the ticker covers the trackable group buffs instead.
-    if self.combatTicker then self.combatTicker:Cancel() end
-    self.combatTicker = C_Timer.NewTicker(COMBAT_TICK, self.onTimedUpdate)
-    self:RequestUpdate()
-end
-
-function MissingBuffs:PLAYER_REGEN_ENABLED()
-    self.inCombat = false
-    self:RegisterAuraEvents()
-
     if self.combatTicker then
         self.combatTicker:Cancel()
         self.combatTicker = nil
+    end
+
+    if inCombat then
+        -- The last moment its secure buttons can still be hidden
+        self:CloseFlyout()
+        -- Group payloads stay off in combat, the ticker covers the trackable group buffs instead
+        self.combatTicker = NewTicker(COMBAT_TICK, self.onTimedUpdate)
     end
     self:RequestUpdate()
 end
@@ -407,7 +407,7 @@ function MissingBuffs:PLAYER_ENTERING_WORLD(_, isLogin, isReload)
     self:ResetSpellSecrecy()
     if isLogin or isReload then wipe(self.groupSpecs) end
 
-    C_Timer.After(1, function()
+    After(1, function()
         if self:IsInstanceEntryZone() then
             self:SetWindow('inInstanceEntry', INSTANCE_ENTRY_DURATION)
         end
@@ -419,7 +419,7 @@ end
 -- Delves have no loading screen and the instance info is still stale when this fires.
 function MissingBuffs:ZONE_CHANGED_NEW_AREA()
     self:RequestUpdate()
-    C_Timer.After(1, function() self:RequestUpdate() end)
+    After(1, function() self:RequestUpdate() end)
 end
 
 function MissingBuffs:READY_CHECK()
@@ -436,7 +436,7 @@ function MissingBuffs:SetWindow(flag, duration)
     self[flag] = true
     self:RegisterEvent('SPELL_UPDATE_COOLDOWN', 'RequestUpdate')
 
-    timers[flag] = C_Timer.NewTimer(duration, function()
+    timers[flag] = NewTimer(duration, function()
         timers[flag] = nil
         self[flag] = false
         if not self.inInstanceEntry and not self.inReadyCheck then
@@ -465,8 +465,6 @@ function MissingBuffs:CreateFrames()
         })
     end
 
-    self.auraFrame = CreateFrame('Frame')
-    self.auraFrame:SetScript('OnEvent', function(_, event, ...) self[event](self, event, ...) end)
     self.windowTimers = {}
     self.onTimedUpdate = function() self:Update() end
 end
@@ -507,13 +505,11 @@ function MissingBuffs:OnEnable()
     self:BuildTrackedSpells()
     self:CreateFrames()
 
-    self.inCombat = NRSKNUI:InCombat()
     self:RegisterAuraEvents()
 
     local request = 'RequestUpdate'
     self:RegisterEvent('PLAYER_ENTERING_WORLD')
-    self:RegisterEvent('PLAYER_REGEN_DISABLED')
-    self:RegisterEvent('PLAYER_REGEN_ENABLED')
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
     self:RegisterEvent('READY_CHECK')
     self:RegisterEvent('ADDON_RESTRICTION_STATE_CHANGED', request)
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
@@ -544,16 +540,15 @@ function MissingBuffs:OnEnable()
     end
 
     LS.RegisterGroup(self, function(...) self:OnGroupSpec(...) end)
-    NRSKNUI.LoadConditions:RegisterCallback(self, function() self:RequestUpdate() end)
+    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function() self:RequestUpdate() end)
 
     self:ApplySettings()
 end
 
 function MissingBuffs:OnDisable()
     LS.UnregisterGroup(self)
-    NRSKNUI.LoadConditions:UnregisterCallback(self)
+    NRSKNUI.LoadConditions.UnregisterCallback(self, 'Changed')
 
-    self.auraFrame:UnregisterAllEvents()
     if self.combatTicker then self.combatTicker:Cancel() end
     self.combatTicker = nil
     self:ScheduleNextChange(nil)

@@ -47,7 +47,7 @@ function Map:OnEnable()
     self:ApplyButtonReg()
 
     if not hooked.queuePosition then
-        hooksecurefunc(QueueStatusButton, 'UpdatePosition', function() self:UpdateQueueBtn() end)
+        hooksecurefunc(QueueStatusButton, 'UpdateDefaultAnchor', function() self:UpdateQueueBtn() end)
         hooked.queuePosition = true
     end
 

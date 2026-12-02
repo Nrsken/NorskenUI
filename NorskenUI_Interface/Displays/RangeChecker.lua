@@ -128,8 +128,7 @@ function RangeChecker:OnEnable()
     self.frame:SetScript('OnUpdate', function(_, elapsed) self:OnUpdate(elapsed) end)
 
     self:RegisterEvent('PLAYER_TARGET_CHANGED', function() self:UpdateRange() end)
-    self:RegisterEvent('PLAYER_REGEN_DISABLED', function() self:UpdateRange() end)
-    self:RegisterEvent('PLAYER_REGEN_ENABLED', function() self:UpdateRange() end)
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'UpdateRange')
 end
 
 function RangeChecker:OnDisable()

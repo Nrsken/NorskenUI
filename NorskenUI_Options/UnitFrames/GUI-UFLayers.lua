@@ -144,7 +144,7 @@ end
 ---@return table
 local function IconSpec(key)
     local general = DB().General
-    local bar = NRSKNUI:GetStatusbar(general, general.statusBar)
+    local bar = NRSKNUI:GetStatusbar(general)
     local spec = {
         IndicatorTints = { icon = NRSKNUI.WhiteTexture, iconColor = { 0.24, 0.82, 0.39, 1 } },
         Power = { icon = bar, iconColor = RGBA(NRSKNUI.Colors.power[0]) },

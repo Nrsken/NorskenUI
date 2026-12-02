@@ -5,9 +5,11 @@ local MM = NRSKNUI:GetModule('MicroMenu')
 local L = NRSKNUI.Libs.AL
 function MM:UpdateDB() self.db = NRSKNUI.Skinning.namespace.profile.MicroMenu end
 
+local hooksecurefunc = hooksecurefunc
 local UIFrameFadeOut = UIFrameFadeOut
 local UIFrameFadeIn = UIFrameFadeIn
 local CreateFrame = CreateFrame
+local MicroMenu = MicroMenu
 local ipairs = ipairs
 local unpack = unpack
 local _G = _G
@@ -31,6 +33,7 @@ local microButtons = {
 }
 
 local hooksApplied = false
+local refreshHooked = false
 local microBar
 
 function MM:OnEnable()
@@ -38,10 +41,19 @@ function MM:OnEnable()
 
     NRSKNUI:RunWhenSafe(function()
         self:CreateMicroBar()
-        self:ReparentButtons()
         self:SetupMouseover()
         self:UpdateMicroBar()
     end)
+
+    -- Blizzard takes the buttons back whenever its set changes
+    if not refreshHooked then
+        hooksecurefunc(MicroMenu, 'RefreshButtons', function()
+            if self:IsEnabled() then
+                self:UpdateMicroBar()
+            end
+        end)
+        refreshHooked = true
+    end
 end
 
 function MM:GetParentFrame()
@@ -83,17 +95,6 @@ function MM:CreateMicroBar()
     self:ApplySettings()
 end
 
-function MM:ReparentButtons()
-    NRSKNUI:RunWhenSafe(function()
-        for _, name in ipairs(microButtons) do
-            local button = _G[name]
-            if button then
-                button:SetParent(microBar)
-            end
-        end
-    end)
-end
-
 function MM:UpdateMicroBar()
     if not microBar then return end
     NRSKNUI:RunWhenSafe(function()
@@ -102,16 +103,22 @@ function MM:UpdateMicroBar()
 
         for _, name in ipairs(microButtons) do
             local button = _G[name]
-            if button and button:IsShown() then
-                table.insert(visibleButtons, button)
+            -- Only the buttons Blizzard's menu took keep a layoutIndex, the rest are left shown
+            if button and button.layoutIndex then
+                -- Hidden ones too, one left in MicroMenu has no position for its GetEdgeButton
+                button:SetParent(microBar)
 
-                if button.Background then
-                    button.Background:SetTexture(nil)
-                    button.Background:Hide()
-                end
-                if button.PushedBackground then
-                    button.PushedBackground:SetTexture(nil)
-                    button.PushedBackground:Hide()
+                if button:IsShown() then
+                    table.insert(visibleButtons, button)
+
+                    if button.Background then
+                        button.Background:SetTexture(nil)
+                        button.Background:Hide()
+                    end
+                    if button.PushedBackground then
+                        button.PushedBackground:SetTexture(nil)
+                        button.PushedBackground:Hide()
+                    end
                 end
             end
         end

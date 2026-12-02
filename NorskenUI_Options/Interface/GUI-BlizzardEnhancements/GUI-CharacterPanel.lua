@@ -25,8 +25,8 @@ local function BuildGearView(page, db)
         width = 1,
         height = infoRowSize,
         bgMode = 'hide',
-        text = GUI:ColorText('• ') .. L['Adds upgrade track letters to the character panel gear slots.'] .. '\n' ..
-            GUI:ColorText('• ') .. L['Adds a bar next to the character tabs for socketing gems and applying enchants from your bags.'],
+        text = GUI:AccentText('• ') .. L['Adds upgrade track letters to the character panel gear slots.'] .. '\n' ..
+            GUI:AccentText('• ') .. L['Adds a bar next to the character tabs for socketing gems and applying enchants from your bags.'],
         conditions = { 'all' },
     })
 
@@ -185,13 +185,12 @@ local fontSizes = {
 }
 
 local function BuildFontsView(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         fontSizes = fontSizes,
         fontSizeRange = { 8, 24 },
         includeSoftOutline = true,
         onChangeCallback = ApplySettings,
-        globalOverride = {},
     })
 end
 

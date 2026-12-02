@@ -812,8 +812,6 @@ L['Hide Empty Backdrops'] = "Leere Hintergründe verbergen"
 L['Hides the backdrop behind buttons that hold no action.'] = "Verbirgt den Hintergrund hinter Tasten ohne Aktion."
 
 -- Skinning: Chat --
-L['Chat Module Disabled'] = "Chatmodul deaktiviert"
-L['The chat module has been disabled.'] = "Das Chatmodul wurde deaktiviert."
 L['A UI reload is recommended to fully restore the default chat.'] = "Ein Neuladen der UI wird empfohlen, um den Standardchat vollständig wiederherzustellen."
 L['Panel Size'] = "Fenstergröße"
 L['Editbox & History'] = "Eingabefeld & Verlauf"
@@ -1141,3 +1139,12 @@ L['Elements'] = "Elemente"
 L['Backdrops'] = "Hintergründe"
 L['Dispel Type'] = "Bannart"
 L['Add Tint'] = "Tönung hinzufügen"
+
+-- Talents
+L['Talents'] = "Talente"
+L['Spec Buttons'] = "Spezialisierungsschaltflächen"
+L['Buttons on the talent tree that switch your specialization.'] = "Schaltflächen am Talentbaum, die deine Spezialisierung wechseln."
+L['Hero Talent Switch'] = "Heldentalente wechseln"
+L['Right-click the hero talent button to switch to your other hero talents.'] = "Rechtsklicke auf die Heldentalent-Schaltfläche, um zu deinen anderen Heldentalenten zu wechseln."
+L['Hide Learned Spell Messages'] = "Meldungen über erlernte Zauber ausblenden"
+L['Hides the learned and unlearned spell lines in chat, level ups included.'] = "Blendet die Chatzeilen über erlernte und verlernte Zauber aus, auch beim Stufenaufstieg."

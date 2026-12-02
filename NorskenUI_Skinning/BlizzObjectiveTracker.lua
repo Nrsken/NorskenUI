@@ -32,7 +32,7 @@ function ObjectiveTracker:OnEnable()
     if NRSKNUI:ShouldNotLoadModule() then return end
 
     self:SkinObjectiveTracker()
-    self.themeSub = NRSKNUI.GUI:OnThemeChanged(function()
+    NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
         if self.db.ColorMode ~= "theme" then return end
         self:ApplySettings()
     end)
@@ -447,8 +447,5 @@ function ObjectiveTracker:ApplySettings()
 end
 
 function ObjectiveTracker:OnDisable()
-    if self.themeSub then
-        self.themeSub()
-        self.themeSub = nil
-    end
+    NRSKNUI.GUI.UnregisterCallback(self, 'ThemeChanged')
 end

@@ -8,7 +8,7 @@ UF.Defaults = {
     HideBlizzardRaidFrames = true, -- oUF only ever disables the party ones
     General = {
         UseGlobalBar = true,
-        statusBar = "NorskenUI",
+        StatusBarTexture = 'NorskenUI',
         BackgroundTexture = "", -- "" = match the foreground texture
         UseGlobalSpark = true,
         SparkTexture = "Solid",
@@ -53,7 +53,7 @@ UF.Defaults = {
         HealPrediction = {
             Enabled = true,
             UseGlobalBar = true,
-            StatusBarTexture = "NorskenUI",
+            StatusBarTexture = 'NorskenUI',
             Color = { 0, 0.8, 0.35, 0.5 },
         },
         TempLoss = {
@@ -150,7 +150,7 @@ UF.Defaults = {
                     UseGlobal = true,
                     Enabled = true,
                     UseGlobalBar = true,
-                    StatusBarTexture = "NorskenUI",
+                    StatusBarTexture = 'NorskenUI',
                     Color = { 0, 0.8, 0.35, 0.5 },
                 },
                 TempLoss = {

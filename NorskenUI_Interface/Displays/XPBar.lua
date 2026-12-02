@@ -498,7 +498,7 @@ function XPBar:OnEnable()
         MainStatusTrackingBarContainer:SetAlpha(0)
     end
 
-    self.themeSub = kajiGUI:OnThemeChanged(function()
+    kajiGUI.RegisterCallback(self, 'ThemeChanged', function()
         if self.db.ColorMode ~= "theme" and
             self.db.ColorModeQuest ~= "theme" and
             self.db.ColorModeRested ~= "theme" then
@@ -528,10 +528,7 @@ function XPBar:OnDisable()
     self.previewActive = false
     if self.coreFrame then
         self.coreFrame:Hide()
-        if self.themeSub then
-            self.themeSub()
-            self.themeSub = nil
-        end
+        kajiGUI.UnregisterCallback(self, 'ThemeChanged')
     end
 end
 

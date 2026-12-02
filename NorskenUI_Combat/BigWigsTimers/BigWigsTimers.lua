@@ -506,13 +506,13 @@ end
 
 -- Lifecycle --
 
-local COLOR_KEYS = { 'BarColor', 'TextColor' }
+local TABLE_KEYS = { 'BarColor', 'TextColor', 'LoadConditions' }
 
----Saved triggers are copies of the defaults, so a field added later never reaches them on its own.
+---Saved and imported triggers are copies of the defaults, nothing fills a field they lack
 function BigWigsTimers:RepairTriggers()
     for _, instance in pairs(self.db.Instances) do
         for _, trigger in ipairs(instance.Triggers) do
-            for _, key in ipairs(COLOR_KEYS) do
+            for _, key in ipairs(TABLE_KEYS) do
                 if type(trigger[key]) ~= 'table' then
                     trigger[key] = CopyTable(self.db.TriggerDefaults[key])
                 end
@@ -536,13 +536,13 @@ function BigWigsTimers:OnEnable()
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'CheckInstance')
     self:RegisterEvent('ZONE_CHANGED_NEW_AREA', 'CheckInstance')
 
-    NRSKNUI.LoadConditions:RegisterCallback(self, function() self.matchDirty = true end)
+    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function() self.matchDirty = true end)
 
     self:CheckInstance()
 end
 
 function BigWigsTimers:OnDisable()
-    NRSKNUI.LoadConditions:UnregisterCallback(self)
+    NRSKNUI.LoadConditions.UnregisterCallback(self, 'Changed')
 
     self.currentInstanceId = nil -- cleared first so the preview teardown resolves straight to inactive
     self:HidePreview()

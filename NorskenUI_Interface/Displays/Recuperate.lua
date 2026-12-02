@@ -100,6 +100,13 @@ function Recuperate:UNIT_HEALTH(_, unit)
     self:UpdateAlpha()
 end
 
+-- The visibility driver hides the button in combat, so only its end needs a new alpha
+---@param inCombat boolean
+function Recuperate:OnCombatChanged(_, inCombat)
+    if inCombat then return end
+    self:UpdateAlpha()
+end
+
 function Recuperate:OnEnable()
     -- Dealing with a secure button, so don't do anything until combat is over.
     NRSKNUI:RunWhenSafe(function()
@@ -109,7 +116,7 @@ function Recuperate:OnEnable()
 
         -- Reigster events.
         self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateAlpha')
-        self:RegisterEvent('PLAYER_REGEN_ENABLED', 'UpdateAlpha')
+        self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
         self:RegisterEvent('GROUP_ROSTER_UPDATE', 'UpdateAlpha')
         self:RegisterEvent('UNIT_HEALTH')
         self:RegisterEvent('PLAYER_DEAD', 'UpdateAlpha')

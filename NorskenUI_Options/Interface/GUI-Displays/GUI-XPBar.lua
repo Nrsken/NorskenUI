@@ -203,17 +203,17 @@ local function BuildColorSettingsTab(page, db)
         end
     })
 
-    page:BackdropColorsCard({ db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
 end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({ db = db, onChangeCallback = ApplySettings, globalOverride = {}, })
+    page:PremadeCard('FontSettingsCard', { db = db, onChangeCallback = ApplySettings })
 end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = false, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = false, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('XPBar', {

@@ -912,7 +912,7 @@ local function LayoutRows(popup, entries, fill)
         row:NCSetHeight(rowHeight)
         -- Centring leaves the icon on a half pixel when the leftover height is odd.
         row.iconFrame:ClearAllPoints()
-        row.iconFrame:NCSetPoint('TOPLEFT', row, 'TOPLEFT', -1, -(rowHeight - POPUP_ICON_SIZE) / 2)
+        row.iconFrame:NCSetPoint('TOPLEFT', row, 'TOPLEFT', -1, -Pixel.CenterOffset(rowHeight, POPUP_ICON_SIZE))
         row:ClearAllPoints()
         row:NCSetPoint('TOPLEFT', popup, 'TOPLEFT', POPUP_PADDING, -yOffset)
         row:NCSetPoint('TOPRIGHT', popup, 'TOPRIGHT', -POPUP_PADDING, -yOffset)
@@ -1339,7 +1339,7 @@ function CharacterPanel:SetupPanel()
             self:RefreshSocketBar()
         end)
 
-        self:RegisterEvent('PLAYER_REGEN_DISABLED', function() self:HideEnchantPopup() end)
+        self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
 
         -- Battle Arts aren't consumed, so applying one may not touch the bags.
         self:RegisterEvent('ENCHANT_SPELL_COMPLETED', function()
@@ -1381,6 +1381,12 @@ function CharacterPanel:SetupPanel()
         self.hooked = true
     end
     self:ApplySettings()
+end
+
+---@param inCombat boolean
+function CharacterPanel:OnCombatChanged(_, inCombat)
+    if not inCombat then return end
+    self:HideEnchantPopup()
 end
 
 function CharacterPanel:OnEnable()

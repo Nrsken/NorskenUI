@@ -70,7 +70,7 @@
 ---@field RangeChecker NRSKNUI.DBProfile.RangeChecker
 ---@field RerollKeystone NRSKNUI.DBProfile.RerollKeystone
 ---@field Skinning NRSKNUI.DBProfile.Skinning
----@field Theme NRSKNUI.DBProfile.Theme
+---@field Theme KajiThemeStore
 ---@field UIScale NRSKNUI.DBProfile.UIScale
 ---@field UnitFrames NRSKNUI.DBProfile.UnitFrames
 ---@field UseElvUI NRSKNUI.DBProfile.UseElvUI
@@ -578,6 +578,7 @@
 ---@field Recuperate NRSKNUI.DBProfile.Miscellaneous.Recuperate
 ---@field SkyRiding NRSKNUI.DBProfile.Miscellaneous.SkyRiding
 ---@field SpellAlert NRSKNUI.DBProfile.Miscellaneous.SpellAlert
+---@field Talents NRSKNUI.DBProfile.Miscellaneous.Talents
 ---@field Tweaks NRSKNUI.DBProfile.Miscellaneous.Tweaks
 ---@field Vendor NRSKNUI.DBProfile.Miscellaneous.Vendor
 ---@field XPBar NRSKNUI.DBProfile.Miscellaneous.XPBar
@@ -744,6 +745,7 @@
 ---@field Enabled boolean
 ---@field FontFace string
 ---@field FontOutline string
+---@field FontShadow NRSKNUI.DBProfile.Miscellaneous.GroupFinder.FontShadow
 ---@field FontSize number
 ---@field PanelWidth number
 ---@field RoleIconStyle string
@@ -753,6 +755,13 @@
 ---@field SortBy string
 ---@field SortDescending boolean
 ---@field UseGlobalFont boolean
+
+---@class NRSKNUI.DBProfile.Miscellaneous.GroupFinder.FontShadow
+---@field [string] any
+---@field Color table
+---@field Enabled boolean
+---@field OffsetX number
+---@field OffsetY number
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.MiscVars
 ---@field [string] any
@@ -852,6 +861,13 @@
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.SpellAlert.Specs
 ---@field [string] any
+
+---@class NRSKNUI.DBProfile.Miscellaneous.Talents
+---@field [string] any
+---@field Enabled boolean
+---@field HeroSwitch boolean
+---@field HideLearnMessages boolean
+---@field SpecButtons boolean
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.Tweaks
 ---@field [string] any
@@ -1239,6 +1255,7 @@
 ---@field FontColorKey table
 ---@field FontFace string
 ---@field FontOutline string
+---@field FontShadow NRSKNUI.DBProfile.RerollKeystone.FontShadow
 ---@field FontSize number
 ---@field FontSizeKey number
 ---@field Glow NorskenCore.GlowSettings
@@ -1248,6 +1265,13 @@
 ---@field Strata string
 ---@field UseGlobalFont boolean
 ---@field anchorFrameType string
+
+---@class NRSKNUI.DBProfile.RerollKeystone.FontShadow
+---@field [string] any
+---@field Color table
+---@field Enabled boolean
+---@field OffsetX number
+---@field OffsetY number
 
 ---@class NRSKNUI.DBProfile.Skinning
 ---@field [string] any
@@ -2331,24 +2355,6 @@
 ---@field StyleText boolean
 ---@field Width number
 
----@class NRSKNUI.DBProfile.Theme
----@field [string] any
----@field customColors NRSKNUI.DBProfile.Theme.customColors
----@field fontFace string
----@field fontOutline string
----@field fontShadow boolean
----@field fontSizeLarge number
----@field fontSizeNormal number
----@field fontSizeSmall number
----@field mode string
----@field selectedPreset string
----@field surfaceTint number
----@field windowOpacity number
----@field zoneContrast number
-
----@class NRSKNUI.DBProfile.Theme.customColors
----@field [string] any
-
 ---@class NRSKNUI.DBProfile.UIScale
 ---@field [string] any
 ---@field Enabled boolean
@@ -2386,11 +2392,11 @@
 ---@field SparkScale number
 ---@field SparkTexture string
 ---@field SparkWidth number
+---@field StatusBarTexture string
 ---@field TempLoss NRSKNUI.DBProfile.UnitFrames.General.TempLoss
 ---@field UseGlobalBar boolean
 ---@field UseGlobalFont boolean
 ---@field UseGlobalSpark boolean
----@field statusBar string
 
 ---@class NRSKNUI.DBProfile.UnitFrames.General.Colors
 ---@field [string] any

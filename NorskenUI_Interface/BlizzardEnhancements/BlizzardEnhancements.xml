@@ -6,4 +6,5 @@
     <Script file="CharacterPanel.lua"/>
     <Script file="GroupFinder.lua"/>
     <Script file="GroupFinderPanel.lua"/>
+    <Script file="Talents.lua"/>
 </Ui>

@@ -28,9 +28,9 @@ local function BuildGeneralSettingsTab(page, db)
     local overrideKeyRow = overrideCard:Row(inforRowHeight, 0)
     overrideKeyRow:Text(nil, {
         text = L['This key is used to temporarily show: '] .. '\n' ..
-            GUI:ColorText('  • ') .. L['Tooltips in combat'] .. '\n' ..
-            GUI:ColorText('  • ') .. L['Mount tooltips on mounted players'] .. '\n' ..
-            GUI:ColorText('  • ') .. L['Aura container spell IDs while holding the key.'],
+            GUI:AccentText('  • ') .. L['Tooltips in combat'] .. '\n' ..
+            GUI:AccentText('  • ') .. L['Mount tooltips on mounted players'] .. '\n' ..
+            GUI:AccentText('  • ') .. L['Aura container spell IDs while holding the key.'],
         width = 0.5,
         tooltip = L['The key that must be held down to temporarily show tooltips while in combat.'],
         height = inforRowHeight,
@@ -51,7 +51,7 @@ local function BuildGeneralSettingsTab(page, db)
         value = db.SkinAuraContainer,
         callback = function(checked)
             db.SkinAuraContainer = checked
-            NRSKNUI:CreateReloadPrompt(L['Changing the aura container skin requires a reload to take full effect.'])
+            NRSKNUI.GUI:ReloadPrompt(L['Changing the aura container skin requires a reload to take full effect.'])
         end,
     })
 
@@ -98,7 +98,7 @@ local function BuildGeneralSettingsTab(page, db)
     })
 
     -- Card 3: Backdrop
-    page:BackdropColorsCard({ db = db, title = L['Backdrop'], backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, title = L['Backdrop'], backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
 end
 
 -- StatusBar Settings Tab.
@@ -195,11 +195,10 @@ end
 
 -- Font Settings Tab.
 local function BuildFontSettingsTab(page, db)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         includeSoftOutline = false,
         onChangeCallback = ApplySettings,
-        globalOverride = {},
         fontSizes = {
             { label = L['Header Text'], dbKey = 'HeaderTextSize' },
             { label = L['Normal Text'], dbKey = 'TextSize' },
@@ -210,7 +209,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = false, showStrata = false, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = false, showStrata = false, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('tooltip', {
@@ -246,5 +245,5 @@ GUI:RegisterPage('tooltip', {
 NRSKNUI.ModuleHeader:OnToggle('Tooltips', function(enabled)
     if enabled then return end
 
-    NRSKNUI:CreateReloadPrompt(L['Enabling Blizzard UI elements requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Enabling Blizzard UI elements requires a reload to take full effect.'])
 end)

@@ -81,7 +81,7 @@ local function BuildBackdropSettingsTab(page, db)
         end,
     })
 
-    page:BackdropColorsCard({ db = db, title = L['Colors'], borderKey = 'BackdropBorderColor', onChangeCallback = ApplySettings }, 'backdrop')
+    page:PremadeCard('BackdropColorsCard', { db = db, title = L['Colors'], borderKey = 'BackdropBorderColor', onChangeCallback = ApplySettings }, 'backdrop')
 end
 
 -- Mouseover Settings Tab.
@@ -136,7 +136,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('microMenu', {
@@ -166,5 +166,5 @@ GUI:RegisterPage('microMenu', {
 })
 
 NRSKNUI.ModuleHeader:OnToggle('MicroMenu', function()
-    NRSKNUI:CreateReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
 end)

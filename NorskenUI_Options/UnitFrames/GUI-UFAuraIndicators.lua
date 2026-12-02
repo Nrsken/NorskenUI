@@ -436,7 +436,7 @@ GUI:RegisterPage(PAGE, {
     search = {},
     sidebar = {
         width = 260,
-        create = NRSKNUI.Kaji.CreateItemTree,
+        create = NRSKNUI.GUI.CreateItemTree,
         items = TreeContent,
         -- the two bands start open and remember closing, every group starts folded and remembers opening
         onToggleExpanded = function(key, expanded)
@@ -738,14 +738,14 @@ local function BuildUnitSection(page, uDB, unit, tabId)
     local placements = uDB.AuraIndicators
     local index = tonumber(tabId) or 1
     local placement = placements[index]
-    -- a spot edit reaches only this unit's frames
+    -- A spot edit reaches only this unit's frames
     local function Apply()
         UF:ReapplyAuraIndicators(nil, unit)
     end
 
-    if placement and not Styles[placement.Style] then
-        placement.Style = Styles.Overlay
-        Apply()
+    -- A unit with no frames never configured its spots
+    if placement then
+        AuraIndicators:ConformPlacement(placement, UF.db.General)
     end
 
     local function Reload() ReloadUnit(unit) end
@@ -881,7 +881,7 @@ local function BuildUnitSection(page, uDB, unit, tabId)
         })
     end
 
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = placement,
         showAnchorFrameType = false,
         showStrata = false,

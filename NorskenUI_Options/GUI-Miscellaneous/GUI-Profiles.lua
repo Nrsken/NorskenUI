@@ -196,7 +196,7 @@ local function BuildActiveCard(card, PM, rebuildAll)
                 for spec = 1, numSpecs do
                     local _, name, _, icon = GetSpecializationInfo(spec)
                     if spec == currentSpec then
-                        name = GUI:ColorText(name) .. ' ' .. NRSKNUI:ColorText(L['(Active)'], Theme.textMuted)
+                        name = GUI:AccentText(name) .. ' ' .. NRSKNUI:ColorText(L['(Active)'], Theme.textMuted)
                     end
                     local row = card:Row(SPEC_ROW_HEIGHT, spec == numSpecs and gap or nil, RADIO_INDENT)
                     row:Dropdown(nil, {

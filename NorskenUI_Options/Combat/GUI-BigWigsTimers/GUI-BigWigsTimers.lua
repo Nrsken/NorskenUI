@@ -80,14 +80,13 @@ end
 ---@param db table
 ---@param fontSizeLabel string
 local function BuildGroupCards(page, db, fontSizeLabel)
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         fontSizes = { { label = fontSizeLabel, dbKey = 'FontSize' } },
         onChangeCallback = ApplySettings,
-        globalOverride = {},
     })
-    page:DynamicGroupCard({ db = db.Config, onChangeCallback = ApplySettings })
-    page:PositionCard({
+    page:PremadeCard('DynamicGroupCard', { db = db.Config, onChangeCallback = ApplySettings })
+    page:PremadeCard('PositionCard', {
         db = db,
         showAnchorFrameType = true,
         showStrata = true,
@@ -114,7 +113,7 @@ GUI:RegisterPage('bwTimersDisplay', {
         local db = module.Bars
         page:SetCondition('customBar', function() return not db.UseGlobalBar end)
         BuildBarCard(page, db)
-        page:BackdropColorsCard({ db = db, onChangeCallback = ApplySettings })
+        page:PremadeCard('BackdropColorsCard', { db = db, onChangeCallback = ApplySettings })
         BuildGroupCards(page, db, L['Bar Text'])
     end,
 })

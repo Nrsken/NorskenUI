@@ -9,7 +9,6 @@ local Theme = NRSKNUI.Theme
 local rowH = Theme.rowHeight
 local rowHL = Theme.rowHeightLast
 
-local ReloadUI = ReloadUI
 
 local timestampFormats = {
     { key = 'NONE',           text = L['None'] },
@@ -81,7 +80,7 @@ local function BuildGeneralSettingsTab(page, db)
     })
 
     -- Card 2: Backdrop
-    page:BackdropColorsCard({
+    page:PremadeCard('BackdropColorsCard', {
         db = db.Backdrop,
         title = L['Backdrop'],
         backdropKey = 'Color',
@@ -89,7 +88,7 @@ local function BuildGeneralSettingsTab(page, db)
         onChangeCallback = ApplySettings,
     })
 
-    page:BackdropColorsCard({ db = db.EditBox, title = L['Editbox'], onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db.EditBox, title = L['Editbox'], onChangeCallback = ApplySettings })
 
     -- Card 3: Editbox & History
     local historyCard = page:Card(L['Editbox & History'], 'all')
@@ -212,10 +211,9 @@ local function BuildTextSettingsTab(page, db)
     })
 
     -- Card 4: Font
-    page:FontSettingsCard({
+    page:PremadeCard('FontSettingsCard', {
         db = db,
         includeSoftOutline = true,
-        globalOverride = {},
         fontSizeRange = { 8, 24 },
         fontSizes = { { label = L['Tab Font Size'], dbKey = 'TabFontSize' }, },
         onChangeCallback = ApplySettings,
@@ -225,7 +223,7 @@ end
 -- Tab Settings Tab.
 local function BuildTabSettingsTab(page, db)
     page:SetCondition('selectedColor', function() return db.TabSelectedTextEnabled end)
-    page:SetCondition('inactiveColor', function() return (db.TabTextColorMode or 'custom') == 'custom' end)
+    page:SetCondition('inactiveColor', function() return db.TabTextColorMode == 'custom' end)
     page:SetCondition('selector', function() return db.TabSelector ~= 'NONE' end)
 
     -- Card 1: Text Colors
@@ -298,7 +296,7 @@ local function BuildTabSettingsTab(page, db)
     })
 
     -- Card 3: Tab Backdrop
-    page:BackdropColorsCard({
+    page:PremadeCard('BackdropColorsCard', {
         db = db.TabBackdrop,
         title = L['Tab Backdrop'],
         backdropKey = 'Color',
@@ -309,7 +307,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('chat', {
@@ -342,12 +340,5 @@ GUI:RegisterPage('chat', {
 NRSKNUI.ModuleHeader:OnToggle('Chatv2', function(enabled)
     if enabled then return end
 
-    GUI:Prompt({
-        title = L['Chat Module Disabled'],
-        text = L['The chat module has been disabled.'] .. '\n\n' ..
-            L['A UI reload is recommended to fully restore the default chat.'],
-        onAccept = function() ReloadUI() end,
-        acceptText = L['Reload Now'],
-        cancelText = L['Later'],
-    })
+    GUI:ReloadPrompt(L['A UI reload is recommended to fully restore the default chat.'])
 end)

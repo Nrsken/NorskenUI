@@ -19,12 +19,12 @@ local function BuildGeneralSettingsTab(page, db)
     local generalCard = page:Card(L['General Settings'], 'all')
     local infoRowSize = 50
     local infoRow = generalCard:Row(infoRowSize)
-    infoRow:Text(GUI:ColorText(L['Functionality Info']), {
+    infoRow:Text(GUI:AccentText(L['Functionality Info']), {
         width = 1,
         height = infoRowSize,
         autoHeight = true,
         bgMode = 'hide',
-        text = GUI:ColorText('• ') ..
+        text = GUI:AccentText('• ') ..
             L['Because of restrictions i cannot fully hide the button when loaded and at '] ..
             L['|cffFFFFFFfull health|r'] .. ' ' .. L['and'] .. ' ' .. L['|cffFFFFFFnot in combat.|r'] ..
             '\n  ' .. L['This means that the button is invisible but is still clickable.'],
@@ -72,7 +72,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({ db = db, showAnchorFrameType = false, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = false, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('recuperate', {

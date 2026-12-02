@@ -180,13 +180,13 @@ function CopyAnything:TryCopy(key)
         local frames = GetMouseFoci()
         local focus = frames and frames[1]
         if focus and focus.isKajiColorPicker and focus.colorPickerRow then
-            local r, g, b, a = focus.colorPickerRow:GetColor()
+            local color = focus.colorPickerRow:GetValue()
             local function fmtNum(n)
                 local s = format('%.2f', n)
                 s = s:gsub('%.?0+$', '')
                 return s
             end
-            copyId = fmtNum(r) .. ', ' .. fmtNum(g) .. ', ' .. fmtNum(b) .. ', ' .. fmtNum(a)
+            copyId = fmtNum(color[1]) .. ', ' .. fmtNum(color[2]) .. ', ' .. fmtNum(color[3]) .. ', ' .. fmtNum(color[4])
             copyName = L['Color']
         end
     end
@@ -199,14 +199,14 @@ function CopyAnything:TryCopy(key)
     return false
 end
 
-function CopyAnything:PLAYER_REGEN_DISABLED()
-    if self.frame then
-        self.frame:EnableKeyboard(false)
-    end
-end
-
-function CopyAnything:PLAYER_REGEN_ENABLED()
-    if self.db.Enabled then
+---@param inCombat boolean
+function CopyAnything:OnCombatChanged(_, inCombat)
+    if inCombat then
+        -- Sent in combat's first frame, while keyboard capture can still be switched off
+        if self.frame then
+            self.frame:EnableKeyboard(false)
+        end
+    elseif self.db.Enabled then
         self:CreateKeyboardFrame()
     end
 end
@@ -218,8 +218,7 @@ end
 function CopyAnything:OnEnable()
     NRSKNUI:RunWhenSafe(function()
         self:CreateKeyboardFrame()
-        self:RegisterEvent('PLAYER_REGEN_DISABLED')
-        self:RegisterEvent('PLAYER_REGEN_ENABLED')
+        self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
     end)
 end
 

@@ -26,8 +26,8 @@ local function BuildGeneralSettingsTab(page, db)
         height = infoRowSize,
         autoHeight = true,
         bgMode = 'hide',
-        text = GUI:ColorText('• ') .. L['Mouse Middle-click: Opens calendar.'] .. '\n' ..
-            GUI:ColorText('• ') .. L['Mouse Right-click: Opens tracking menu.'],
+        text = GUI:AccentText('• ') .. L['Mouse Middle-click: Opens calendar.'] .. '\n' ..
+            GUI:AccentText('• ') .. L['Mouse Right-click: Opens tracking menu.'],
     })
 
     -- Card 2: Minimap Settings
@@ -471,7 +471,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = db,
         dbKeys = { xOffset = 'X', yOffset = 'Y' },
         frame = Minimap,
@@ -508,5 +508,5 @@ GUI:RegisterPage('minimap', {
 })
 
 NRSKNUI.ModuleHeader:OnToggle('Minimap', function()
-    NRSKNUI:CreateReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
+    NRSKNUI.GUI:ReloadPrompt(L['Enabling/Disabling this UI element requires a reload to take full effect.'])
 end)

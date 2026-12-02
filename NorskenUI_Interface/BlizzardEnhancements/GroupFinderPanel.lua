@@ -307,7 +307,7 @@ function GroupFinder:CreatePanel()
     panel:SetPoint('TOPLEFT', pve, 'TOPRIGHT', PANEL_GAP, -1)
     panel:SetPoint('BOTTOMLEFT', pve, 'BOTTOMRIGHT', PANEL_GAP, 1)
     panel:SetWidth(self.db.PanelWidth or PANEL_WIDTH)
-    panel:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture, edgeFile = NRSKNUI.WhiteTexture, edgeSize = 1 })
+    panel:SetBackdrop(NRSKNUI.FlatBackdrop)
 
     local bgColor, borderColor = self:GetPanelColors()
     panel:SetBackdropColor(bgColor[1], bgColor[2], bgColor[3], bgColor[4])
@@ -624,7 +624,7 @@ function GroupFinder:RefreshPanel()
     local required = self:GetNeededRoleNames()
     needsRole:SetTooltip(labels[1], required and format('%s\n\n%s', labels[2], format(L['Requires: %s'], required)) or labels[2])
 
-    panel.SortDropdown:SetValue(self.db.SortBy, true)
+    panel.SortDropdown:SetValue(self.db.SortBy)
     panel.SortDirection.icon:SetRotation(rad(self.db.SortDescending and 0 or 180))
 
     local count = self:GetWeeklyRuns()

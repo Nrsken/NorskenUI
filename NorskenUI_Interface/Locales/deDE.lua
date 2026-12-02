@@ -102,3 +102,6 @@ L['Interrupted by %s'] = "Unterbrochen von %s"
 
 -- RangeChecker
 L['Range Checker Alert'] = "Reichweitenanzeige"
+
+-- Talents
+L['%s Switch to %s'] = "%s Wechseln zu %s"

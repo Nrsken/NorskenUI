@@ -246,7 +246,7 @@ local function BuildAppearanceCard(page, db)
         end,
     })
 
-    page:BackdropColorsCard({ db = db, title = L['Border'], showBackdrop = false, onChangeCallback = ApplySettings })
+    page:PremadeCard('BackdropColorsCard', { db = db, title = L['Border'], showBackdrop = false, onChangeCallback = ApplySettings })
 end
 
 -- Buff Tabs --
@@ -317,14 +317,14 @@ local function BuildRuneforgeCard(page)
     header:Text('', {
         width = RUNE_NAME_WIDTH,
         height = RUNE_HEADER_HEIGHT,
-        text = GUI:ColorText(L['Specialization']) .. '\n' .. L['Weapon'],
+        text = GUI:AccentText(L['Specialization']) .. '\n' .. L['Weapon'],
     })
     for _, column in ipairs(RUNEFORGE_COLUMNS) do
         header:Text('', {
             width = RUNE_COLUMN_WIDTH,
             height = RUNE_HEADER_HEIGHT,
             justify = 'CENTER',
-            text = GUI:ColorText(column.specName) .. '\n' .. column.slotText,
+            text = GUI:AccentText(column.specName) .. '\n' .. column.slotText,
         })
     end
     card:Separator()
@@ -378,9 +378,9 @@ local function BuildBuffSettingsTab(page, entry, category, settings)
         autoHeight = true,
         bgMode = 'hide',
         text = concat({
-            GUI:ColorText(L['Checks: ']) .. tracked,
-            GUI:ColorText(L['Combat: ']) .. DescribeCombat(entry),
-            GUI:ColorText(L['Click: ']) .. DescribeClick(entry),
+            GUI:AccentText(L['Checks: ']) .. tracked,
+            GUI:AccentText(L['Combat: ']) .. DescribeCombat(entry),
+            GUI:AccentText(L['Click: ']) .. DescribeClick(entry),
         }, '\n'),
     })
 
@@ -447,7 +447,7 @@ for _, groupPage in ipairs(GROUP_PAGES) do
         search = { L['Missing Buffs'], groupPage.text },
         sidebar = {
             width = 260,
-            create = NRSKNUI.Kaji.CreateItemTree,
+            create = NRSKNUI.GUI.CreateItemTree,
             locked = function() return not NRSKNUI.MissingBuffs.db.Enabled end,
             items = TreeContent(groupPage),
             default = GENERAL,
@@ -469,11 +469,11 @@ for _, groupPage in ipairs(GROUP_PAGES) do
                     BuildBehaviourCard(page, db)
                     BuildAppearanceCard(page, groupDb)
                 elseif tabId == 'font' then
-                    page:FontSettingsCard({ db = groupDb, includeSoftOutline = true, onChangeCallback = ApplySettings, globalOverride = {} })
+                    page:PremadeCard('FontSettingsCard', { db = groupDb, includeSoftOutline = true, onChangeCallback = ApplySettings })
                     AuraCards:TextPosition(page, groupDb, { Apply = ApplySettings, slots = TEXT_SLOTS })
                 elseif tabId == 'layout' then
-                    page:DynamicGroupCard({ title = L['Layout'], db = groupDb.Config, showLimit = false, onChangeCallback = ApplySettings })
-                    page:PositionCard({ db = groupDb, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings })
+                    page:PremadeCard('DynamicGroupCard', { title = L['Layout'], db = groupDb.Config, showLimit = false, onChangeCallback = ApplySettings })
+                    page:PremadeCard('PositionCard', { db = groupDb, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings })
                 end
                 return
             end
@@ -486,7 +486,7 @@ for _, groupPage in ipairs(GROUP_PAGES) do
             if tabId == 'settings' then
                 BuildBuffSettingsTab(page, entry, category, settings)
             elseif tabId == 'glow' then
-                page:GlowSettingsCard({
+                page:PremadeCard('GlowSettingsCard', {
                     db = settings.Glow,
                     modeDb = settings,
                     onChangeCallback = function()
@@ -494,7 +494,7 @@ for _, groupPage in ipairs(GROUP_PAGES) do
                     end,
                 })
             elseif tabId == 'load' then
-                page:LoadConditionsCard({
+                page:PremadeCard('LoadConditionsCard', {
                     db = settings.LoadConditions,
                     specs = true,
                     onChangeCallback = function()

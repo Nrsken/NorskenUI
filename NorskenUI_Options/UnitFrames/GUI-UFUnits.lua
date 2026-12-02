@@ -134,7 +134,7 @@ local function AddTextureOverrideRow(page, row, elementDB, condName, conditions,
         conditions = conditions,
         value = elementDB.StatusBarTexture ~= nil,
         callback = function(checked)
-            elementDB.StatusBarTexture = checked and UF.db.General.statusBar or nil
+            elementDB.StatusBarTexture = checked and UF.db.General.StatusBarTexture or nil
             update(Apply.Look)
             page:Refresh()
         end,
@@ -150,7 +150,7 @@ local function AddTextureOverrideRow(page, row, elementDB, condName, conditions,
         media = 'statusbar',
         searchable = true,
         conditions = dropConditions,
-        value = elementDB.StatusBarTexture or UF.db.General.statusBar,
+        value = elementDB.StatusBarTexture or UF.db.General.StatusBarTexture,
         callback = function(key)
             elementDB.StatusBarTexture = key
             update(Apply.Look)
@@ -199,7 +199,7 @@ local function BuildFrameSection(page, uDB, unit)
     })
 
     -- Card 3: Position
-    page:PositionCard({
+    page:PremadeCard('PositionCard', {
         db = uDB,
         showAnchorFrameType = true,
         showStrata = true,
@@ -258,7 +258,7 @@ local function BuildHealthSection(page, uDB, unit)
         tooltip = L['Use the foreground texture for the missing-health background.'],
         value = hDB.BackgroundTexture == '',
         callback = function(checked)
-            hDB.BackgroundTexture = checked and '' or UF.db.General.statusBar
+            hDB.BackgroundTexture = checked and '' or UF.db.General.StatusBarTexture
             Update(Apply.Look)
             page:Refresh()
         end,
@@ -268,7 +268,7 @@ local function BuildHealthSection(page, uDB, unit)
         media = 'statusbar',
         searchable = true,
         conditions = { 'ownHealthBg' },
-        value = hDB.BackgroundTexture ~= '' and hDB.BackgroundTexture or UF.db.General.statusBar,
+        value = hDB.BackgroundTexture ~= '' and hDB.BackgroundTexture or UF.db.General.StatusBarTexture,
         callback = function(key)
             hDB.BackgroundTexture = key
             Update(Apply.Look)

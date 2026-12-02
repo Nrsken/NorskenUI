@@ -13,7 +13,6 @@ local UnregisterStateDriver = UnregisterStateDriver
 local RegisterStateDriver = RegisterStateDriver
 local RunNextFrame = RunNextFrame
 local CreateFrame = CreateFrame
-local math_floor = math.floor
 local ipairs = ipairs
 local unpack = unpack
 
@@ -209,11 +208,7 @@ function SkyRiding:ApplyRowLook(row, key)
     local bgR, bgG, bgB, bgA = unpack(NRSKNUI:GetBackdropColor(self.db, 'BackgroundColor'))
     local bR, bG, bB, bA = unpack(NRSKNUI:GetBorderColor(self.db))
 
-    local mult = Pixel.GetMult()
-    local gap = math_floor(self.db.PillSpacing / mult + 0.5)
-    local available = math_floor(self.db.Width / mult + 0.5) - gap * (row.count - 1)
-    local base = math_floor(available / row.count)
-    local spare = available - base * row.count
+    local height = Pixel.ToPixelGrid(self.db.BarHeight)
 
     for i = 1, row.count do
         local pill = row.pills[i]
@@ -224,12 +219,13 @@ function SkyRiding:ApplyRowLook(row, key)
         pill:SetBorderColor(bR, bG, bB, bA)
         pill:SetBorderShown(self.db.BorderEnabled)
 
-        pill:SetSize((base + (i <= spare and 1 or 0)) * mult, Pixel.ToPixelGrid(self.db.BarHeight))
+        local width, gap = Pixel.SplitLength(self.db.Width, row.count, self.db.PillSpacing, i)
+        pill:SetSize(width, height)
         pill:ClearAllPoints()
         if i == 1 then
             pill:SetPoint('LEFT', row, 'LEFT', 0, 0)
         else
-            pill:SetPoint('LEFT', row.pills[i - 1], 'RIGHT', gap * mult, 0)
+            pill:SetPoint('LEFT', row.pills[i - 1], 'RIGHT', gap, 0)
         end
     end
 end
@@ -295,7 +291,7 @@ function SkyRiding:OnEnable()
 
     self:CreateFrames()
     self:ApplySettings()
-    self.themeSub = kajiGUI:OnThemeChanged(function() self:ApplySettings() end)
+    kajiGUI.RegisterCallback(self, 'ThemeChanged', function() self:ApplySettings() end)
 
     RegisterStateDriver(self.host, 'visibility', '[bonusbar:5] show; hide')
     if self.host:IsShown() then self:OnBarShow() end
@@ -304,10 +300,7 @@ end
 function SkyRiding:OnDisable()
     self.isPreview = false
 
-    if self.themeSub then
-        self.themeSub()
-        self.themeSub = nil
-    end
+    kajiGUI.UnregisterCallback(self, 'ThemeChanged')
 
     if not self.group then return end
     UnregisterStateDriver(self.host, 'visibility')

@@ -10,8 +10,6 @@ local CreateFrame = CreateFrame
 local pairs = pairs
 local ipairs = ipairs
 local setmetatable = setmetatable
-local xpcall = xpcall
-local geterrorhandler = geterrorhandler
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
@@ -335,7 +333,7 @@ function Skinning:RunSkin(entry)
     if self.db.Frames[entry.key] == false then return end
     -- Flagged before the call so a skin that errors doesn't re-fire on every ADDON_LOADED.
     entry.ran = true
-    xpcall(entry.func, geterrorhandler(), Skinning)
+    NRSKNUI:SafeCall(entry.func, Skinning)
 end
 
 function Skinning:RunPendingSkins()
@@ -354,17 +352,14 @@ function Skinning:OnEnable()
 
     self:RegisterEvent('ADDON_LOADED', 'OnAddonLoaded')
 
-    self.themeSub = NRSKNUI.GUI:OnThemeChanged(function()
+    NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
         if self.db.General.AccentMode ~= 'theme' then return end
         self:UpdateColors()
     end)
 end
 
 function Skinning:OnDisable()
-    if self.themeSub then
-        self.themeSub()
-        self.themeSub = nil
-    end
+    NRSKNUI.GUI.UnregisterCallback(self, 'ThemeChanged')
 end
 
 function Skinning:OnAddonLoaded(_, addonName)
@@ -381,7 +376,7 @@ function Skinning:UpdateColors()
 
     for widget in pairs(self.skinned) do
         if widget.NUIUpdateSkinColors then
-            xpcall(widget.NUIUpdateSkinColors, geterrorhandler(), widget)
+            NRSKNUI:SafeCall(widget.NUIUpdateSkinColors, widget)
         end
     end
 end

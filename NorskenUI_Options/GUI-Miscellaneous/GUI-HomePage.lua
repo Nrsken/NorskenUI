@@ -15,7 +15,7 @@ GUI:RegisterPage('homePage', {
 
         -- Card 1: Welcome
         local welcomeCard = SharedPages:WelcomeCard(page, NRSKNUI, L['Welcome to NorskenUI'], {
-            L['Active Profile: '] .. GUI:ColorText(NRSKNUI.db:GetCurrentProfile()),
+            L['Active Profile: '] .. GUI:AccentText(NRSKNUI.db:GetCurrentProfile()),
         })
 
         local loginMsgRow = welcomeCard:Row(rowH)
@@ -41,7 +41,7 @@ GUI:RegisterPage('homePage', {
             msgText = L['Use ElvUI Skinning'],
             callback = function(checked)
                 db.UseElvUI.Enabled = checked
-                NRSKNUI:CreateReloadPrompt(NRSKNUI.GUIFrame.ReloadText)
+                NRSKNUI.GUI:ReloadPrompt(NRSKNUI.GUIFrame.ReloadText)
             end,
         })
 
@@ -49,9 +49,9 @@ GUI:RegisterPage('homePage', {
 
         local infoRowH = 50
         local infoRow = elvuiCard:Row(infoRowH)
-        infoRow:Text(GUI:ColorText(L['Information']), {
+        infoRow:Text(GUI:AccentText(L['Information']), {
             width = 1,
-            text = GUI:ColorText("• ") ..
+            text = GUI:AccentText("• ") ..
                 L['Disables all skinning modules when ElvUI is loaded.\n  This way you can still use the non skinning features of the addon without conflict.'],
             height = infoRowH,
             autoHeight = true,

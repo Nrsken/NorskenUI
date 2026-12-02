@@ -43,7 +43,7 @@ local plain = {
     subRegions = {},
 }
 
----Draw a slot's button as its spot's style, in its indicator's colour. Preview dummies too.
+-- A slot's button in its spot's style and its indicator's color, preview dummies too
 ---@param entry AuraDisplayEntry
 local function StyleIndicator(entry)
     local id = entry.id
@@ -51,14 +51,14 @@ local function StyleIndicator(entry)
     local spec = AuraIndicators:GetSpec(id.key)
     if not spec then return end
 
-    -- the indicator's colour, faded by the spot's alpha
+    -- The indicator's color, faded by the spot's alpha
     local color, tint = spec.Color, entry.tint or {}
     entry.tint = tint
-    tint[1], tint[2], tint[3], tint[4] = color[1], color[2], color[3], (color[4] or 1) * (placement.Alpha or 1)
+    tint[1], tint[2], tint[3], tint[4] = color[1], color[2], color[3], (color[4] or 1) * placement.Alpha
 
     local refs = entry.refs
     local button = refs.button
-    -- before the look, which levels the elements off the button
+    -- Before the look, which levels the elements off the button
     if not entry.preview then
         button:SetFrameLevel(UF.GetIndicatorLevel(id.frame, id.placements, placement))
     end
@@ -69,7 +69,7 @@ local function StyleIndicator(entry)
     else
         local element = placement.Tint
         if placement.Style == Styles.Duration then
-            -- the text takes the indicator's colour, as the tint does
+            -- The text takes the indicator's color, as the tint does
             local text = entry.text
             if not text or entry.textOf ~= placement.Text then
                 text = setmetatable({}, { __index = placement.Text })
@@ -83,7 +83,7 @@ local function StyleIndicator(entry)
         NRSKNUI:ApplyAuraLook(refs, plain)
         refs.inner:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT')
     end
-    -- never the unit frame's clicks
+    -- Never the unit frame's clicks
     button:EnableMouse(false)
 end
 
@@ -215,7 +215,7 @@ UF.Elements.AuraIndicators = {
         self.nuiIndicatorLive, self.nuiIndicatorSpots = {}, {}
     end,
 
-    ---A slot per spot and assigned indicator, each covering its spot's proxy.
+    ---A slot per spot and assigned indicator, each covering its spot's proxy
     ---@param self oUF.UnitFrame
     ---@param unit string
     ---@param uDB table
@@ -231,9 +231,10 @@ UF.Elements.AuraIndicators = {
         wipe(live)
         wipe(spots)
         for _, placement in ipairs(placements) do
+            AuraIndicators:ConformPlacement(placement, general)
             spots[placement] = true
         end
-        -- a frame can't be destroyed, so a spot that's gone hands its proxy on
+        -- A frame can't be destroyed, so a spot that's gone hands its proxy on
         for placement, proxy in pairs(proxies) do
             if not spots[placement] then
                 proxies[placement], ids[placement] = nil, nil
@@ -249,7 +250,7 @@ UF.Elements.AuraIndicators = {
                 proxies[placement] = proxy
             end
             proxy.nuiAnchored = AnchorProxy(self, proxy, placement)
-            -- a preview dummy sits on the proxy, so it layers where the live button does
+            -- A preview dummy sits on the proxy, so it layers where the live button does
             proxy:SetFrameLevel(UF.GetIndicatorLevel(self, placements, placement))
 
             local own = ids[placement] or {}
@@ -284,7 +285,7 @@ UF.Elements.AuraIndicators = {
         end
         if not display.config then return end
 
-        -- the live token, which a preview repoints away from the configured unit
+        -- The live token, which a preview repoints away from the configured unit
         display:SetUnit(self.__unit or unit)
         if edited then
             display:Restyle()

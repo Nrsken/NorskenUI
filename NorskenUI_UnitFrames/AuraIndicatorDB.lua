@@ -1,6 +1,6 @@
 ---@class NorskenUI
 local NRSKNUI = _G.NorskenUI
----@class AuraIndicators
+---@class AuraIndicators : CallbackHandler.Target
 local AuraIndicators = {}
 NRSKNUI.AuraIndicators = AuraIndicators
 local L = NRSKNUI.Libs.AL
@@ -9,6 +9,7 @@ local tsort, tremove = table.sort, table.remove
 local ipairs, pairs = ipairs, pairs
 local format = string.format
 local CopyTable = CopyTable
+local LibStub = LibStub
 local wipe = wipe
 local type = type
 
@@ -322,22 +323,42 @@ function AuraIndicators:Create(key, name, presetKey)
     return spec
 end
 
----Give a unit another spot to draw indicators in, appended to its list.
+-- A list, so a spot's elements are seeded rather than kept in the defaults
+---@param font table the unit frames' font, which an Icon's texts start with
+---@return table[]
+local function SeedSubRegions(font)
+    return NRSKNUI:DefaultAuraGroupSubRegions({
+        font = font,
+        timer = { FontSize = 12, GlobalTimeColor = true },
+        stacks = { FontSize = 10 },
+    })
+end
+
+---Give a unit another spot to draw indicators in, appended to its list
 ---@param uDB table
 ---@param font table the unit frames' font, which an Icon's texts start with
 ---@return table placement
 function AuraIndicators:AddPlacement(uDB, font)
     local placement = CopyTable(PlacementDefaults)
     placement.Order = self:TopOrder(uDB.AuraIndicators)
-    -- a list, so it is seeded here rather than kept in the defaults
-    placement.SubRegions = NRSKNUI:DefaultAuraGroupSubRegions({
-        font = font,
-        timer = { FontSize = 12, GlobalTimeColor = true },
-        stacks = { FontSize = 10 },
-    })
+    placement.SubRegions = SeedSubRegions(font)
 
     tinsert(uDB.AuraIndicators, placement)
     return placement
+end
+
+---A saved or imported spot given every key a new one has, its elements from their templates
+---@param placement table
+---@param general table UnitFrames.General, whose font seeds a spot with no elements
+function AuraIndicators:ConformPlacement(placement, general)
+    NRSKNUI:ConformTable(placement, PlacementDefaults)
+    if not self.Styles[placement.Style] then
+        placement.Style = PlacementDefaults.Style
+    end
+    if type(placement.SubRegions) ~= 'table' then
+        placement.SubRegions = SeedSubRegions(NRSKNUI:GetModule('UnitFrames').AuraFont(general))
+    end
+    NRSKNUI:ConformSubRegions(placement.SubRegions)
 end
 
 ---Order above every spot on its unit, so a new or restyled one draws on top.
@@ -387,24 +408,10 @@ function AuraIndicators:Delete(key)
     self:Invalidate(key)
 end
 
--- Consumer callbacks for live updates when a spec changes. Keyed by consumer table.
-local callbacks = {}
+-- Invalidated(key) for live updates when an indicator changes, nil key for all of them
+local callbacks = LibStub('CallbackHandler-1.0'):New(AuraIndicators)
 
----@param consumer table
----@param callback fun(consumer: table, key: string?)
-function AuraIndicators:RegisterCallback(consumer, callback)
-    callbacks[consumer] = callback
-end
-
----@param consumer table
-function AuraIndicators:UnregisterCallback(consumer)
-    callbacks[consumer] = nil
-end
-
----Notify consumers that an indicator (or all of them) changed.
 ---@param key string?
 function AuraIndicators:Invalidate(key)
-    for consumer, callback in pairs(callbacks) do
-        callback(consumer, key)
-    end
+    callbacks:Fire('Invalidated', key)
 end

@@ -15,5 +15,6 @@ GUIFrame:AddSidebarEntry({
         { id = 'vendor',         text = L['Vendor'],          module = 'Vendor' },
         { id = 'characterPanel', text = L['Character Panel'], module = 'CharacterPanel' },
         { id = 'groupFinder',    text = L['Group Finder'],    module = 'GroupFinder' },
+        { id = 'talents',        text = L['Talents'],         module = 'Talents' },
     }
 })

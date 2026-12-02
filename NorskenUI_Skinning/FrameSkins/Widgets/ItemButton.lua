@@ -4,6 +4,7 @@ local NRSKNUI = _G.NorskenUI
 local Skinning = NRSKNUI:GetModule('Skinning')
 local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
+local GetItemButtonIconTexture = GetItemButtonIconTexture
 local hooksecurefunc = hooksecurefunc
 local ipairs = ipairs
 local pairs = pairs
@@ -54,6 +55,11 @@ local function UpdateAzeriteEmpoweredItem(item)
     item.AzeriteTexture:SetDrawLayer('BORDER', 1)
 end
 
+---@param button NUIItemButton
+local function ZoomIcon(button)
+    GetItemButtonIconTexture(button):NCSetZoom()
+end
+
 ---Skin an item slot button (paperdoll/inspect slots, flyout buttons)
 ---@param button NUIItemButton
 function Skinning:HandleItemButton(button)
@@ -64,6 +70,13 @@ function Skinning:HandleItemButton(button)
     if icon then
         icon:NCSetInside()
         icon:NCSetZoom()
+    end
+
+    -- 12.1.7 rounds these with a mask, which hides them once the strip below empties it
+    if button.Mask then
+        icon:RemoveMaskTexture(button.Mask)
+        button:GetNormalTexture():RemoveMaskTexture(button.Mask)
+        button:GetPushedTexture():RemoveMaskTexture(button.Mask)
     end
 
     local normal = button.GetNormalTexture and button:GetNormalTexture()
@@ -100,6 +113,11 @@ function Skinning:HandleItemButton(button)
 
     if button.ignoreTexture then
         button.ignoreTexture:SetTexture(TRANSPARENT_TEXTURE)
+    end
+
+    -- 12.1.7 resets the icon's tex coords on every new texture, which undoes the zoom
+    if button.SetItemButtonTexture then
+        hooksecurefunc(button, 'SetItemButtonTexture', ZoomIcon)
     end
 
     if button.DisplayAsAzeriteItem then

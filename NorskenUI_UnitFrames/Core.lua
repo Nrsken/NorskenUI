@@ -423,8 +423,8 @@ function UF:OnEnable()
         self.styleRegistered = true
     end
 
-    NRSKNUI.AuraTriggers:RegisterCallback(self, function(aceModule) aceModule:ReapplyAuraFilters() end)
-    NRSKNUI.AuraIndicators:RegisterCallback(self, function(aceModule, key) aceModule:ReapplyAuraIndicators(key) end)
+    NRSKNUI.AuraTriggers.RegisterCallback(self, 'Invalidated', function() self:ReapplyAuraFilters() end)
+    NRSKNUI.AuraIndicators.RegisterCallback(self, 'Invalidated', function(_, key) self:ReapplyAuraIndicators(key) end)
 
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
 
@@ -508,8 +508,8 @@ function UF:ApplySettings(part, configKey, element, key)
 end
 
 function UF:OnDisable()
-    NRSKNUI.AuraTriggers:UnregisterCallback(self)
-    NRSKNUI.AuraIndicators:UnregisterCallback(self)
+    NRSKNUI.AuraTriggers.UnregisterCallback(self, 'Invalidated')
+    NRSKNUI.AuraIndicators.UnregisterCallback(self, 'Invalidated')
     if NSAPI then
         NSAPI.UnregisterCallback(self, 'NSRT_NICKNAME_UPDATED')
     end

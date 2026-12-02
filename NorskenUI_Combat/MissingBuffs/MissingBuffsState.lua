@@ -535,11 +535,13 @@ local function Push(entry, category, remaining)
     result.noItem = entry.itemID ~= nil
 
     if entry.itemList then
-        if not MissingBuffs.inCombat then chosenItems[entry.key] = FindBagItem(entry) end
+        if not NRSKNUI:InCombat() then
+            chosenItems[entry.key] = FindBagItem(entry)
+        end
         local itemID = chosenItems[entry.key]
         if itemID then
             result.icon = GetItemIconByID(itemID)
-            result.useItem = db.ClickToCast and not MissingBuffs.inCombat and itemID or nil
+            result.useItem = db.ClickToCast and not NRSKNUI:InCombat() and itemID or nil
         else
             result.noItem = true
             if MissingBuffs:GetSettings(entry.key).EmptyBagMode == 'hide' then return result end
@@ -880,7 +882,7 @@ function Evaluate.Consumable(entry)
 
     local aura = FindAura('player', entry.spellID --[[@as number|number[] ]])
     if aura then
-        if entry.itemList and not MissingBuffs.inCombat then
+        if entry.itemList and not NRSKNUI:InCombat() then
             RememberActive(entry, aura)
             local spellID = aura.spellId
             activeSpells[entry.key] = NRSKNUI:IsSafeValue(spellID) and spellID or nil

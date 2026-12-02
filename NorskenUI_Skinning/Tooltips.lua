@@ -481,7 +481,7 @@ end
 ---@param data TooltipData
 local function AddMountLine(tooltip, data)
     if not Tooltips.db.ShowMountInfo or not GetMountFromSpell or NRSKNUI:InCombat() then return end
-    if NRSKNUI:IsRestricted() then return end
+    if NRSKNUI:AreSecretsActive() then return end
 
     local unit = GetPlayerUnit(data)
     if not unit then return end
@@ -643,6 +643,12 @@ function Tooltips:ApplySettings()
 end
 
 local hooksDone = false
+---@param inCombat boolean
+function Tooltips:OnCombatChanged(_, inCombat)
+    if not inCombat then return end
+    HideTooltipInCombat()
+end
+
 function Tooltips:OnEnable()
     if NRSKNUI:ShouldNotLoadModule() then return end -- Don't enable module if ElvUI is enabled.
 
@@ -667,7 +673,7 @@ function Tooltips:OnEnable()
     self:ApplySettings()
 
     -- Register events.
-    self:RegisterEvent('PLAYER_REGEN_DISABLED', HideTooltipInCombat)
+    self:RegisterMessage('NRSKNUI_COMBAT_CHANGED', 'OnCombatChanged')
     self:RegisterEvent('MODIFIER_STATE_CHANGED', OnModifierChanged)
 
     if not hooksDone then

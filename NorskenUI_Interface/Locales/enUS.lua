@@ -105,3 +105,6 @@ L['Interrupted by %s'] = true
 
 -- RangeChecker
 L['Range Checker Alert'] = true
+
+-- Talents
+L['%s Switch to %s'] = true
