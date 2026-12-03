@@ -536,7 +536,14 @@ function BigWigsTimers:OnEnable()
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'CheckInstance')
     self:RegisterEvent('ZONE_CHANGED_NEW_AREA', 'CheckInstance')
 
-    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function() self.matchDirty = true end)
+    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function(_, _, changed)
+        for _, trigger in ipairs(self.activeTriggers) do
+            if NRSKNUI.LoadConditions:Reads(trigger.LoadConditions, changed) then
+                self.matchDirty = true
+                return
+            end
+        end
+    end)
 
     self:CheckInstance()
 end

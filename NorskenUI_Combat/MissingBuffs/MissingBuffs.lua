@@ -342,6 +342,9 @@ end
 -- Events --
 
 function MissingBuffs:UNIT_AURA(_, unit, updateInfo)
+    if unit == 'player' then
+        self:FollowFood(updateInfo)
+    end
     if unit == 'player' or unit == 'pet' then
         self:RequestUpdate()
     elseif GROUP_UNITS[unit] and self:IsTrackedAuraUpdate(updateInfo) then
@@ -405,6 +408,7 @@ end
 ---@param isReload boolean
 function MissingBuffs:PLAYER_ENTERING_WORLD(_, isLogin, isReload)
     self:ResetSpellSecrecy()
+    self:ForgetFood()
     if isLogin or isReload then wipe(self.groupSpecs) end
 
     After(1, function()
@@ -505,6 +509,8 @@ function MissingBuffs:OnEnable()
     self:BuildTrackedSpells()
     self:CreateFrames()
 
+    -- Aura events went unseen while the module was off
+    self:ForgetFood()
     self:RegisterAuraEvents()
 
     local request = 'RequestUpdate'
@@ -540,7 +546,14 @@ function MissingBuffs:OnEnable()
     end
 
     LS.RegisterGroup(self, function(...) self:OnGroupSpec(...) end)
-    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function() self:RequestUpdate() end)
+    NRSKNUI.LoadConditions.RegisterCallback(self, 'Changed', function(_, _, changed)
+        for _, settings in pairs(self.db.Buffs) do
+            if NRSKNUI.LoadConditions:Reads(settings.LoadConditions, changed) then
+                self:RequestUpdate()
+                return
+            end
+        end
+    end)
 
     self:ApplySettings()
 end

@@ -4,12 +4,13 @@ local NRSKNUI = _G.NorskenUI
 local Skinning = NRSKNUI:GetModule('Skinning')
 local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
-local select = select
-local ipairs = ipairs
-local unpack = unpack
-local format = string.format
-local Mixin = Mixin
 local hooksecurefunc = hooksecurefunc
+local CreateColor = CreateColor
+local format = string.format
+local ipairs = ipairs
+local select = select
+local unpack = unpack
+local Mixin = Mixin
 
 local C_Timer = C_Timer
 
@@ -56,7 +57,7 @@ local function SkinSlotButton(S, button, keepArt)
     local highlight = button.GetHighlightTexture and button:GetHighlightTexture()
     if highlight then highlight:SetAlpha(0) end
 
-    button:NCStyleButton(ButtonStyle.Overlay, true) -- AddHighlight owns the hover, so only pushed and checked are ours
+    button:NCStyleButton(ButtonStyle.Overlay, true)                 -- AddHighlight owns the hover, so only pushed and checked are ours
     if button.pushed then button.pushed:SetDrawLayer('OVERLAY') end -- an opaque icon shares ARTWORK
 
     if button.InputOverlay then
@@ -372,9 +373,10 @@ function RecipeRowMixin:NUIUpdateSkinColors()
         self.HighlightOverlay:SetVertexColor(r, g, b)
     end
 
-    -- Only category headers carry a collapse glyph, and Init repaints their label every pass.
-    if self.CollapseIcon and not self.NUIUnlearned then
-        self.Label:SetVertexColor(r, g, b)
+    -- Only category headers carry a collapse button and Init sets their title color every pass
+    if self.CollapseButton and not self.NUIUnlearned then
+        ---@cast self NUIProfessionsCategoryRow
+        self:SetTitleColor(false, CreateColor(r, g, b))
     end
 end
 
@@ -383,10 +385,10 @@ local function SkinRecipeRow(row)
     if not row.NUISkinned then
         row.NUISkinned = true
 
-        -- Category headers wear a gold plate that reads as a seam over our fill.
-        for _, key in ipairs({ 'LeftPiece', 'RightPiece', 'CenterPiece' }) do
-            local piece = row[key]
-            if piece then piece:SetAlpha(0) end
+        -- Category headers wear a gold plate that reads as a seam over our fill
+        if row.CollapseButton then
+            row:SetNormalTexture(NRSKNUI.ClearTexture)
+            row:SetHighlightTexture(NRSKNUI.ClearTexture)
         end
 
         if row.SelectedOverlay then
@@ -401,11 +403,13 @@ local function SkinRecipeRow(row)
     row:NUIUpdateSkinColors()
 end
 
----@param row NUIProfessionsRecipeRow
+---@param row NUIProfessionsCategoryRow
 ---@param collapsed boolean
 local function SetCategoryCollapsed(row, collapsed)
-    Skinning:SetPlusMinusGlyph(row.CollapseIcon, collapsed, COLLAPSE_GLYPH_SIZE)
-    row.CollapseIconAlphaAdd:SetAlpha(0)
+    local button = row.CollapseButton
+    Skinning:SetPlusMinusGlyph(button.Icon, collapsed, COLLAPSE_GLYPH_SIZE)
+    -- Blizzard sets its atlas as the highlight again on every change
+    button:SetHighlightTexture(NRSKNUI.ClearTexture)
 end
 
 ---Unlearned categories stay greyed, so the accent pass has to know which ones they are.
@@ -858,7 +862,7 @@ Skinning:RegisterSkin('Blizzard_Professions', 'Professions', function(S)
     end
 
     hooksecurefunc('OpenProfessionsItemFlyout', SkinItemFlyout)
-    hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'SetCollapseState', SetCategoryCollapsed)
+    hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'UpdateCollapsedState', SetCategoryCollapsed)
     hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'Init', InitCategory)
 end)
 
@@ -964,15 +968,15 @@ local function SpellButtonBottom(panel)
 end
 
 ---@param panel NUIProfessionBookPanel
-local function CentreBookColumn(panel)
-    local name, bar, icon = panel.professionName, panel.statusBar, panel.icon
+local function CentreBookColumn(_, panel)
+    local name, bar, icon = panel.ProfessionName, panel.StatusBar, panel.icon
     if not (name and bar and icon) then return end
 
     local spec = panel.specialization
-    if panel.rank then
+    if panel.Rank then
         local hasSpec = spec and spec:GetText() and spec:GetText() ~= ''
-        panel.rank:ClearAllPoints()
-        panel.rank:NCSetPoint('TOPLEFT', hasSpec and spec or name, 'BOTTOMLEFT', 0, -COLUMN_GAP_TEXT)
+        panel.Rank:ClearAllPoints()
+        panel.Rank:NCSetPoint('TOPLEFT', hasSpec and spec or name, 'BOTTOMLEFT', 0, -COLUMN_GAP_TEXT)
     end
 
     NudgeSpellButtons(panel)
@@ -987,8 +991,7 @@ local function CentreBookColumn(panel)
     local blockHeight = top - bottom
     local buttonBottom = SpellButtonBottom(panel)
 
-    local blockTop = buttonBottom and (buttonBottom + blockHeight)
-        or (((iconTop + iconBottom) / 2 + blockHeight / 2) + COLUMN_Y_NUDGE)
+    local blockTop = buttonBottom and (buttonBottom + blockHeight) or (((iconTop + iconBottom) / 2 + blockHeight / 2) + COLUMN_Y_NUDGE)
 
     name:NCSetPoint('TOPLEFT', panel, 'TOPLEFT', x, blockTop - panelTop)
 end
@@ -998,11 +1001,11 @@ end
 local function SkinBookPanel(S, panel)
     if not panel then return end
 
-    StyleBookText(S, panel.professionName, true)
+    StyleBookText(S, panel.ProfessionName, true)
     StyleBookText(S, panel.missingHeader, true)
     StyleBookText(S, panel.specialization)
     StyleBookText(S, panel.missingText)
-    StyleBookText(S, panel.rank)
+    StyleBookText(S, panel.Rank)
 
     local icon = panel.icon
     if icon then
@@ -1024,16 +1027,16 @@ local function SkinBookPanel(S, panel)
     SkinBookSpellButton(S, panel.SpellButton1)
     SkinBookSpellButton(S, panel.SpellButton2)
 
-    local bar = panel.statusBar
+    local bar = panel.StatusBar
     if bar then
         S:HandleStatusBar(bar)
-        -- Blizzard turns the rank red at the cap, so its colour is left alone.
+        -- Blizzard turns the rank red at the cap, so its color is left alone
         S:HandleOutlineFont(bar.rankText)
 
         if panel.icon then
-            bar:NCSetPoint('TOPLEFT', panel.rank, 'BOTTOMLEFT', 0, -COLUMN_GAP_BAR)
-        elseif panel.rank then
-            panel.rank:NCSetPoint('BOTTOMLEFT', bar, 'TOPLEFT', 0, COLUMN_GAP_BAR)
+            bar:NCSetPoint('TOPLEFT', panel.Rank, 'BOTTOMLEFT', 0, -COLUMN_GAP_BAR)
+        elseif panel.Rank then
+            panel.Rank:NCSetPoint('BOTTOMLEFT', bar, 'TOPLEFT', 0, COLUMN_GAP_BAR)
         end
 
         if panel.UnlearnButton then
@@ -1058,10 +1061,11 @@ Skinning:RegisterSkin('Blizzard_ProfessionsBook', 'Professions', function(S)
     S:HandlePortraitFrame(frame)
     S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
-    for _, name in ipairs(BOOK_PANELS) do
-        SkinBookPanel(S, _G[name])
+    local panels = frame.ProfessionsContentFrame
+    for _, key in ipairs(BOOK_PANELS) do
+        SkinBookPanel(S, panels[key])
     end
 
-    -- Runs per panel once its text is set, which is when the column's height is finally known.
-    hooksecurefunc('FormatProfession', CentreBookColumn)
+    -- Runs per panel once its text is set, which is when the column's height is finally known
+    hooksecurefunc(frame, 'FormatProfession', CentreBookColumn)
 end)

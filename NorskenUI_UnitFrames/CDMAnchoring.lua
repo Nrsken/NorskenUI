@@ -35,7 +35,8 @@ local function ApplyCDMAnchorSize()
     local essential, utility, minWidth = GetCDMFrames()
     if not essential then return end
     UF:HookCDMFrame(essential)
-    if not NRSKNUI:SafeValue(essential:IsShown()) then return end
+    -- Our groups place it hidden too, a pack a mount hid is sized from its icons on standby
+    if not minWidth and not NRSKNUI:SafeValue(essential:IsShown()) then return end
 
     local width = NRSKNUI:SafeValue(essential:GetWidth())
     local height = NRSKNUI:SafeValue(essential:GetHeight())
@@ -43,7 +44,7 @@ local function ApplyCDMAnchorSize()
 
     if utility then
         UF:HookCDMFrame(utility) -- Picks up lazy spawns + all future resizes.
-        if NRSKNUI:SafeValue(utility:IsShown()) then
+        if minWidth or NRSKNUI:SafeValue(utility:IsShown()) then
             local utilWidth = NRSKNUI:SafeValue(utility:GetWidth())
             if utilWidth then width = max(width, utilWidth) end
         end

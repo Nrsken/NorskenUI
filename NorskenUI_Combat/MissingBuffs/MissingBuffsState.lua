@@ -40,6 +40,7 @@ local GetSpellTexture = C_Spell.GetSpellTexture
 local IsSpellKnown = C_SpellBook.IsSpellKnown
 local IsSpellOverlayed = C_SpellActivationOverlay.IsSpellOverlayed
 local GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID
+local GetAuraDataByAuraInstanceID = C_UnitAuras.GetAuraDataByAuraInstanceID
 local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex
 local GetActiveConfigID = C_ClassTalents.GetActiveConfigID
 local GetConfigInfo = C_Traits.GetConfigInfo
@@ -638,30 +639,93 @@ function Checks.Runeforge(entry)
     if wanted then result.icon = GetSpellTexture(wanted) end
 end
 
+-- The food and eating buffs by aura instance, followed from the player's aura events
+-- Scanning makes a table per aura and the player's auras change all through a fight
+local foodInstance, eatingInstance
+local foodStale = true
+
+---@param aura AuraData
+local function NoteFoodAura(aura)
+    local icon = aura.icon
+    ---@diagnostic disable-next-line: secret-comparison
+    if icon == MissingBuffs.FoodIcon then
+        foodInstance = aura.auraInstanceID
+    ---@diagnostic disable-next-line: secret-comparison
+    elseif icon == MissingBuffs.EatingIcon then
+        eatingInstance = aura.auraInstanceID
+    end
+end
+
+-- Only runs while auras aren't secret, Food is never tracked otherwise
+local function ScanFood()
+    foodInstance, eatingInstance = nil, nil
+    local i = 1
+    local aura = GetAuraDataByIndex('player', i, 'HELPFUL')
+    while aura do
+        NoteFoodAura(aura)
+        i = i + 1
+        aura = GetAuraDataByIndex('player', i, 'HELPFUL')
+    end
+    foodStale = false
+end
+
+function MissingBuffs:ForgetFood()
+    foodStale = true
+end
+
+---A payload it can't read means a full scan on the next check
+---@param updateInfo UnitAuraUpdateInfo?
+function MissingBuffs:FollowFood(updateInfo)
+    if foodStale then return end
+    if not updateInfo or issecretvalue(updateInfo) then
+        foodStale = true
+        return
+    end
+
+    local isFullUpdate = updateInfo.isFullUpdate
+    local added, removed = updateInfo.addedAuras, updateInfo.removedAuraInstanceIDs
+    if issecretvalue(isFullUpdate) or isFullUpdate or issecretvalue(added) or issecretvalue(removed) then
+        foodStale = true
+        return
+    end
+
+    if added then
+        for _, aura in ipairs(added) do
+            if issecretvalue(aura) or issecretvalue(aura.icon) then
+                foodStale = true
+                return
+            end
+            NoteFoodAura(aura)
+        end
+    end
+
+    if removed then
+        for _, instanceID in ipairs(removed) do
+            if issecretvalue(instanceID) then
+                foodStale = true
+                return
+            end
+            if instanceID == foodInstance then
+                foodInstance = nil
+            elseif instanceID == eatingInstance then
+                eatingInstance = nil
+            end
+        end
+    end
+end
+
 ---@param entry MissingBuffs.Entry
 function Checks.Food(entry)
     if select(2, UnitRace('player')) == 'EarthenDwarf' then return end
 
-    local fed, eating
-    local i = 1
-    local aura = GetAuraDataByIndex('player', i, 'HELPFUL')
-    while aura do
-        local icon = aura.icon
-        ---@diagnostic disable-next-line: secret-comparison
-        if icon == MissingBuffs.FoodIcon then
-            fed = aura
-        ---@diagnostic disable-next-line: secret-comparison
-        elseif icon == MissingBuffs.EatingIcon then
-            eating = true
-        end
-        i = i + 1
-        aura = GetAuraDataByIndex('player', i, 'HELPFUL')
+    if foodStale then
+        ScanFood()
     end
-
+    local fed = foodInstance and GetAuraDataByAuraInstanceID('player', foodInstance)
     if fed then
         CheckExpiring(entry, 'Consumable', GetRemaining(fed))
     else
-        Push(entry, 'Consumable').eating = eating
+        Push(entry, 'Consumable').eating = eatingInstance ~= nil
     end
 end
 

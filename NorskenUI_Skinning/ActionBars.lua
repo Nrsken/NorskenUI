@@ -208,6 +208,28 @@ local function UpdateCooldownDesaturation(button)
     icon:SetDesaturation(desaturation)
 end
 
+-- Blizzard updates every button on each cooldown event and one press fires a burst of them
+-- Each read makes new tables, so a button is read once on the next frame
+local pending = {} ---@type table<ActionBarButtonTemplate, true>
+local flusher ---@type Frame?
+
+local function FlushDesaturation()
+    for button in pairs(pending) do
+        pending[button] = nil
+        UpdateCooldownDesaturation(button)
+    end
+end
+
+---@param button ActionBarButtonTemplate
+local function QueueDesaturation(button)
+    if not flusher then
+        flusher = CreateFrame('Frame')
+        flusher:NCSetScheduledUpdate(FlushDesaturation)
+    end
+    pending[button] = true
+    flusher:NCScheduleUpdate()
+end
+
 -- Hooked the first time the setting is on, the hooks read it from then on
 ---@param button ActionBarButtonTemplate
 local function RefreshCooldownDesaturation(button)
@@ -215,9 +237,9 @@ local function RefreshCooldownDesaturation(button)
 
     if ActionBars.db.DesaturateOnCooldown and not button._nrsknWatchesCooldown then
         button._nrsknWatchesCooldown = true
-        hooksecurefunc(button, 'UpdateAction', UpdateCooldownDesaturation)
+        hooksecurefunc(button, 'UpdateAction', QueueDesaturation)
         button.cooldown:HookScript('OnCooldownDone', function()
-            UpdateCooldownDesaturation(button)
+            QueueDesaturation(button)
         end)
 
         -- Blizzard runs it on each button for every cooldown and loss of control change
@@ -225,7 +247,7 @@ local function RefreshCooldownDesaturation(button)
             cooldownHooked = true
             hooksecurefunc('ActionButton_UpdateCooldown', function(actionButton)
                 if actionButton._nrsknWatchesCooldown then
-                    UpdateCooldownDesaturation(actionButton)
+                    QueueDesaturation(actionButton)
                 end
             end)
         end
@@ -270,7 +292,7 @@ local function MirrorIcon(button)
     hooksecurefunc(original, 'SetDesaturated', function(_, desaturated)
         icon._nrsknBlizzDesaturated = desaturated
         if button.UpdateAction then
-            UpdateCooldownDesaturation(button)
+            QueueDesaturation(button)
         else
             icon:SetDesaturated(desaturated)
         end

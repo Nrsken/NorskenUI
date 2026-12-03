@@ -477,14 +477,15 @@
 ---Category headers and recipe rows share the list's element pool, so every key is optional.
 ---@class NUIProfessionsRecipeRow : Button
 ---@field NUISkinned boolean?
----@field LeftPiece Texture?
----@field RightPiece Texture?
----@field CenterPiece Texture?
+---@field NUIUnlearned boolean?
 ---@field SelectedOverlay Texture?
 ---@field HighlightOverlay Texture?
----@field CollapseIcon Texture?
----@field CollapseIconAlphaAdd Texture?
+---@field CollapseButton (Button & { Icon: Texture })?
 ---@field NUIUpdateSkinColors fun(self: NUIProfessionsRecipeRow)
+
+-- A category header, built on ListHeaderVisualTemplate since 12.1.7
+---@class NUIProfessionsCategoryRow : NUIProfessionsRecipeRow, NUIListHeader
+---@field CollapseButton Button & { Icon: Texture }
 
 ---@class NUIProfessionsRecipeList : Frame
 ---@field NUISkinned boolean?
@@ -677,17 +678,21 @@
 ---@field UpdateButton fun(self: NUIProfessionBookButton)
 
 ---@class NUIProfessionBookPanel : Frame
----@field professionName FontString?
+---@field ProfessionName FontString?
 ---@field missingHeader FontString?
 ---@field missingText FontString?
 ---@field specialization FontString?
----@field rank FontString?
+---@field Rank FontString?
 ---@field icon Texture?
 ---@field CircleMask Texture?
 ---@field SpellButton1 NUIProfessionBookButton?
 ---@field SpellButton2 NUIProfessionBookButton?
----@field statusBar (StatusBar & { rankText: FontString? })?
+---@field StatusBar (StatusBar & { rankText: FontString? })?
 ---@field UnlearnButton Button?
+
+-- 12.1.7 moved the panels under it, the stubs predate that
+---@class ProfessionsBookFrame
+---@field ProfessionsContentFrame Frame & table<string, NUIProfessionBookPanel>
 
 -- Runeforge Skinning. Built from Blizzard_RuneforgeUI/; only the parts our skin touches.
 
