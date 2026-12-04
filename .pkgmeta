@@ -1,6 +1,10 @@
 package-as: NorskenUI
 enable-nolib-creation: no
 
+manual-changelog:
+    filename: CHANGELOG.md
+    markup-type: markdown
+
 curse-id: 1460316
 wago-id: 96ELgPNg
 
