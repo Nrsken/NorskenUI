@@ -29,7 +29,7 @@ local Defaults = {
         },
     },
     profile = {
-        Theme = CopyTable(NRSKNUI.ThemeDefaults),
+        Theme = NRSKNUI.GUI:NewThemeStore(),
         -- UIParent scale.
         UIScale = {
             Enabled = false,

@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: |cffd9ff63Norsken|r|cffb3b3b3UI Unit Frames|r
+## Title: |cffc70000Norsken|r|cffb3b3b3UI Unit Frames|r
 ## Notes: oUF based unit, party and raid frames
 ## Category: |cffe51039Norsken|r |cffb3b3b3Addons|r
 ## Group: NorskenUI

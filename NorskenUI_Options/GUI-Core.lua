@@ -13,31 +13,24 @@ NRSKNUI.GrowthOptions = {
     { value = 'RIGHT', text = L['Right'] },
 }
 
-local UI_MEDIA = 'Interface\\AddOns\\NorskenUI\\Media\\Logo\\'
-
 NRSKNUI.GUIFrame.ReloadText = L['Disabling/Enabling this requires a reload to take full effect.']
 
--- a function: each window paints its own copy of the layers
+-- A function, as each window paints its own copy of the layers
 function NRSKNUI.GUILogoConfig()
     return {
         layers = {
             {
                 texture = NRSKNUI.Media.Logo,
                 glow = NRSKNUI.Media.LogoGlow,
-                size = 64,
-                anchor = { 'LEFT', 'LEFT', -10, 1 },
+                size = 40,
+                anchor = { 'LEFT', 'LEFT', -8, 1 },
                 color = 'accent',
-                alpha = 0.7
-            },
-            {
-                texture = UI_MEDIA .. 'logocookingsPT3128x128OT.png',
-                size = 128,
-                anchor = { 'LEFT', 1, 'RIGHT', -62, -4 },
-                color = 'textSecondary'
+                alpha = 1,
             },
         },
+        title = 'Norsken',
+        titleAccent = NRSKNUI.shortName,
         version = NRSKNUI:GetVersionText(),
-        versionAnchor = { 'LEFT', 2, 'RIGHT', -42, -2 },
     }
 end
 

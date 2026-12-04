@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: |cffd9ff63Norsken|r|cffb3b3b3UI|r
+## Title: |cffc70000Norsken|r|cffb3b3b3UI|r
 ## Group: NorskenUI
 ## Notes: Settings window, profiles and the base the NorskenUI modules build on
 ## Category: |cffe51039Norsken|r |cffb3b3b3Addons|r

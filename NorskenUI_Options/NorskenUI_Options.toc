@@ -1,5 +1,5 @@
 ## Interface: 120107
-## Title: |cffd9ff63Norsken|r|cffb3b3b3UI Options|r
+## Title: |cffc70000Norsken|r|cffb3b3b3UI Options|r
 ## Notes: Settings pages for every NorskenUI module. Stores no data.
 ## Category: |cffe51039Norsken|r |cffb3b3b3Addons|r
 ## Group: NorskenUI
