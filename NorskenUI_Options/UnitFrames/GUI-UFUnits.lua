@@ -202,6 +202,7 @@ local function BuildFrameSection(page, uDB, unit)
     page:PremadeCard('PositionCard', {
         db = uDB,
         showAnchorFrameType = true,
+        showParentToAnchor = false,
         showStrata = true,
         onChangeCallback = function() UF:ApplySettings(Apply.Position, unit) end,
     }, 'unitOn')

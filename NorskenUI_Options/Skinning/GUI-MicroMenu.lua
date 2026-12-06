@@ -136,7 +136,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showStrata = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showParentToAnchor = false, showStrata = true, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('microMenu', {

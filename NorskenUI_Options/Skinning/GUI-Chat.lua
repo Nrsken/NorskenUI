@@ -307,7 +307,7 @@ end
 
 -- Position Settings Tab.
 local function BuildPositionSettingsTab(page, db)
-    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, onChangeCallback = ApplySettings, })
+    page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = true, showParentToAnchor = false, onChangeCallback = ApplySettings, })
 end
 
 GUI:RegisterPage('chat', {
