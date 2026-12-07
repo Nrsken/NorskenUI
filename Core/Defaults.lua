@@ -183,6 +183,7 @@ local Defaults = {
         },
     },
     char = {
+        SpellAlertCVars = {},
         XPBar = {
             XPLast = 0,
             XPGained = 0,

@@ -3777,6 +3777,7 @@
 
 ---@class NRSKNUI.DBChar
 ---@field [string] any
+---@field SpellAlertCVars table<string, string?>
 ---@field XPBar NRSKNUI.DBChar.XPBar
 
 ---@class NRSKNUI.DBChar.XPBar

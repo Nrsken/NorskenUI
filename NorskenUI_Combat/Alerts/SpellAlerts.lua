@@ -6,15 +6,16 @@ function SpellAlert:UpdateDB() self.db = self.namespace.profile end
 
 local LS = NRSKNUI.Libs.LS
 
-local _G = _G
-local next = next
-local ipairs = ipairs
 local tonumber = tonumber
+local select = select
+local ipairs = ipairs
+local _G = _G
 
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
+local GetCVarInfo = C_CVar.GetCVarInfo
 local GetCVar = C_CVar.GetCVar
 local SetCVar = C_CVar.SetCVar
-local GetSpecialization = C_SpecializationInfo.GetSpecialization
-local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
 
 local OVERRIDDEN_CVARS = {
     'displaySpellActivationOverlays',
@@ -55,30 +56,37 @@ function SpellAlert:GetCurrentSettings()
     return specID and self.db.Specs[specID] or self.db.Global
 end
 
----Remembers the player's own CVars before the first override.
+-- Kept where the game keeps it, the on/off is per character and the opacity account wide
+---@param cvar string
+---@return table<string, string?>
+local function SnapshotOf(cvar)
+    local perCharacter = select(4, GetCVarInfo(cvar))
+    return perCharacter and NRSKNUI.db.char.SpellAlertCVars or NRSKNUI.db.global.SpellAlertCVars
+end
+
+---Remembers the player's own CVars before the first override
 ---@param settings NRSKNUI.DBProfile.Miscellaneous.SpellAlert.Global
 function SpellAlert:CaptureCVars(settings)
-    local saved = NRSKNUI.db.global.SpellAlertCVars
-    if next(saved) then return end
-
     for _, cvar in ipairs(OVERRIDDEN_CVARS) do
-        saved[cvar] = GetCVar(cvar)
-    end
+        local saved = SnapshotOf(cvar)
+        if saved[cvar] == nil then
+            saved[cvar] = GetCVar(cvar)
 
-    -- Adopt the opacity that was already running so turning the module on is not a visible change on its own.
-    if settings.Alpha == 1 then
-        settings.Alpha = tonumber(saved.spellActivationOverlayOpacity) or 1
+            -- Adopt the running opacity, so turning the module on changes nothing by itself
+            if cvar == 'spellActivationOverlayOpacity' and settings.Alpha == 1 then
+                settings.Alpha = tonumber(saved[cvar]) or 1
+            end
+        end
     end
 end
 
 function SpellAlert:RestoreCVars()
-    local saved = NRSKNUI.db.global.SpellAlertCVars
-
     for _, cvar in ipairs(OVERRIDDEN_CVARS) do
+        local saved = SnapshotOf(cvar)
         if saved[cvar] then
             SetCVar(cvar, saved[cvar])
+            saved[cvar] = nil
         end
-        saved[cvar] = nil
     end
 end
 
@@ -93,8 +101,12 @@ function SpellAlert:ApplySettings()
 
     self:CaptureCVars(settings)
 
-    SetCVar('displaySpellActivationOverlays', 1)
-    SetCVar('spellActivationOverlayOpacity', 1)
+    -- A write fires CVAR_UPDATE for every listener, so only write what differs
+    for _, cvar in ipairs(OVERRIDDEN_CVARS) do
+        if tonumber(GetCVar(cvar)) ~= 1 then
+            SetCVar(cvar, 1)
+        end
+    end
 
     frame:SetScale(settings.Scale)
     frame:SetAlpha(settings.Alpha)
@@ -118,3 +130,9 @@ function SpellAlert:OnDisable()
 
     self:RestoreCVars()
 end
+
+SpellAlert:RegisterMessage('NRSKNUI_WORLD_READY', function()
+    if SpellAlert:IsEnabled() then return end
+
+    SpellAlert:RestoreCVars()
+end)
