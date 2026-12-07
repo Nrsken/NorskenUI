@@ -17,6 +17,7 @@ local GetCursorInfo = GetCursorInfo
 local IsInInstance = IsInInstance
 local strupper = string.upper
 local strfind = string.find
+local pairs = pairs
 
 -- Loot APIs
 local LootSlot = LootSlot
@@ -62,6 +63,7 @@ local GetQuestLogInfo = C_QuestLog.GetInfo
 local GetQuestIDForLogIndex = C_QuestLog.GetQuestIDForLogIndex
 local SetSelectedQuest = C_QuestLog.SetSelectedQuest
 local GetSelectedQuest = C_QuestLog.GetSelectedQuest
+local IsOnQuest = C_QuestLog.IsOnQuest
 
 -- Gossip APIs for quest selection.
 local GetActiveQuests = C_GossipInfo.GetActiveQuests
@@ -150,6 +152,19 @@ function Automation:ShouldSkipForBonusroll(quests)
 end
 
 -- Quest automation helpers --
+
+local BUGGED_CINEMATIC_SKIP_QUESTS_IDS = {
+    [52042] = true, -- The Big Boom, part of the BFA war campaign, cannot be completed when the cinematic is automatically skipped, so we don't skip it.
+}
+
+local function CanSkipCinematic()
+    for questID in pairs(BUGGED_CINEMATIC_SKIP_QUESTS_IDS) do
+        if IsOnQuest(questID) then
+            return false
+        end
+    end
+    return true
+end
 
 --TODO: Add a custom user blocklist?
 -- Quests that are risky to auto-accept (consume rare items) or teleport the player (waygates).
@@ -251,6 +266,7 @@ end
 function Automation:CINEMATIC_START()
     if NRSKNUI:IsFullyRestricted() then return end
     if not self.db.SkipCinematics then return end
+    if not CanSkipCinematic() then return end
 
     CinematicFrame_CancelCinematic()
 end
@@ -258,6 +274,7 @@ end
 function Automation:PLAY_MOVIE()
     if NRSKNUI:IsFullyRestricted() then return end
     if not self.db.SkipCinematics then return end
+    if not CanSkipCinematic() then return end
 
     pcall(GameMovieFinished)
 end
