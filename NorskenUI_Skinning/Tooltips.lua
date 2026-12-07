@@ -162,11 +162,6 @@ end
 local function OnModifierChanged(_, key, down)
     if key:sub(2) ~= Tooltips.db.Mod then return end
 
-    -- New CVar for showing spell IDs on aura container tooltips, while holding the override key.
-    if Tooltips.db.ShowAuraContainerSpellID then
-        SetCVar('tooltipShowAuraSpellIDs', down == 1 and 1 or 0)
-    end
-
     -- Rebuild the hovered unit tooltip so the mount line appears/disappears with the modifier, out of combat only.
     if Tooltips.db.ShowMountInfo and not NRSKNUI:InCombat() and not GameTooltip:IsForbidden() then
         if GameTooltip:IsShown() and GameTooltip:IsTooltipType(unitEnum) and UnitExists('mouseover') then
@@ -633,6 +628,7 @@ function Tooltips:ApplySettings()
     TooltipProcessor()
     CustomAnchorHandler()
     StyleQueueStatusFonts()
+    SetCVar('tooltipShowAuraSpellIDs', self.db.ShowAuraContainerSpellID and 1 or 0)
 
     _G.GameTooltipHeaderText:SetFontStyle(self.db, self.db.HeaderTextSize)
     _G.GameTooltipText:SetFontStyle(self.db, self.db.TextSize)
