@@ -11,8 +11,8 @@ local rowHL = Theme.rowHeightLast
 
 local modOptions = {
     { key = 'SHIFT', text = L['Shift'] },
-    { key = 'CTRL',  text = L['Ctrl'] },
-    { key = 'ALT',   text = L['Alt'] },
+    { key = 'CTRL', text = L['Ctrl'] },
+    { key = 'ALT', text = L['Alt'] },
 }
 
 local function ApplySettings()
@@ -29,11 +29,10 @@ local function BuildGeneralSettingsTab(page, db)
     overrideKeyRow:Text(nil, {
         text = L['This key is used to temporarily show: '] .. '\n' ..
             GUI:AccentText('  • ') .. L['Tooltips in combat'] .. '\n' ..
-            GUI:AccentText('  • ') .. L['Mount tooltips on mounted players'] .. '\n' ..
-            GUI:AccentText('  • ') .. L['Aura container spell IDs while holding the key.'],
+            GUI:AccentText('  • ') .. L['Mount tooltips on mounted players'],
         width = 0.5,
         tooltip = L['The key that must be held down to temporarily show tooltips while in combat.'],
-        height = inforRowHeight,
+        autoHeight = true,
     })
     overrideKeyRow:Dropdown(L['Override Key'], {
         width = 0.5,
@@ -59,9 +58,9 @@ local function BuildGeneralSettingsTab(page, db)
     auraContainerSpellIDRow:Checkbox(L['Show Spell ID On Aura Container Tooltips'], {
         width = 1,
         value = db.ShowAuraContainerSpellID,
-        tooltip = L['Show Spell ID On Aura Container Tooltips when holding the override key.'],
         callback = function(checked)
             db.ShowAuraContainerSpellID = checked
+            ApplySettings()
         end,
     })
 
@@ -202,7 +201,7 @@ local function BuildFontSettingsTab(page, db)
         fontSizes = {
             { label = L['Header Text'], dbKey = 'HeaderTextSize' },
             { label = L['Normal Text'], dbKey = 'TextSize' },
-            { label = L['Small Text'],  dbKey = 'TextSmallSize' },
+            { label = L['Small Text'], dbKey = 'TextSmallSize' },
         },
     })
 end
@@ -216,11 +215,11 @@ GUI:RegisterPage('tooltip', {
     mode = 'tabs',
     search = {},
     tabs = {
-        { id = 'general',   text = L['General Settings'] },
+        { id = 'general', text = L['General Settings'] },
         { id = 'statusbar', text = L['StatusBar Settings'] },
-        { id = 'combat',    text = L['Combat Visibility'] },
-        { id = 'font',      text = L['Font Settings'] },
-        { id = 'position',  text = L['Position Settings'] },
+        { id = 'combat', text = L['Combat Visibility'] },
+        { id = 'font', text = L['Font Settings'] },
+        { id = 'position', text = L['Position Settings'] },
     },
     build = function(page, tabId)
         local db = NRSKNUI.Skinning.namespace.profile.Tooltips

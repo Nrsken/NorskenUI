@@ -11,7 +11,7 @@ local rowHL = Theme.rowHeightLast
 
 local ipairs = ipairs
 
-local function AddCVarWidget(card, def, isLast)
+local function AddCVarWidget(card, def, isLast, onChange)
     local key = def.key
     local tooltip = def.description and { text = def.description, default = def.default } or nil
     local currentValue = MiscVars:GetCVar(key)
@@ -25,6 +25,9 @@ local function AddCVarWidget(card, def, isLast)
             cvartooltip = true,
             callback = function(checked)
                 MiscVars:SetCVar(key, checked)
+                if onChange then
+                    onChange()
+                end
             end,
         })
     elseif def.type == 'number' then
@@ -55,7 +58,9 @@ local function BuildGeneralSettingsTab(page, db)
     local card = page:Card(L['CVar Browser'])
     for i, def in ipairs(generalDefs) do
         AddCVarWidget(card, def, i == #generalDefs)
-        if i < #generalDefs then card:Separator() end
+        if i < #generalDefs then
+            card:Separator()
+        end
     end
 end
 
@@ -86,7 +91,9 @@ local function BuildSQWCVarSettingsTab(page, db)
                 MiscVars:SetSQW(key, val)
             end,
         })
-        if i < #MiscVars.SQW_DEFS then card:Separator() end
+        if i < #MiscVars.SQW_DEFS then
+            card:Separator()
+        end
     end
 
     card:Separator()
@@ -126,7 +133,9 @@ local function BuildCombatTextCVarSettingsTab(page, db)
     local card = page:Card(L['Combat Text CVars'])
     for i, def in ipairs(combatTextDefs) do
         AddCVarWidget(card, def, i == #combatTextDefs)
-        if i < #combatTextDefs then card:Separator() end
+        if i < #combatTextDefs then
+            card:Separator()
+        end
     end
 end
 
@@ -139,11 +148,37 @@ local function BuildDevCVarSettingsTab(page, db)
         end
     end
 
-    local card = page:Card(L['Dev CVars'])
-    for i, def in ipairs(devDefs) do
-        AddCVarWidget(card, def, i == #devDefs)
-        if i < #devDefs then card:Separator() end
-    end
+    page:Card(L['Dev CVars']):Rebuild(function(card)
+        local allOn = true
+        for _, def in ipairs(devDefs) do
+            if not MiscVars:GetCVar(def.key) then
+                allOn = false
+                break
+            end
+        end
+
+        card:Row(rowH):Checkbox(L['All Dev CVars'], {
+            width = 1,
+            value = allOn,
+            tooltip = L['Turn every dev CVar on or off at once.'],
+            callback = function(checked)
+                for _, def in ipairs(devDefs) do
+                    MiscVars:SetCVar(def.key, checked)
+                end
+                card:Rebuild()
+            end,
+        })
+        card:Separator()
+
+        -- Rebuilt on each change so the toggle above follows
+        local function Refresh() card:Rebuild() end
+        for i, def in ipairs(devDefs) do
+            AddCVarWidget(card, def, i == #devDefs, Refresh)
+            if i < #devDefs then
+                card:Separator()
+            end
+        end
+    end)
 end
 
 GUI:RegisterPage('miscVars', {

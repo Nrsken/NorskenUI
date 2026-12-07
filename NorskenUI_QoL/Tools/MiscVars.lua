@@ -110,14 +110,6 @@ MiscVars.DEFS = {
         default = false,
         category = 'dev',
     },
-    {
-        key = 'tooltipShowAuraSpellIDs',
-        label = L['Show Aura Spell IDs in Tooltip'],
-        description = L['Show the spell IDs of auras in the tooltip.'],
-        type = 'boolean',
-        default = false,
-        category = 'dev',
-    },
     -- Combat text CVars
     {
         key = 'floatingCombatTextCombatDamage_v2',
