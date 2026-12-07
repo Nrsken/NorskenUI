@@ -643,7 +643,7 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
         local last = index == #texts
         local row = positionCard:Row(last and rowHL or rowH, last and 0 or nil)
         row:Dropdown(text.label, {
-            width = 0.34,
+            width = 1 / 3,
             conditions = { 'customPositions' },
             options = anchorOptions,
             value = barDB.TextPositions[text.anchor],
@@ -653,7 +653,7 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
             end,
         })
         row:Slider(L['X'], {
-            width = 0.33,
+            width = 1 / 3,
             conditions = { 'customPositions' },
             min = -20,
             max = 20,
@@ -665,7 +665,7 @@ local function BuildBarTextsTab(page, db, barKey, barDB)
             end,
         })
         row:Slider(L['Y'], {
-            width = 0.33,
+            width = 1 / 3,
             conditions = { 'customPositions' },
             min = -20,
             max = 20,

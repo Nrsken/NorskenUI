@@ -611,6 +611,7 @@
 ---@field AutoAcceptInvites boolean
 ---@field AutoAcceptInvitesFriends boolean
 ---@field AutoAcceptInvitesGuild boolean
+---@field AutoAcceptInvitesSelf boolean
 ---@field AutoAcceptRegular boolean
 ---@field AutoAcceptWeekly boolean
 ---@field AutoBonusRollMode string

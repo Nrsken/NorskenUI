@@ -1,6 +1,6 @@
 ---@class NorskenUI
 local NRSKNUI = _G.NorskenUI
-if not C_AddOns.IsAddOnLoaded('NorskenUI_Combat') then return end
+if not C_AddOns.IsAddOnLoaded('NorskenUI_Interface') then return end
 ---@class CombatCrossModule
 local CombatCross = NRSKNUI:GetModule('CombatCross')
 local L = NRSKNUI.Libs.AL

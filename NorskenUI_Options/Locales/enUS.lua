@@ -261,6 +261,8 @@ L['XP Bar'] = true
 -- QoL CVars
 L['CVar Browser'] = true
 L['Dev CVars'] = true
+L['All Dev CVars'] = true
+L['Turn every dev CVar on or off at once.'] = true
 L['General CVars'] = true
 L['Learn More'] = true
 L['Open Guide'] = true
@@ -381,6 +383,8 @@ L['Group Invites'] = true
 L['Auto Accept Group Invites'] = true
 L['From Friends'] = true
 L['From Guild Members'] = true
+L['From Self'] = true
+L['Your own characters on other accounts.'] = true
 L['Battle.net and character friends.'] = true
 L['Convenience'] = true
 L['Auto-Fill DELETE Text'] = true
@@ -1055,10 +1059,8 @@ L['Every specialization uses these values baseline. Pick %s to give it a set of 
 L['Select Scope'] = true
 
 -- Tooltips
-L['Aura container spell IDs while holding the key.'] = true
 L['Mount tooltips on mounted players'] = true
 L['Show Spell ID On Aura Container Tooltips'] = true
-L['Show Spell ID On Aura Container Tooltips when holding the override key.'] = true
 L['Skin Aura Container Tooltips'] = true
 L['The key that must be held down to temporarily show tooltips while in combat.'] = true
 L['This key is used to temporarily show: '] = true

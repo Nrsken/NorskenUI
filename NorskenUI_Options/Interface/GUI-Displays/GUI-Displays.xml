@@ -8,6 +8,7 @@
     <Script file='GUI-BuffsDebuffs.lua'/>
     <Script file='GUI-CombatTimer.lua'/>
     <Script file='GUI-CursorCircle.lua'/>
+    <Script file='GUI-CombatCross.lua'/>
     <Script file='GUI-FocusCastbar.lua'/>
     <Script file='GUI-RangeChecker.lua'/>
 </Ui>

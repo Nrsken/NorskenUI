@@ -28,7 +28,6 @@ QoL\GUI-QoL\GUI-QoL.xml
 QoL\GUI-Tools\GUI-Tools.xml
 Interface\GUI-Displays\GUI-Displays.xml
 Interface\GUI-BlizzardEnhancements\GUI-BlizzardEnhancements.xml
-Combat\GUI-Combat\GUI-Combat.xml
 Combat\GUI-Alerts\GUI-Alerts.xml
 Combat\GUI-Dungeons\GUI-Dungeons.xml
 Combat\GUI-BigWigsTimers\GUI-BigWigsTimers.xml

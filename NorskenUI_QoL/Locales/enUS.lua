@@ -70,11 +70,9 @@ L['Only compare items while holding shift if disabled, comparing items in combat
 L['Ranged SQW'] = true
 L['Sharpen Visuals'] = true
 L['Show Aura Caster Names'] = true
-L['Show Aura Spell IDs in Tooltip'] = true
 L['Show floating combat text for damage.'] = true
 L['Show floating combat text for healing.'] = true
 L['Show floating combat text for reactives.'] = true
-L['Show the spell IDs of auras in the tooltip.'] = true
 L['Spell Queue Window value for melee specializations.'] = true
 L['Spell Queue Window value for ranged specializations.'] = true
 L['World Text Scale'] = true

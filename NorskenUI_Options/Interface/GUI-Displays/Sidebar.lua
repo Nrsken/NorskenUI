@@ -17,6 +17,7 @@ GUIFrame:AddSidebarEntry({
         { id = 'skyRiding',      text = L['Skyriding UI'],      module = 'SkyRiding' },
         { id = 'buffsDebuffs',   text = L['Buffs & Debuffs'],   module = 'PlayerAuras' },
         { id = 'combatTimer',    text = L['Combat Timer'],      module = 'CombatTimer' },
+        { id = 'combatCross',    text = L['Combat Cross'],      module = 'CombatCross' },
         { id = 'cursorCircle',   text = L['Cursor Circle'],     module = 'CursorCircle' },
         { id = 'focusCastbar',   text = L['Focus Castbar'],     module = 'FocusCastbar' },
         { id = 'rangeChecker',   text = L['Range Checker'],     module = 'RangeChecker' },

@@ -9,7 +9,6 @@
 ## Dependencies: NorskenUI
 
 Locales\Locales.xml
-Combat\Combat.xml
 Alerts\Alerts.xml
 Dungeons\Dungeons.xml
 BigWigsTimers\BigWigsTimers.xml
