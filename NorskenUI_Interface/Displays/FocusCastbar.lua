@@ -88,10 +88,7 @@ function FocusCastbar:CreateFrame()
     castBar:SetValue(0)
     self.castBar = castBar
 
-    -- Create spark
-    local spark = castBar:CreateTexture(nil, 'OVERLAY')
-    spark:NCDisablePixelSnap()
-    spark:SetBlendMode('ADD')
+    local spark = NRSKNUI:CreateSpark(castBar)
     spark:Hide()
     self.spark = spark
 
@@ -127,22 +124,19 @@ function FocusCastbar:CreateFrame()
     kickTick:SetAlpha(0)
     self.kickTick = kickTick
 
-    -- Cast name text.
-    local castText = castBar:CreateFontString(nil, 'OVERLAY')
+    -- Texts and the marker sit on the border frame, so the spark never draws over them
+    local castText = borderFrame:CreateFontString(nil, 'OVERLAY')
     castText:SetWordWrap(false)
     self.castText = castText
 
-    -- Cast time text.
-    local castTimeText = castBar:CreateFontString(nil, 'OVERLAY')
+    local castTimeText = borderFrame:CreateFontString(nil, 'OVERLAY')
     self.castTimeText = castTimeText
 
-    -- Cast tager text.
-    local targetText = castBar:CreateFontString(nil, 'OVERLAY')
+    local targetText = borderFrame:CreateFontString(nil, 'OVERLAY')
     targetText:Hide()
     self.targetText = targetText
 
-    -- Raid marker.
-    local targetMarker = castBar:CreateTexture(nil, 'OVERLAY')
+    local targetMarker = borderFrame:CreateTexture(nil, 'OVERLAY')
     targetMarker:NCDisablePixelSnap()
     targetMarker:SetTexture('Interface/TargetingFrame/UI-RaidTargetingIcons')
     targetMarker:Hide()

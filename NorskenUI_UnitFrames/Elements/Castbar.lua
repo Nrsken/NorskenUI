@@ -204,11 +204,13 @@ UF.Elements.Castbar = {
         castBar.PostCastInterrupted = PostCastInterrupted
         castBar.Icon = icon -- oUF sets its texture on cast start
 
-        -- Spark, its texture comes from the global spark media in Configure.
-        local spark = castBar:CreateTexture(nil, 'OVERLAY')
-        spark:SetBlendMode('ADD')
-        spark:NCDisablePixelSnap() -- When using solid spark style, we need this otherwise the spark will flicker.
-        castBar.Spark = spark
+        -- Its texture comes from the global spark media in Configure
+        castBar.Spark = NRSKNUI:CreateSpark(castBar)
+
+        -- The texts' own frame sits above the spark's, so the spark never draws over them
+        local textFrame = CreateFrame('Frame', nil, castBar)
+        textFrame:SetAllPoints()
+        textFrame:SetFrameLevel(castBar.Spark:GetParent():GetFrameLevel() + 1)
 
         -- Safe zone texture for latency, player only, oUF handles positioning.
         -- Kept on nuiSafeZone as well: disabling it clears the element field oUF reads.
@@ -218,11 +220,11 @@ UF.Elements.Castbar = {
         castBar.nuiSafeZone = safeZone
 
         -- Cast name text
-        local text = castBar:CreateFontString(nil, 'OVERLAY')
+        local text = textFrame:CreateFontString(nil, 'OVERLAY')
         castBar.Text = text
 
         -- Cast time text
-        local time = castBar:CreateFontString(nil, 'OVERLAY')
+        local time = textFrame:CreateFontString(nil, 'OVERLAY')
         castBar.Time = time
 
         self.Castbar = castBar

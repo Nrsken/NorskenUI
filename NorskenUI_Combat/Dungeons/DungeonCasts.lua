@@ -136,16 +136,14 @@ function DungeonCasts:CreateBar(index)
     castBar:SetValue(0)
     bar.castBar = castBar
 
-    local spark = castBar:CreateTexture(nil, 'OVERLAY')
-    spark:NCDisablePixelSnap()
-    spark:SetBlendMode('ADD')
-    bar.spark = spark
+    bar.spark = NRSKNUI:CreateSpark(castBar)
 
-    bar.nameText = castBar:CreateFontString(nil, 'OVERLAY')
+    -- Texts sit on the border frame, so the spark never draws over them
+    bar.nameText = borderFrame:CreateFontString(nil, 'OVERLAY')
     bar.nameText:SetWordWrap(false)
-    bar.timeText = castBar:CreateFontString(nil, 'OVERLAY')
+    bar.timeText = borderFrame:CreateFontString(nil, 'OVERLAY')
 
-    bar.targetText = castBar:CreateFontString(nil, 'OVERLAY')
+    bar.targetText = borderFrame:CreateFontString(nil, 'OVERLAY')
     bar.targetText:SetWordWrap(false)
     bar.targetText:Hide()
 
