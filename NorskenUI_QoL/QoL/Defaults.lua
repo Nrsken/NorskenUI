@@ -25,6 +25,7 @@ Automation.Defaults = {
     AutoAcceptInvites = false,
     AutoAcceptInvitesFriends = true,
     AutoAcceptInvitesGuild = true,
+    AutoAcceptInvitesSelf = true,
     AutoFillDelete = true,
     AutoLoot = true,
     FastLoot = true,

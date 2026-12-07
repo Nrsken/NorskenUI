@@ -38,6 +38,7 @@ local IsGuildMember = IsGuildMember
 local AcceptGroup = AcceptGroup
 
 local GetAccountInfoByGUID = C_BattleNet.GetAccountInfoByGUID
+local IsGUIDRelatedToLocalAccount = C_AccountInfo.IsGUIDRelatedToLocalAccount
 local IsFriend = C_FriendList.IsFriend
 
 -- Quest APIs
@@ -327,7 +328,8 @@ function Automation:PARTY_INVITE_REQUEST(_, _, isTank, isHealer, isDamage, _, _,
     local isFriend = GetAccountInfoByGUID(inviterGUID) or IsFriend(inviterGUID)
     local fromFriend = self.db.AutoAcceptInvitesFriends and isFriend
     local fromGuild = self.db.AutoAcceptInvitesGuild and IsGuildMember(inviterGUID)
-    if not fromFriend and not fromGuild then return end
+    local fromSelf = self.db.AutoAcceptInvitesSelf and IsGUIDRelatedToLocalAccount(inviterGUID)
+    if not fromFriend and not fromGuild and not fromSelf then return end
 
     AcceptGroup()
 
@@ -689,7 +691,7 @@ function Automation:SetupEvents()
     self:ToggleEvent('MERCHANT_SHOW', self.db.AutoSellJunk or self.db.AutoRepair)
     self:ToggleEvent('LOOT_READY', self.db.AutoLoot and self.db.FastLoot)
     self:ToggleEvent('PARTY_INVITE_REQUEST', self.db.AutoAcceptInvites
-        and (self.db.AutoAcceptInvitesFriends or self.db.AutoAcceptInvitesGuild))
+        and (self.db.AutoAcceptInvitesFriends or self.db.AutoAcceptInvitesGuild or self.db.AutoAcceptInvitesSelf))
     self:ToggleEvent('GOSSIP_SHOW', self.db.AutoCompleteQuest or anyAccept or self.db.AutoBonusRollQuest or self.db.AutoQuestGossip)
     self:ToggleEvent('GOSSIP_CLOSED', self.db.AutoQuestGossip)
     self:ToggleEvent('QUEST_GREETING', self.db.AutoCompleteQuest or anyAccept)

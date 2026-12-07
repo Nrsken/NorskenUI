@@ -149,7 +149,7 @@ local function BuildGroupFinderSettingsTab(page, db)
 
     local invitesFromRow = invitesCard:Row(rowHL, 0)
     invitesFromRow:Checkbox(L['From Friends'], {
-        width = 0.5,
+        width = 1 / 3,
         value = db.AutoAcceptInvitesFriends,
         tooltip = L['Battle.net and character friends.'],
         conditions = { 'autoAcceptInvites' },
@@ -160,11 +160,22 @@ local function BuildGroupFinderSettingsTab(page, db)
     })
 
     invitesFromRow:Checkbox(L['From Guild Members'], {
-        width = 0.5,
+        width = 1 / 3,
         value = db.AutoAcceptInvitesGuild,
         conditions = { 'autoAcceptInvites' },
         callback = function(checked)
             db.AutoAcceptInvitesGuild = checked
+            ApplySettings()
+        end
+    })
+
+    invitesFromRow:Checkbox(L['From Self'], {
+        width = 1 / 3,
+        value = db.AutoAcceptInvitesSelf,
+        tooltip = L['Your own characters on other accounts.'],
+        conditions = { 'autoAcceptInvites' },
+        callback = function(checked)
+            db.AutoAcceptInvitesSelf = checked
             ApplySettings()
         end
     })
