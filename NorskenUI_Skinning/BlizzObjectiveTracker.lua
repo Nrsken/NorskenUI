@@ -12,10 +12,12 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
+local select = select
 local pairs = pairs
 
+local GetAffixInfo = C_ChallengeMode.GetAffixInfo
+
 local CHALLENGE_MODE_EXTRA_AFFIX_INFO = CHALLENGE_MODE_EXTRA_AFFIX_INFO
-local C_ChallengeMode = C_ChallengeMode
 
 ObjectiveTracker.coloredHeaders = {}
 ObjectiveTracker.coloredProgressBars = {}
@@ -33,7 +35,7 @@ function ObjectiveTracker:OnEnable()
 
     self:SkinObjectiveTracker()
     NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
-        if self.db.ColorMode ~= "theme" then return end
+        if self.db.ColorMode ~= 'theme' then return end
         self:ApplySettings()
     end)
 end
@@ -76,20 +78,20 @@ local function ReskinHeader(header, r, g, b)
     header.Background:SetTexture(nil)
 
     -- Creates a shadow background
-    local shadow = header:CreateTexture(nil, "BORDER")
-    shadow:SetAtlas("UI-Journeys-Paragon-Level-divider")
+    local shadow = header:CreateTexture(nil, 'BORDER')
+    shadow:SetAtlas('UI-Journeys-Paragon-Level-divider')
     shadow:SetDesaturated(true)
     shadow:SetVertexColor(0, 0, 0, 1)
-    shadow:SetPoint("CENTER", -11, -12)
+    shadow:SetPoint('CENTER', -11, -12)
     shadow:SetSize(37, 320)
     shadow:SetRotation(math.pi / 2)
     header.shadow = shadow
 
-    local bg = header:CreateTexture(nil, "ARTWORK")
-    bg:SetAtlas("UI-Journeys-Paragon-Level-divider")
+    local bg = header:CreateTexture(nil, 'ARTWORK')
+    bg:SetAtlas('UI-Journeys-Paragon-Level-divider')
     bg:SetDesaturated(true)
     bg:SetVertexColor(r, g, b, 1)
-    bg:SetPoint("CENTER", -11, -12)
+    bg:SetPoint('CENTER', -11, -12)
     bg:SetSize(31, 320)
     bg:SetRotation(math.pi / 2)
     header.bg = bg
@@ -142,12 +144,12 @@ local function ProgressBarHook(tracker, key)
 
         local icon = bar.Icon
         if icon and icon:IsShown() and not icon.styled then
-            icon:SetMask("")
+            icon:SetMask('')
             Skinning:HandleIcon(icon, true)
 
             icon:SetSize(24, 24)
             icon:ClearAllPoints()
-            icon:SetPoint("LEFT", bar, "RIGHT", 4, 0)
+            icon:SetPoint('LEFT', bar, 'RIGHT', 4, 0)
 
             icon.styled = true
         end
@@ -159,7 +161,7 @@ local function ProgressBarHook(tracker, key)
         local label = bar.Label
         if label then
             label:ClearAllPoints()
-            label:SetPoint("CENTER", bar, "CENTER", 0, 0)
+            label:SetPoint('CENTER', bar, 'CENTER', 0, 0)
             ApplyLabelFont(label)
         end
     end
@@ -186,7 +188,7 @@ function ObjectiveTracker:SkinObjectiveTracker()
     if mainHeader then
         for i = 1, mainHeader:GetNumRegions() do
             local region = select(i, mainHeader:GetRegions())
-            if region and region:IsObjectType("Texture") then
+            if region and region:IsObjectType('Texture') then
                 region:SetTexture(nil)
             end
         end
@@ -194,11 +196,13 @@ function ObjectiveTracker:SkinObjectiveTracker()
         local mainMinimize = mainHeader.MinimizeButton
         if mainMinimize then
             Skinning:ReskinCollapse(mainMinimize)
+            ---@cast mainMinimize Button & NUICollapseButtonMixin
             if mainHeader.SetCollapsed then
-                hooksecurefunc(mainHeader, "SetCollapsed", function(_, collapsed)
-                    if mainMinimize.NUIDoCollapse then
-                        mainMinimize:NUIDoCollapse(collapsed)
-                    end
+                hooksecurefunc(mainHeader, 'SetCollapsed', function(_, collapsed)
+                    -- Blizzard sets the atlas on the textures themselves, which the button hooks never see
+                    mainMinimize:SetNormalTexture(NRSKNUI.ClearTexture)
+                    mainMinimize:SetPushedTexture(NRSKNUI.ClearTexture)
+                    mainMinimize:NUIDoCollapse(collapsed)
                 end)
             end
         end
@@ -223,9 +227,9 @@ function ObjectiveTracker:SkinObjectiveTracker()
             if tracker.Header then
                 ReskinHeader(tracker.Header, r, g, b)
             end
-            hooksecurefunc(tracker, "AddBlock", ReskinQuestIcons)
-            hooksecurefunc(tracker, "GetProgressBar", ProgressBarHook)
-            hooksecurefunc(tracker, "GetTimerBar", TimerBarHook)
+            hooksecurefunc(tracker, 'AddBlock', ReskinQuestIcons)
+            hooksecurefunc(tracker, 'GetProgressBar', ProgressBarHook)
+            hooksecurefunc(tracker, 'GetTimerBar', TimerBarHook)
         end
     end
 
@@ -247,14 +251,14 @@ function ObjectiveTracker:SkinScenarioTracker()
 
     local stageBlock = ScenarioObjectiveTracker.StageBlock
     if stageBlock then
-        hooksecurefunc(stageBlock, "UpdateStageBlock", function(block)
+        hooksecurefunc(stageBlock, 'UpdateStageBlock', function(block)
             if block.NormalBG then
-                block.NormalBG:SetTexture("")
+                block.NormalBG:SetTexture('')
             end
             if not block.bg and block.GlowTexture then
-                local bg = CreateFrame("Frame", nil, block, "BackdropTemplate")
-                bg:SetPoint("TOPLEFT", block.GlowTexture, 0, -2)
-                bg:SetPoint("BOTTOMRIGHT", block.GlowTexture, 4, 2)
+                local bg = CreateFrame('Frame', nil, block, 'BackdropTemplate')
+                bg:SetPoint('TOPLEFT', block.GlowTexture, 0, -2)
+                bg:SetPoint('BOTTOMRIGHT', block.GlowTexture, 4, 2)
                 bg:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture })
                 bg:SetBackdropColor(0, 0, 0, 0.5)
                 bg:SetFrameLevel(block:GetFrameLevel() - 1)
@@ -263,7 +267,7 @@ function ObjectiveTracker:SkinScenarioTracker()
             end
         end)
 
-        hooksecurefunc(stageBlock, "UpdateWidgetRegistration", function(stageBlockSelf)
+        hooksecurefunc(stageBlock, 'UpdateWidgetRegistration', function(stageBlockSelf)
             local widgetContainer = stageBlockSelf.WidgetContainer
             if widgetContainer and widgetContainer.widgetFrames then
                 for _, widgetFrame in pairs(widgetContainer.widgetFrames) do
@@ -273,7 +277,7 @@ function ObjectiveTracker:SkinScenarioTracker()
 
                     local bar = widgetFrame.TimerBar
                     if bar and not bar.bg then
-                        local bg = CreateFrame("Frame", nil, bar, "BackdropTemplate")
+                        local bg = CreateFrame('Frame', nil, bar, 'BackdropTemplate')
                         bg:SetAllPoints(bar)
                         bg:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture })
                         bg:SetBackdropColor(0, 0, 0, 0.25)
@@ -297,7 +301,7 @@ function ObjectiveTracker:SkinScenarioTracker()
 
     local challengeBlock = ScenarioObjectiveTracker.ChallengeModeBlock
     if challengeBlock then
-        hooksecurefunc(challengeBlock, "SetUpAffixes", function(challengeBlockSelf)
+        hooksecurefunc(challengeBlock, 'SetUpAffixes', function(challengeBlockSelf)
             if not challengeBlockSelf.affixPool then return end
             for frame in challengeBlockSelf.affixPool:EnumerateActive() do
                 if frame.Border then
@@ -316,23 +320,23 @@ function ObjectiveTracker:SkinScenarioTracker()
                             frame.Portrait:SetTexture(info.texture)
                         end
                     elseif frame.affixID then
-                        local _, _, filedataid = C_ChallengeMode.GetAffixInfo(frame.affixID)
+                        local filedataid = select(3, GetAffixInfo(frame.affixID))
                         frame.Portrait:SetTexture(filedataid)
                     end
                 end
             end
         end)
 
-        hooksecurefunc(challengeBlock, "Activate", function(block)
+        hooksecurefunc(challengeBlock, 'Activate', function(block)
             if block.styled then return end
 
             if block.TimerBG then block.TimerBG:Hide() end
             if block.TimerBGBack then block.TimerBGBack:Hide() end
 
             if block.TimerBGBack then
-                local timerbg = CreateFrame("Frame", nil, block, "BackdropTemplate")
-                timerbg:SetPoint("TOPLEFT", block.TimerBGBack, 6, -2)
-                timerbg:SetPoint("BOTTOMRIGHT", block.TimerBGBack, -6, -5)
+                local timerbg = CreateFrame('Frame', nil, block, 'BackdropTemplate')
+                timerbg:SetPoint('TOPLEFT', block.TimerBGBack, 6, -2)
+                timerbg:SetPoint('BOTTOMRIGHT', block.TimerBGBack, -6, -5)
                 timerbg:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture })
                 timerbg:SetBackdropColor(0, 0, 0, 0.3)
                 timerbg:SetFrameLevel(block:GetFrameLevel() - 1)
@@ -348,9 +352,9 @@ function ObjectiveTracker:SkinScenarioTracker()
             local region3 = select(3, block:GetRegions())
             if region3 then region3:Hide() end
 
-            local bg = CreateFrame("Frame", nil, block, "BackdropTemplate")
-            bg:SetPoint("TOPLEFT", block, 4, -2)
-            bg:SetPoint("BOTTOMRIGHT", block, -4, 0)
+            local bg = CreateFrame('Frame', nil, block, 'BackdropTemplate')
+            bg:SetPoint('TOPLEFT', block, 4, -2)
+            bg:SetPoint('BOTTOMRIGHT', block, -4, 0)
             bg:SetBackdrop({ bgFile = NRSKNUI.WhiteTexture })
             bg:SetBackdropColor(0, 0, 0, 0.5)
             bg:SetFrameLevel(block:GetFrameLevel() - 1)
@@ -361,7 +365,7 @@ function ObjectiveTracker:SkinScenarioTracker()
         end)
     end
 
-    hooksecurefunc(ScenarioObjectiveTracker, "UpdateSpellCooldowns", function(scenarioSelf)
+    hooksecurefunc(ScenarioObjectiveTracker, 'UpdateSpellCooldowns', function(scenarioSelf)
         if not scenarioSelf.spellFramePool then return end
         for spellFrame in scenarioSelf.spellFramePool:EnumerateActive() do
             local spellButton = spellFrame.SpellButton
