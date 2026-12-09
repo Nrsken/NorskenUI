@@ -6,6 +6,7 @@ local tinsert = table.insert
 local CopyTable = CopyTable
 local ipairs = ipairs
 local pairs = pairs
+local type = type
 
 -- moved from global to profile scope
 local SCOPE_MOVED_KEYS = { 'Theme', 'UIScale', 'AuraIndicators', 'AuraIndicatorGroups' }
@@ -43,6 +44,27 @@ local function RunLoadCombatMigration(db)
 
     NRSKNUI.LoadConditions:MoveCombatToState(db.sv)
     db.global.LoadCombatMoved = true
+end
+
+---Point every Select Frame still on the unit frames' old CDM anchor at NorskenCore's
+---@param saved table
+function NRSKNUI:RenameCDMAnchor(saved)
+    for key, value in pairs(saved) do
+        if type(value) == 'table' then
+            self:RenameCDMAnchor(value)
+        elseif key == 'ParentFrame' and value == self.OLD_CDM_ANCHOR then
+            saved[key] = self.CDM_ANCHOR
+        end
+    end
+end
+
+-- Any module's Select Frame may hold it, so the whole save is walked
+---@param db NRSKNUI.DBObject
+local function RunCDMAnchorRename(db)
+    if db.global.CDMAnchorRenamed then return end
+
+    NRSKNUI:RenameCDMAnchor(db.sv)
+    db.global.CDMAnchorRenamed = true
 end
 
 -- Old aura displays --
@@ -248,4 +270,5 @@ function NRSKNUI:UpgradeSavedProfiles(db)
     RunProfileScopeMigration(db)
     RunLoadEnableMigration(db)
     RunLoadCombatMigration(db)
+    RunCDMAnchorRename(db)
 end

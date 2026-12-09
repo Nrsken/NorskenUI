@@ -9,7 +9,6 @@
     <Script file='RangeData.lua' />
     <Script file='Handlers.lua' />
     <Script file='TagTypes.lua' />
-    <Script file='CDMAnchoring.lua' />
     <Script file='Elements\Health.lua' />
     <Script file='Elements\Power.lua' />
     <Script file='Elements\Tags.lua' />

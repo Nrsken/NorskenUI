@@ -1046,6 +1046,7 @@ local function ImportIntoNamespaces(profileName)
     end
 
     -- An older string's settings take today's shape before a loaded module reads them
+    NRSKNUI:RenameCDMAnchor(db.sv)
     for _, aceModule in NRSKNUI:IterateModules() do
         if aceModule.UpgradeSavedProfiles then
             aceModule:UpgradeSavedProfiles(db)

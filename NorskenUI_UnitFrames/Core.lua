@@ -387,7 +387,6 @@ function UF:OnEnable()
     self:UpdateDB()
     PushColors()
     self:RegisterMessage('NRSKNUI_COLORS_UPDATED', PushColors)
-    self:CreateCDMAnchor()
 
     -- List of unit frames that we tell SCM that we created, so SCM can find them easily by typing 'NUF' in the anchor search box.
     -- SCM only shows the labels and saves the frame name, so they can follow the language.

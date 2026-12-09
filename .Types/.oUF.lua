@@ -272,7 +272,6 @@ function nameplates:SetNumAuraContainers(numContainers) end
 ---@field nuiPreviewIndex? number Position in the preview set
 ---@field nuiPreviewLabel? FontString Preview name label
 ---@field nuiIsPreview? boolean Previewing, read by tags that draw a placeholder
----@field nuiCDMHooked? boolean Cooldown Manager anchoring hook applied
 --- Activate an element for the given unit frame.
 ---@field EnableElement fun(self: oUF.UnitFrame, name: string, unit?: string)
 --- Deactivate an element for the given unit frame.

@@ -542,7 +542,7 @@ UF.Defaults = {
                 },
             },
             anchorFrameType = "SELECTFRAME",
-            ParentFrame = "NRSKNUF_CDMAnchor",
+            ParentFrame = NRSKNUI.CDM_ANCHOR,
             Position = {
                 AnchorFrom = "RIGHT",
                 AnchorTo = "LEFT",
@@ -577,7 +577,7 @@ UF.Defaults = {
                 },
             },
             anchorFrameType = "SELECTFRAME",
-            ParentFrame = "NRSKNUF_CDMAnchor",
+            ParentFrame = NRSKNUI.CDM_ANCHOR,
             Position = {
                 AnchorFrom = "LEFT",
                 AnchorTo = "RIGHT",
