@@ -16,6 +16,7 @@ local ipairs = ipairs
 local format = string.format
 
 local ANCHOR_POINTS = NRSKNUI.AnchorOptions
+local BUBBLE_SKIN_URL = 'https://github.com/Luckyone961/ChatBubbleReplacements'
 
 local function BuildBlizzardView(page)
     local blizzDB = BlizzardMessages.db
@@ -221,6 +222,33 @@ local function BuildSpecialView(page, entry)
             height = noteHeight,
             autoHeight = true,
             bgMode = 'hide',
+        })
+    end
+
+    -- We only style the bubble's font, its backdrop comes from a skin
+    if entry.key == 'ChatBubbles' then
+        local byline = format(L['ChatBubbleReplacements by %s'], '|cff00e0ffLuckyone|r')
+        local skinRow = page:Card(L['Recommended'], 'spEnabled'):Row(100, 0)
+        skinRow:Text(GUI:AccentText(L['Chat Bubble Replacements']), {
+            width = 0.6,
+            autoHeight = true,
+            bgMode = 'hide',
+            text = function()
+                local bullet = GUI:AccentText('• ')
+                return byline .. '\n' .. L['Replaces backdrop with custom styling.'] .. '\n\n'
+                    .. GUI:AccentText(L['Available modes']) .. '\n'
+                    .. bullet .. L['Invisible Backdrop'] .. '\n'
+                    .. bullet .. L['Small Backdrop'] .. '\n'
+                    .. bullet .. L['Medium Backdrop'] .. '\n'
+                    .. bullet .. L['Large Backdrop']
+            end,
+        })
+        skinRow:Button(L['Get Skin Here'], {
+            width = 0.4,
+            height = 36,
+            callback = function()
+                GUI:CopyDialog(byline, BUBBLE_SKIN_URL)
+            end,
         })
     end
 

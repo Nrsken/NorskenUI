@@ -1017,6 +1017,16 @@ L['Use'] = true
 
 -- BlizzardFonts
 L['Blizzard Font Info'] = true
+L['Available modes'] = true
+L['Chat Bubble Replacements'] = true
+L['ChatBubbleReplacements by %s'] = true
+L['Get Skin Here'] = true
+L['Invisible Backdrop'] = true
+L['Large Backdrop'] = true
+L['Medium Backdrop'] = true
+L['Recommended'] = true
+L['Replaces backdrop with custom styling.'] = true
+L['Small Backdrop'] = true
 L['by default all families are set to 0, this means they use native size.'] = true
 L['Changing the value either adds or subtracts from native size, e.g a native size of 16 with slider value of 2, becomes 18.'] = true
 L['Font sizes have been split into 6 different size families, tiny, small, medium, large, huge and display.'] = true
