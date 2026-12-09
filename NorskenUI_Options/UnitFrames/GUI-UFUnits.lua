@@ -15,7 +15,6 @@ local format = string.format
 local Apply = NRSKNUI.Enum.Apply
 local AnchorOptions = NRSKNUI.AnchorOptions
 local GrowthOptions = NRSKNUI.GrowthOptions
-local OutlineOptions = NRSKNUI:GetOutlineOptions(true)
 local TAG_SLOTS = { 'TagOne', 'TagTwo', 'TagThree', 'TagFour', 'TagFive' }
 local TAG_CATEGORIES = {
     { key = 'health',   label = L['Health'] },
@@ -837,7 +836,6 @@ local function BuildTagsSection(page, uDB, unit, selected)
     selected = selected or TAG_SLOTS[1]
     local function Update(part) UF:ApplySettings(part, unit, 'Tags') end
     page:SetCondition('tagOn', function() return uDB.Tags[selected].Enabled end)
-    page:SetCondition('tagOwnFont', function() return not uDB.Tags[selected].UseGlobalFont end)
 
     local c = page:Card(L['Tags'], 'unitOn')
     c:Rebuild(function(card)
@@ -907,36 +905,24 @@ local function BuildTagsSection(page, uDB, unit, selected)
 
         card:Separator()
 
+        local general = UF.db.General
         local fontRow = card:Row(rowH)
-        fontRow:Checkbox(L['Use Global Font'], {
-            width = 1,
-            conditions = { 'tagOn' },
-            value = slotDB.UseGlobalFont,
-            callback = function(checked)
-                slotDB.UseGlobalFont = checked
-                Update(Apply.Text)
-                page:Refresh()
-            end,
-        })
-
-        card:Separator()
-
-        local globalRow = card:Row(rowH)
-        globalRow:Dropdown(L['Font'], {
+        fontRow:Dropdown(L['Font'], {
             width = 0.5,
             media = 'font',
             searchable = true,
-            conditions = { 'tagOn', 'tagOwnFont' },
+            conditions = { 'tagOn' },
+            options = { NRSKNUI:GetFollowOption('font', L['General'], general.FontFace) },
             value = slotDB.FontFace,
             callback = function(key)
                 slotDB.FontFace = key
                 Update(Apply.Text)
             end,
         })
-        globalRow:Dropdown(L['Outline'], {
+        fontRow:Dropdown(L['Outline'], {
             width = 0.5,
-            conditions = { 'tagOn', 'tagOwnFont' },
-            options = OutlineOptions,
+            conditions = { 'tagOn' },
+            options = NRSKNUI:GetOutlineOptions(NRSKNUI:GetFollowOption('outline', L['General'], general.FontOutline)),
             value = slotDB.FontOutline,
             callback = function(key)
                 slotDB.FontOutline = key

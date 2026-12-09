@@ -67,6 +67,30 @@ local function RunCDMAnchorRename(db)
     db.global.CDMAnchorRenamed = true
 end
 
+-- Fonts --
+
+---A raw profile's own font blocks onto the Global entry, each module upgrades its part
+---@param profile table
+---@param keepFaces boolean
+function NRSKNUI:UpgradeProfileFonts(profile, keepFaces)
+    for key, defaults in pairs(self.db.defaults.profile) do
+        if type(profile[key]) == 'table' and type(defaults) == 'table' then
+            self:UpgradeFontSettings(profile[key], defaults, keepFaces)
+        end
+    end
+end
+
+---Once, after the shared settings are adopted, which say if the global font was on
+---@param db NRSKNUI.DBObject
+function NRSKNUI:RunProfileFontUpgrade(db)
+    if db.global.ProfileFontsUpgraded then return end
+
+    for _, profile in pairs(db.profiles) do
+        self:UpgradeProfileFonts(profile, self.GlobalFontWasOff)
+    end
+    db.global.ProfileFontsUpgraded = true
+end
+
 -- Old aura displays --
 
 -- what an aura display saved before aura groups; any left means it hasn't moved over

@@ -56,14 +56,6 @@ local buttonStyleOptions = {
     { key = ButtonStyle.BorderOverlay, text = L['Border + Overlay'] },
 }
 
-local outlineOptions = {
-    { key = 'NONE',         text = L['None'] },
-    { key = 'OUTLINE',      text = L['Outline'] },
-    { key = 'THICKOUTLINE', text = L['Thick'] },
-    { key = 'SLUG',         text = L['Slug'] },
-    { key = 'SLUG,OUTLINE', text = L['Slug Outline'] },
-}
-
 -- Redraws the sidebar in place so bar names dim with their Enabled state
 -- Rebuilding the page would release the checkbox still running its own callback
 local function RefreshSidebar()
@@ -108,8 +100,6 @@ end
 
 -- The master toggle and everything every bar shares
 local function BuildGlobalPage(page, db)
-    page:SetCondition('customFont', function() return not db.UseGlobalFont end)
-
     -- Card 1: General
     local generalCard = page:Card(L['General Settings'], 'all')
     local textRow = generalCard:Row(rowH)
@@ -218,25 +208,12 @@ local function BuildGlobalPage(page, db)
     -- Hand built rather than a FontSettingsCard, as the module clears every text shadow
     -- and the premade card's shadow controls would be dead settings here
     local fontCard = page:Card(L['Global Font Settings'], 'all')
-    local overrideRow = fontCard:Row(rowH)
-    overrideRow:Checkbox(L['Use Global Font'], {
-        width = 1,
-        value = db.UseGlobalFont,
-        callback = function(checked)
-            db.UseGlobalFont = checked
-            ActionBars:ApplySettings(Apply.Text)
-            page:Refresh()
-        end,
-    })
-
-    fontCard:Separator()
-
     local faceRow = fontCard:Row(rowH)
     faceRow:Dropdown(L['Font'], {
         width = 0.5,
         media = 'font',
         searchable = true,
-        conditions = { 'customFont' },
+        options = { NRSKNUI:GetFollowOption('font') },
         value = db.FontFace,
         callback = function(key)
             db.FontFace = key
@@ -245,7 +222,7 @@ local function BuildGlobalPage(page, db)
     })
     faceRow:Dropdown(L['Outline'], {
         width = 0.5,
-        options = outlineOptions,
+        options = NRSKNUI:GetOutlineOptions(NRSKNUI:GetFollowOption('outline')),
         value = db.FontOutline,
         callback = function(key)
             db.FontOutline = key

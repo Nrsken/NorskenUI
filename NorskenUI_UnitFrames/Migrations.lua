@@ -101,6 +101,13 @@ local function RunIndicatorGroupMigration(db)
     db.global.UFIndicatorGroupsMigrated = true
 end
 
+---The font aura texts drew in before aura groups, in the shape the font upgrade reads
+---@param general table the save's UnitFrames.General
+---@return table
+local function OldAuraFont(general)
+    return { UseGlobalFont = general.UseGlobalFont ~= false, FontFace = general.FontFace, FontOutline = general.FontOutline }
+end
+
 -- each kind's layout before aura groups (v12.1.0.8): growth, anchor, per row, max auras
 local OLD_LAYOUT = {
     Buffs = { 'LEFT', 'UP', 'TOPRIGHT', 4, 8 },
@@ -140,7 +147,7 @@ local function UpgradeAuraKind(cfg, kind, unitKey, general)
     end
 
     local look = CopyTable(UF.AuraLooks[kind])
-    look.font = UF.AuraFont(general)
+    look.font = OldAuraFont(general)
     NRSKNUI:UpgradeOldAuraGroup(cfg, old, look)
 end
 
@@ -183,7 +190,7 @@ local OLD_SPOT_KEYS = { 'Texture', 'Solid', 'Font', 'StackFont', 'DurationFont',
 ---@param general table the save's UnitFrames.General
 local function UpgradeIndicatorSpot(placement, general)
     local font, icon, size = placement.Font or {}, placement.Icon or {}, placement.Size or {}
-    local face = UF.AuraFont(general)
+    local face = OldAuraFont(general)
     if font.UseGlobalFont == false then
         face = { UseGlobalFont = false, FontFace = font.FontFace, FontOutline = font.FontOutline }
     end
@@ -292,6 +299,45 @@ local function RunStatusBarRename(db)
             general.statusBar = nil
         end
     end)
+end
+
+---Tags followed UF General through their Use Global Font checkbox, so both entries do now
+---@param settings table
+---@param keepFaces boolean
+function UF:UpgradeFonts(settings, keepFaces)
+    NRSKNUI:UpgradeFontSettings(settings, self.Defaults, keepFaces, 'Tags')
+    if not settings.Units then return end
+
+    -- A save that kept General's defaults holds no General
+    local general = settings.General or self.Defaults.General
+    for _, unit in pairs(settings.Units) do
+        local tags = type(unit) == 'table' and unit.Tags
+        if type(tags) == 'table' then
+            for _, tag in pairs(tags) do
+                if type(tag) == 'table' then
+                    if tag.UseGlobalFont ~= false then
+                        tag.FontFace = NRSKNUI.GLOBAL_MEDIA
+                        tag.FontOutline = NRSKNUI.GLOBAL_MEDIA
+                    else
+                        -- A stripped key was the old default, the marker that default filled in
+                        if tag.FontFace == nil or tag.FontFace == NRSKNUI.GLOBAL_MEDIA then
+                            tag.FontFace = NRSKNUI.Media.DefaultFont
+                        end
+                        local outline = tag.FontOutline
+                        if outline == nil or outline == NRSKNUI.GLOBAL_MEDIA then
+                            outline = 'OUTLINE'
+                        end
+                        -- One General gives anyway follows it
+                        if NRSKNUI:ResolveFlags(outline) == NRSKNUI:ResolveFlags(general.FontOutline) then
+                            outline = NRSKNUI.GLOBAL_MEDIA
+                        end
+                        tag.FontOutline = outline
+                    end
+                    tag.UseGlobalFont = nil
+                end
+            end
+        end
+    end
 end
 
 ---Old layouts, fixed while the settings still sit in profile.UnitFrames

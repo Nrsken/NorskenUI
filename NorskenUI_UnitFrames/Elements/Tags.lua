@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class UnitFramesModule
 local UF = NRSKNUI:GetModule('UnitFrames')
+local GLOBAL_MEDIA = NRSKNUI.GLOBAL_MEDIA
 
 local abs = math.abs
 local ipairs = ipairs
@@ -141,9 +142,15 @@ UF.Elements.Tags = {
                     end
                 end
 
-                local useGlobal = slotDB.UseGlobalFont
-                fs:SetFontStyle(useGlobal and general or slotDB, slotDB.FontSize,
-                    useGlobal and general.FontOutline or slotDB.FontOutline)
+                -- A tag's Global entry follows UF General, which can follow the shared font in turn
+                local face, outline = slotDB.FontFace, slotDB.FontOutline
+                if face == GLOBAL_MEDIA then
+                    face = general.FontFace
+                end
+                if outline == GLOBAL_MEDIA then
+                    outline = general.FontOutline
+                end
+                fs:SetFontStyle(face, slotDB.FontSize, outline)
                 fs:SetFontJustify(slotDB, container, slotDB.Position.XOffset, slotDB.Position.YOffset, nil, bound)
 
                 local c = slotDB.Color

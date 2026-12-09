@@ -11,9 +11,8 @@ CharacterPanel.Defaults = {
     CategoryColorMode = "class",
     CategoryColor = { 1, 1, 1, 1 },
     -- Fonts
-    UseGlobalFont = true,
-    FontFace = "Expressway",
-    FontOutline = "OUTLINE",
+    FontFace = NRSKNUI.GLOBAL_MEDIA,
+    FontOutline = NRSKNUI.GLOBAL_MEDIA,
     FontShadow = {
         Enabled = false,
         Color = { 0, 0, 0, 1 },
@@ -75,10 +74,9 @@ GroupFinder.Defaults = {
     AccentMode = "theme",          -- "theme" | "class" | "custom"
     CustomAccentColor = { 0, 1, 0.17, 1 },
     -- Font settings
-    UseGlobalFont = true,
-    FontFace = "Expressway",
+    FontFace = NRSKNUI.GLOBAL_MEDIA,
     FontSize = 11,
-    FontOutline = 'OUTLINE',
+    FontOutline = NRSKNUI.GLOBAL_MEDIA,
     FontShadow = {
         Enabled = false,
         Color = { 0, 0, 0, 1 },

@@ -182,8 +182,8 @@ local function ResolveStyle(name, orig, cfg, outlineMode, noSlug, spec)
 
     -- Resolve outline and slug
     local outlineValue, slugPref
-    if spec and spec.Outline then
-        outlineValue, slugPref = spec.Outline, false
+    if spec then
+        outlineValue = spec.Outline
     else
         outlineValue = outlineMode and ((override and override.outline) or cfg.Outline) or nil
         if noSlug then
@@ -191,7 +191,9 @@ local function ResolveStyle(name, orig, cfg, outlineMode, noSlug, spec)
         elseif override and override.slug ~= nil then -- explicit true forces on, false forces off
             slugPref = override.slug
         else
-            slugPref = cfg.Slug
+            -- Fonts kept outline free still take the UI font's slug
+            local _, uiSlug = NRSKNUI:ResolveFlags(cfg.Outline)
+            slugPref = uiSlug
         end
     end
     local flags, slug = NRSKNUI:ResolveFlags(outlineValue, slugPref)
@@ -234,12 +236,11 @@ end
 ---@param spec table? Specials db entry, FontFace/Size/Outline/HideShadow override the globals
 function BlizzardMessages:SetFont(obj, outlineMode, noSlug, spec)
     if not obj then return end
-    local font = NRSKNUI:GetSharedSettings().globalMedia.profileFont.FontFace
     local blizDB = self.db
 
     local orig = StoreOriginalFontData(obj)
     if not orig then return end -- unrealized or tainted, skip so we never index a nil capture
-    local path = NRSKNUI:ResolveMediaPath('font', spec and spec.FontFace or font)
+    local path = NRSKNUI:ResolveMediaPath('font', spec and spec.FontFace or blizDB.FontFace)
 
     local name = obj:GetName()
     local size, flags, slug, hideShadow = ResolveStyle(name, orig, blizDB, outlineMode, noSlug, spec)
@@ -267,7 +268,8 @@ local lastSignature
 function BlizzardMessages:ApplyBlizzardFonts(force)
     local cfg = self.db
 
-    if not cfg.Enabled then
+    -- The specials have toggles of their own, so they're styled even with the UI font off
+    if not (cfg.Enabled and cfg.UIFontEnabled) then
         if force or lastSignature ~= 'disabled' then
             lastSignature = 'disabled'
             for obj in pairs(originalData) do
@@ -279,7 +281,7 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
     end
 
     -- Skip the full pass when nothing that shapes it changed.
-    local sig = NRSKNUI:ResolveMediaPath('font', NRSKNUI:GetSharedSettings().globalMedia.profileFont.FontFace) .. '|' .. tostring(cfg.Outline) .. '|' .. tostring(cfg.Slug) .. '|' .. tostring(cfg.HideShadow)
+    local sig = NRSKNUI:ResolveMediaPath('font', cfg.FontFace) .. '|' .. NRSKNUI:ResolveOutline(cfg.Outline) .. '|' .. tostring(cfg.HideShadow)
     if not force and sig == lastSignature then return end
     lastSignature = sig
 
@@ -431,7 +433,6 @@ end
 
 ---Apply the global font variables for special fonts.
 function BlizzardMessages:ApplyGlobalFontVars()
-    local profileFont = NRSKNUI:GetSharedSettings().globalMedia.profileFont
     local specials = self.db.Specials
     if not specials then return end
 
@@ -442,7 +443,7 @@ function BlizzardMessages:ApplyGlobalFontVars()
             local sdb = specials[entry.key]
 
             if self.db.Enabled and sdb and sdb.Enabled then
-                _G[entry.globalVar] = NRSKNUI:ResolveMediaPath('font', sdb.FontFace or profileFont.FontFace)
+                _G[entry.globalVar] = NRSKNUI:ResolveMediaPath('font', sdb.FontFace)
             end
         end
     end

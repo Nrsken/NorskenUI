@@ -6,6 +6,7 @@
 ---@class NRSKNUI.DBGlobal
 ---@field [string] any
 ---@field CDMLayoutCache NRSKNUI.DBGlobal.CDMLayoutCache
+---@field FontsUpgraded NRSKNUI.DBGlobal.FontsUpgraded
 ---@field GUIState NRSKNUI.DBGlobal.GUIState
 ---@field GlobalProfile string
 ---@field NamespacePaths table<string, string>
@@ -16,6 +17,9 @@
 ---@field XPTable NRSKNUI.DBGlobal.XPTable
 
 ---@class NRSKNUI.DBGlobal.CDMLayoutCache
+---@field [string] any
+
+---@class NRSKNUI.DBGlobal.FontsUpgraded
 ---@field [string] any
 
 ---@class NRSKNUI.DBGlobal.GUIState
@@ -196,7 +200,6 @@
 ---@field TimeFormat string
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.BattleRes.FontShadow
@@ -232,7 +235,6 @@
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBar boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field Width number
 ---@field anchorFrameType string
 
@@ -260,7 +262,6 @@
 ---@field ParentFrame string
 ---@field Position NorskenCore.Position
 ---@field Strata string
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.BigWigsTimers.Texts.FontShadow
@@ -369,7 +370,6 @@
 ---@field Sockets NRSKNUI.DBProfile.CharacterPanel.Sockets
 ---@field StatsFontSize number
 ---@field TrackIndicators NRSKNUI.DBProfile.CharacterPanel.TrackIndicators
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.CharacterPanel.Enchants
 ---@field [string] any
@@ -436,7 +436,6 @@
 ---@field Strata string
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.CombatTimer.FontShadow
@@ -477,7 +476,6 @@
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBar boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field UseGlobalSpark boolean
 ---@field Width number
 ---@field anchorFrameType string
@@ -530,7 +528,6 @@
 ---@field RaidPosition NRSKNUI.DBProfile.HealerMana.RaidPosition
 ---@field SplitPositioning boolean
 ---@field Strata string
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.HealerMana.FontShadow
@@ -697,7 +694,6 @@
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBar boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field UseGlobalSpark boolean
 ---@field Width number
 ---@field anchorFrameType string
@@ -755,7 +751,6 @@
 ---@field ShowPanel boolean
 ---@field SortBy string
 ---@field SortDescending boolean
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.GroupFinder.FontShadow
 ---@field [string] any
@@ -822,7 +817,6 @@
 ---@field FontShadow NRSKNUI.DBProfile.Miscellaneous.SkyRiding.SpeedText.FontShadow
 ---@field FontSize number
 ---@field TextColor table
----@field UseGlobalFont boolean
 ---@field XOffset number
 ---@field YOffset number
 
@@ -935,7 +929,6 @@
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBar boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 ---@field height number
 ---@field hideWhenMax boolean
@@ -1116,7 +1109,6 @@
 ---@field Strata string
 ---@field TimerText NRSKNUI.DBProfile.MissingBuffs.Groups.Raid.TimerText
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Groups.Raid.CountText
@@ -1161,7 +1153,6 @@
 ---@field Strata string
 ---@field TimerText NRSKNUI.DBProfile.MissingBuffs.Groups.Targeted.TimerText
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.MissingBuffs.Groups.Targeted.CountText
@@ -1216,7 +1207,6 @@
 ---@field ParentFrame string
 ---@field Position NorskenCore.Position
 ---@field Strata string
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.MissingItems.Items
@@ -1239,7 +1229,6 @@
 ---@field Position NorskenCore.Position
 ---@field Strata string
 ---@field UpdateThrottle number
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.RangeChecker.FontShadow
@@ -1264,7 +1253,6 @@
 ---@field Position NorskenCore.Position
 ---@field Size number
 ---@field Strata string
----@field UseGlobalFont boolean
 ---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.RerollKeystone.FontShadow
@@ -1320,7 +1308,6 @@
 ---@field Mouseover NRSKNUI.DBProfile.Skinning.ActionBars.Mouseover
 ---@field MouseoverOverride boolean
 ---@field RangeColor table
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.ActionBars.Bars
 ---@field [string] any
@@ -1979,7 +1966,6 @@
 ---@field Frames NRSKNUI.DBProfile.Skinning.BlizzardElements.Frames
 ---@field General NRSKNUI.DBProfile.Skinning.BlizzardElements.General
 ---@field ObjectiveTracker NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.FontShadow
 ---@field [string] any
@@ -2102,7 +2088,6 @@
 ---@field TimestampColor NRSKNUI.DBProfile.Skinning.Chatv2.TimestampColor
 ---@field TimestampColorEnabled boolean
 ---@field TimestampFormat string
----@field UseGlobalFont boolean
 ---@field UseLocalTime boolean
 ---@field Width number
 ---@field anchorFrameType string
@@ -2211,7 +2196,6 @@
 ---@field QueueStatus NRSKNUI.DBProfile.Skinning.Minimap.QueueStatus
 ---@field Scale number
 ---@field Size number
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.Minimap.AddOnComp
 ---@field [string] any
@@ -2309,7 +2293,6 @@
 ---@field UseGlobalBackdrop boolean
 ---@field UseGlobalBar boolean
 ---@field UseGlobalBorder boolean
----@field UseGlobalFont boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.Tooltips.FontShadow
 ---@field [string] any
@@ -2396,7 +2379,6 @@
 ---@field StatusBarTexture string
 ---@field TempLoss NRSKNUI.DBProfile.UnitFrames.General.TempLoss
 ---@field UseGlobalBar boolean
----@field UseGlobalFont boolean
 ---@field UseGlobalSpark boolean
 
 ---@class NRSKNUI.DBProfile.UnitFrames.General.Colors
@@ -3680,11 +3662,12 @@
 ---@field [string] any
 ---@field Enabled boolean
 ---@field Families NRSKNUI.DBProfile.globalMedia.blizzardFonts.Families
+---@field FontFace string
 ---@field HideShadow boolean
 ---@field Outline string
 ---@field Overrides NRSKNUI.DBProfile.globalMedia.blizzardFonts.Overrides
----@field Slug boolean
 ---@field Specials NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials
+---@field UIFontEnabled boolean
 
 ---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Families
 ---@field [string] any

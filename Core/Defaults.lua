@@ -22,6 +22,7 @@ local Defaults = {
         SpellAlertCVars = {},
         CDMLayoutCache = {},
         NamespacePaths = {}, -- [namespace] = where its settings sat in the profile, when that isn't its name
+        FontsUpgraded = {}, -- [module] = true once its saves' font blocks are on the Global entry
         SidebarCollapsed = { ['*'] = {} }, -- [page][section key] = true, closed mini sidebar sections
         QuestTracker = {
             quests = {},     -- ordered { questID, title?, name?, account? }
@@ -123,9 +124,8 @@ local Defaults = {
             ManaFontSize = 24,
             ManaYOffset = 4,
             -- Font settings
-            UseGlobalFont = true,
-            FontFace = "Expressway",
-            FontOutline = "SOFTOUTLINE",
+            FontFace = NRSKNUI.GLOBAL_MEDIA,
+            FontOutline = NRSKNUI.GLOBAL_MEDIA,
             FontShadow = {
                 Enabled = false,
                 Color = { 0, 0, 0, 1 },
@@ -164,10 +164,9 @@ local Defaults = {
             Groups = { "Default" },
             Items = {},
             Display = {
-                UseGlobalFont = true,
-                FontFace = "Expressway",
+                FontFace = NRSKNUI.GLOBAL_MEDIA,
                 FontSize = 14,
-                FontOutline = "SOFTOUTLINE",
+                FontOutline = NRSKNUI.GLOBAL_MEDIA,
                 LineSpacing = 4,
                 DefaultColor = { 1, 0.2, 0.2, 1 },
                 Strata = "HIGH",

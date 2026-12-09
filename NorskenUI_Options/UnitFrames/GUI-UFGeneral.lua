@@ -34,8 +34,6 @@ local UpdateTexts = Updater('Castbar', 'Tags')
 -- every bar the shared foreground texture can reach
 local UpdateBarTextures = Updater('Health', 'Power', 'Castbar')
 
-local OutlineOptions = NRSKNUI:GetOutlineOptions(true)
-
 local SeparatorOptions = {}
 for _, sep in ipairs({ '»', '«', '|', '-', '–', '•', '·', '/', ':' }) do
     SeparatorOptions[#SeparatorOptions + 1] = { value = sep, text = sep }
@@ -161,14 +159,12 @@ local function BuildTextSection(page, db)
     local general = db.General
 
     local fontCard = page:Card(L['Font'], 'all')
-    ToggleHeader(page, fontCard, L['Use Global Font'], general, 'UseGlobalFont', UpdateTexts, Apply.Text,
-        L['Use the shared font from the Global Settings page.'])
     local fontRow = fontCard:Row(rowHL, 0)
     fontRow:Dropdown(L['Font'], {
         width = half,
         media = 'font',
         searchable = true,
-        conditions = { 'ownFont' },
+        options = { NRSKNUI:GetFollowOption('font') },
         value = general.FontFace,
         callback = function(key)
             general.FontFace = key
@@ -177,7 +173,7 @@ local function BuildTextSection(page, db)
     })
     fontRow:Dropdown(L['Outline'], {
         width = half,
-        options = OutlineOptions,
+        options = NRSKNUI:GetOutlineOptions(NRSKNUI:GetFollowOption('outline')),
         value = general.FontOutline,
         callback = function(key)
             general.FontOutline = key
@@ -401,7 +397,6 @@ GUI:RegisterPage('unitFramesGeneral', {
         page:SetCondition('ownBar', function() return not db.General.UseGlobalBar end)
         page:SetCondition('ownBackground', function() return db.General.BackgroundTexture ~= '' end)
         page:SetCondition('highlightOn', function() return db.General.Highlight.Enabled end)
-        page:SetCondition('ownFont', function() return not db.General.UseGlobalFont end)
 
         build(page, db)
     end,

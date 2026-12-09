@@ -81,15 +81,13 @@ L['Editbox'] = true
 L['Tiny Size'] = true
 L['UI Scale'] = true
 L['Use Global Bar Texture'] = true
-L['Use Slug Rendering'] = true
 
 -- Global Page / Duration Formatter
 
 -- Global Fonts
+L['Blizzard Fonts'] = true
 L['Blizzard UI Font'] = true
 L['Global'] = true
-L['Global follows the Blizzard UI outline and slug settings. Picking an explicit outline turns slug rendering off for this element.'] = true
-L['Higher-quality glyph rendering on supported fonts, combined with the outline above where enabled.'] = true
 L['Preview'] = true
 L['Remove the drop shadow from styled fonts for a flatter look. Native shadows return when unchecked.'] = true
 
@@ -545,7 +543,6 @@ L['Match Foreground'] = true
 L['Use the foreground texture for the missing-health background.'] = true
 L['Background Texture'] = true
 L['Enable Highlight'] = true
-L['Use the shared font from the Global Settings page.'] = true
 L['Update Interval'] = true
 
 -- NRSKNUI.FontOutlines
@@ -1089,7 +1086,6 @@ L['the 2nd, 5th and 6th'] = true
 L['Which occurrences of the bar to match, using the count BigWigs shows in brackets.'] = true
 
 -- BlizzardFonts
-L['Global (%s)'] = true
 
 -- CDMStrings
 L['CooldownViewerSettings not found. Make sure Cooldown Manager is enabled in Edit Mode.'] = true

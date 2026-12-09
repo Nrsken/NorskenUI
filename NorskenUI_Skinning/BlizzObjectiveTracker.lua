@@ -120,7 +120,7 @@ local function ApplyLabelFont(label)
     local fontDB = ObjectiveTracker.db
     if not fontDB or not fontDB.FontStyling then return end
 
-    local fontPath = NRSKNUI:GetFont(ObjectiveTracker.skinDB)
+    local fontPath = NRSKNUI:ResolveMediaPath('font', ObjectiveTracker.skinDB.FontFace)
     local outline = 'OUTLINE'
 
     label:SetFont(fontPath, fontDB.QuestTextSize or 12, outline)
@@ -392,7 +392,7 @@ function ObjectiveTracker:StyleFonts()
     local fontDB = self.db
     if not fontDB or not fontDB.Enabled or not fontDB.FontStyling then return end
 
-    local fontPath = NRSKNUI:GetFont(self.skinDB)
+    local fontPath = NRSKNUI:ResolveMediaPath('font', self.skinDB.FontFace)
     local outline = 'OUTLINE'
 
     local function ApplyFont(fontObject, size)

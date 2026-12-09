@@ -22,6 +22,7 @@ function NRSKNUI:OnInitialize()
     local source = self:ChooseSharedSource(self.db.profiles, self.db:GetCurrentProfile(), self.db.sv.profileKeys)
     local adopted = self:AdoptSharedSettings(source and source.globalMedia, source and source.Colors, self.db.global.Language)
     profilesDiffered = adopted and source and self:SharedSettingsDiffer(self.db.profiles, source)
+    self:RunProfileFontUpgrade(self.db)
 
     -- before any module folder loads, so their locale files keep only the chosen language
     self:SetLanguage(self:GetSharedSettings().Language)

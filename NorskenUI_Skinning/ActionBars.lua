@@ -429,8 +429,8 @@ local function StyleButtonText(button, barKey)
     local name = button.Name
     local count = button.Count
     local cooldown = button.cooldown
-    local fontpath = NRSKNUI:GetFont(db)
-    local outline = db.FontOutline
+    local fontpath = NRSKNUI:ResolveMediaPath('font', db.FontFace)
+    local outline = NRSKNUI:ResolveFlags(db.FontOutline)
 
     local fontSizes = BarOrGlobal(barDB.FontSizes, db.FontSizes)
     local textPos = BarOrGlobal(barDB.TextPositions, db)

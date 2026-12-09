@@ -25,11 +25,26 @@ function ModulePrototype:OnInitialize()
         if self.UpgradeSavedProfiles then
             self:UpgradeSavedProfiles(NRSKNUI.db)
         end
+        -- Only the defaults tell an old font block from a new one, so this runs once per module
+        local upgraded = NRSKNUI.db.global.FontsUpgraded
+        if not upgraded[self.moduleName] then
+            NRSKNUI:UpgradeEachSave(NRSKNUI.db, self, function(settings)
+                self:UpgradeFonts(settings, NRSKNUI.GlobalFontWasOff)
+            end)
+            upgraded[self.moduleName] = true
+        end
         self.namespace = NRSKNUI.ProfileManager:RegisterNamespace(self.moduleName, self.Defaults, self.dbKey)
     end
     if self.UpdateDB then
         self:UpdateDB()
     end
+end
+
+---A raw save's font blocks onto the Global entry, overridden where a module needs more
+---@param settings table
+---@param keepFaces boolean
+function ModulePrototype:UpgradeFonts(settings, keepFaces)
+    NRSKNUI:UpgradeFontSettings(settings, self.Defaults, keepFaces)
 end
 
 NRSKNUI:SetDefaultModulePrototype(ModulePrototype)

@@ -15,9 +15,8 @@ UF.Defaults = {
         SparkScale = 1,
         SparkWidth = 1,
         SparkColor = { 1, 1, 1, 1 },
-        UseGlobalFont = true,
-        FontFace = "Expressway",
-        FontOutline = "OUTLINE",
+        FontFace = NRSKNUI.GLOBAL_MEDIA,
+        FontOutline = NRSKNUI.GLOBAL_MEDIA,
         Smooth = true,
         Range = {
             Enabled = true,
@@ -186,10 +185,9 @@ UF.Defaults = {
                 TagOne = {
                     Enabled = true,
                     Tag = "[NUF:name:smartcolor]",
-                    UseGlobalFont = true,
-                    FontFace = "Expressway",
+                    FontFace = NRSKNUI.GLOBAL_MEDIA,
                     FontSize = 12,
-                    FontOutline = "OUTLINE",
+                    FontOutline = NRSKNUI.GLOBAL_MEDIA,
                     Color = { 1, 1, 1 },
                     BoundTo = "",
                     Position = {
@@ -202,10 +200,9 @@ UF.Defaults = {
                 TagTwo = {
                     Enabled = true,
                     Tag = "[NUF:curhp:perhp]",
-                    UseGlobalFont = true,
-                    FontFace = "Expressway",
+                    FontFace = NRSKNUI.GLOBAL_MEDIA,
                     FontSize = 12,
-                    FontOutline = "OUTLINE",
+                    FontOutline = NRSKNUI.GLOBAL_MEDIA,
                     Color = { 1, 1, 1 },
                     BoundTo = "",
                     Position = {
@@ -218,10 +215,9 @@ UF.Defaults = {
                 TagThree = {
                     Enabled = true,
                     Tag = "[NUF:perpower:smartcolor]",
-                    UseGlobalFont = true,
-                    FontFace = "Expressway",
+                    FontFace = NRSKNUI.GLOBAL_MEDIA,
                     FontSize = 12,
-                    FontOutline = "OUTLINE",
+                    FontOutline = NRSKNUI.GLOBAL_MEDIA,
                     Color = { 1, 1, 1 },
                     BoundTo = "",
                     Position = {
@@ -234,10 +230,9 @@ UF.Defaults = {
                 TagFour = {
                     Enabled = false,
                     Tag = "",
-                    UseGlobalFont = true,
-                    FontFace = "Expressway",
+                    FontFace = NRSKNUI.GLOBAL_MEDIA,
                     FontSize = 12,
-                    FontOutline = "OUTLINE",
+                    FontOutline = NRSKNUI.GLOBAL_MEDIA,
                     Color = { 1, 1, 1 },
                     BoundTo = "",
                     Position = {
@@ -250,10 +245,9 @@ UF.Defaults = {
                 TagFive = {
                     Enabled = false,
                     Tag = "",
-                    UseGlobalFont = true,
-                    FontFace = "Expressway",
+                    FontFace = NRSKNUI.GLOBAL_MEDIA,
                     FontSize = 12,
-                    FontOutline = "OUTLINE",
+                    FontOutline = NRSKNUI.GLOBAL_MEDIA,
                     Color = { 1, 1, 1 },
                     BoundTo = "",
                     Position = {
@@ -1280,9 +1274,9 @@ UF.AuraLooks = {
     Defensives = { timer = { FontSize = 10, GlobalTimeColor = true }, stacks = { FontSize = 10, Enabled = false } },
 }
 
----The unit frames' own font for aura texts, which they always drew in.
----@param general table UnitFrames.General, raw or with its defaults
+---The unit frames' own font for a new aura text.
+---@param general table UnitFrames.General
 ---@return table overrides for a text sub element
 function UF.AuraFont(general)
-    return { UseGlobalFont = general.UseGlobalFont ~= false, FontFace = general.FontFace, FontOutline = general.FontOutline }
+    return { FontFace = general.FontFace, FontOutline = general.FontOutline }
 end

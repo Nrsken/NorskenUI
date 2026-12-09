@@ -1012,7 +1012,9 @@ end
 ---An imported profile carries every module's settings inside it at their old path, so hand them over.
 ---The import replaces the whole profile, so a namespace it carries nothing for starts over.
 ---@param profileName string
-local function ImportIntoNamespaces(profileName)
+---@param upgradeFonts boolean? the string is older than the Global font entry
+---@param keepFaces boolean? it came with the old global font switch off
+local function ImportIntoNamespaces(profileName, upgradeFonts, keepFaces)
     local db = NRSKNUI.db
     local data = db.profiles[profileName]
 
@@ -1063,6 +1065,19 @@ local function ImportIntoNamespaces(profileName)
     for _, name in ipairs(ByPathDepth(namespaces, true)) do
         local ns = namespaces[name]
         local saved = Take(data, OldPath(name))
+        -- After the module upgrades, as those can still write old font blocks
+        if upgradeFonts then
+            local module = NRSKNUI:GetModule(name)
+            if saved then
+                module:UpgradeFonts(saved, keepFaces)
+            end
+            for role in pairs(ROLES) do
+                local set = ns.profiles[RoleKey(profileName, role)]
+                if set then
+                    module:UpgradeFonts(set, keepFaces)
+                end
+            end
+        end
         if profileName == db:GetCurrentProfile() then
             -- AceDB keeps serving its own table for the active profile, so refill that one
             wipe(ns.profile)
@@ -1073,6 +1088,9 @@ local function ImportIntoNamespaces(profileName)
         else
             ns.profiles[profileName] = saved
         end
+    end
+    if upgradeFonts then
+        NRSKNUI:UpgradeProfileFonts(data, keepFaces)
     end
 end
 
@@ -1176,7 +1194,7 @@ function ProfileManager:ExportProfile(profileName, includeShared)
 
     -- Create export package with metadata
     local exportData = {
-        _v = 5,           -- Version
+        _v = 6,           -- Version
         _n = profileName, -- Original profile name
         _t = time(),      -- Timestamp
         d = profileData   -- Profile data
@@ -1279,6 +1297,9 @@ function ProfileManager:ImportProfile(importString, targetName, activate, applyS
     if version < 4 then
         NRSKNUI.LoadConditions:MoveCombatToState(exportData.d)
     end
+    local shared = SharedBlock(exportData.d)
+    local fontWasOff = version < 6 and shared and shared.globalMedia and shared.globalMedia.profileFont
+        and shared.globalMedia.profileFont.Enabled == false
 
     -- Determine target profile name
     local finalName = targetName or exportData._n or 'Imported'
@@ -1306,11 +1327,11 @@ function ProfileManager:ImportProfile(importString, targetName, activate, applyS
         return false, nameError
     end
 
-    local block = applyShared and SharedBlock(exportData.d)
+    local block = applyShared and shared
     DropSharedSettings(exportData.d)
 
     NRSKNUI.db.profiles[finalName] = exportData.d -- new name, so no profile hop or refresh to write it
-    ImportIntoNamespaces(finalName)
+    ImportIntoNamespaces(finalName, version < 6, fontWasOff)
     -- last, after everything that can fail: an error here would leave the account half changed
     if block then
         NRSKNUI:ApplySharedSettings(block)

@@ -13,7 +13,7 @@ GUIFrame:AddSidebarEntry({
     defaultExpanded = false,
     items = {
         { id = 'actionBars',        text = L['Action Bars'], module = 'ActionBars' },
-        { id = 'blizzardFonts',     text = L['Blizzard UI Font'], module = 'BlizzardMessages' },
+        { id = 'blizzardFonts',     text = L['Blizzard Fonts'], module = 'BlizzardMessages' },
         { id = 'blizzardMouseover', text = L['Blizzard Mouseover'], elvUIDisabled = true, module = 'BlizzardMouseover' },
         { id = 'chat',              text = L['Chat'], module = 'Chatv2' },
         { id = 'detailsBackdrop',   text = L['Details Backdrop'], module = 'DetailsBackdrop' },

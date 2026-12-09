@@ -81,15 +81,13 @@ L['Editbox'] = "Eingabefeld"
 L['Tiny Size'] = "Winzig"
 L['UI Scale'] = "UI-Skalierung"
 L['Use Global Bar Texture'] = "Globale Balkentextur verwenden"
-L['Use Slug Rendering'] = "Slug-Rendering verwenden"
 
 -- Global Page / Duration Formatter
 
 -- Global Fonts
+L['Blizzard Fonts'] = "Blizzard-Schriftarten"
 L['Blizzard UI Font'] = "Blizzard-UI-Schriftart"
 L['Global'] = "Global"
-L['Global follows the Blizzard UI outline and slug settings. Picking an explicit outline turns slug rendering off for this element.'] = "Global folgt den Kontur- und Slug-Einstellungen der Blizzard-UI. Eine ausdrücklich gewählte Kontur schaltet Slug-Rendering für dieses Element ab."
-L['Higher-quality glyph rendering on supported fonts, combined with the outline above where enabled.'] = "Hochwertigere Glyphendarstellung bei unterstützten Schriftarten, kombiniert mit der obigen Kontur, sofern aktiviert."
 L['Preview'] = "Vorschau"
 L['Remove the drop shadow from styled fonts for a flatter look. Native shadows return when unchecked.'] = "Entfernt den Schlagschatten von angepassten Schriften für einen flacheren Look. Ohne Haken kehren die ursprünglichen Schatten zurück."
 
@@ -545,7 +543,6 @@ L['Match Foreground'] = "Wie Vordergrund"
 L['Use the foreground texture for the missing-health background.'] = "Die Vordergrundtextur für den Hintergrund der fehlenden Gesundheit verwenden."
 L['Background Texture'] = "Hintergrundtextur"
 L['Enable Highlight'] = "Hervorhebung aktivieren"
-L['Use the shared font from the Global Settings page.'] = "Die gemeinsame Schriftart von der Seite „Globale Einstellungen“ verwenden."
 L['Update Interval'] = "Aktualisierungsintervall"
 
 -- NRSKNUI.FontOutlines
@@ -1087,7 +1084,6 @@ L['the 2nd, 5th and 6th'] = "der 2., 5. und 6."
 L['Which occurrences of the bar to match, using the count BigWigs shows in brackets.'] = "Welche Vorkommen des Balkens zutreffen, anhand der Zählung, die BigWigs in Klammern zeigt."
 
 -- BlizzardFonts
-L['Global (%s)'] = "Global (%s)"
 
 -- CDMStrings
 L['CooldownViewerSettings not found. Make sure Cooldown Manager is enabled in Edit Mode.'] = "CooldownViewerSettings nicht gefunden. Stelle sicher, dass der Abklingzeitmanager im Bearbeitungsmodus aktiviert ist."

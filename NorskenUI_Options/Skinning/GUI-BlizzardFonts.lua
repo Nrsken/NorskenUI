@@ -14,29 +14,31 @@ end
 
 local ipairs = ipairs
 local format = string.format
-local tinsert = table.insert
-
--- GUI-only inherit sentinel: dropdowns show it as 'Global (...)', the db stores nil.
-local GLOBAL = '__GLOBAL'
 
 local ANCHOR_POINTS = NRSKNUI.AnchorOptions
-
--- Slug is a separate axis here (a checkbox globally, unavailable on specials), so it stays out.
--- globalLabel adds the inherit sentinel in front for the specials dropdown.
-local function OutlineOptions(globalLabel)
-    local options = NRSKNUI:GetOutlineOptions()
-    if globalLabel then
-        tinsert(options, 1, { value = GLOBAL, text = format(L['Global (%s)'], globalLabel) })
-    end
-    return options
-end
 
 local function BuildBlizzardView(page)
     local blizzDB = BlizzardMessages.db
 
+    page:SetCondition('uiFontOn', function() return blizzDB.UIFontEnabled end)
+
     local blizzCard = page:Card(L['Blizzard UI Font'], 'all')
+    blizzCard:Row(rowH):Checkbox(L['Enable'], {
+        width = 1,
+        value = blizzDB.UIFontEnabled,
+        msgPopup = true,
+        msgText = L['Blizzard UI Font'],
+        callback = function(checked)
+            blizzDB.UIFontEnabled = checked
+            BlizzardMessages:ApplyBlizzardFonts(true)
+            page:Refresh()
+        end,
+    })
+    blizzCard:Separator()
+
     blizzCard:Row(rowH):Checkbox(L['Hide Shadows'], {
         width = 1,
+        conditions = { 'uiFontOn' },
         value = blizzDB.HideShadow,
         tooltip = L['Remove the drop shadow from styled fonts for a flatter look. Native shadows return when unchecked.'],
         callback = function(checked)
@@ -45,23 +47,26 @@ local function BuildBlizzardView(page)
         end,
     })
 
-    local outlineRow = blizzCard:Row(rowH)
-    outlineRow:Dropdown(L['Outline'], {
+    local blizzFontRow = blizzCard:Row(rowH)
+    blizzFontRow:Dropdown(L['Font'], {
         width = 0.5,
-        options = OutlineOptions(),
-        value = blizzDB.Outline,
+        media = 'font',
+        options = { NRSKNUI:GetFollowOption('font') },
+        value = blizzDB.FontFace,
+        searchable = true,
+        conditions = { 'uiFontOn' },
         callback = function(key)
-            blizzDB.Outline = key
+            blizzDB.FontFace = key
             BlizzardMessages:ApplyBlizzardFonts()
         end,
     })
-
-    outlineRow:Checkbox(L['Use Slug Rendering'], {
+    blizzFontRow:Dropdown(L['Outline'], {
         width = 0.5,
-        value = blizzDB.Slug,
-        tooltip = L['Higher-quality glyph rendering on supported fonts, combined with the outline above where enabled.'],
-        callback = function(checked)
-            blizzDB.Slug = checked
+        conditions = { 'uiFontOn' },
+        options = NRSKNUI:GetOutlineOptions(NRSKNUI:GetFollowOption('outline')),
+        value = blizzDB.Outline,
+        callback = function(key)
+            blizzDB.Outline = key
             BlizzardMessages:ApplyBlizzardFonts()
         end,
     })
@@ -74,6 +79,7 @@ local function BuildBlizzardView(page)
             min = -8,
             max = 8,
             step = 1,
+            conditions = { 'uiFontOn' },
             value = blizzDB.Families[famKey] or 0,
             tooltip = tooltip,
             callback = function(val)
@@ -111,7 +117,6 @@ local function BuildBlizzardView(page)
 end
 
 local function BuildSpecialView(page, entry)
-    local fontDB = NRSKNUI:GetSharedSettings().globalMedia.profileFont
     local blizzDB = BlizzardMessages.db
     local sdb = blizzDB.Specials[entry.key]
 
@@ -156,24 +161,23 @@ local function BuildSpecialView(page, entry)
     fontRow:Dropdown(L['Font'], {
         width = entry.noOutline and 1 or 0.5,
         media = 'font',
-        options = { { key = GLOBAL, text = format(L['Global (%s)'], fontDB.FontFace) } },
-        value = sdb.FontFace or GLOBAL,
+        options = { NRSKNUI:GetFollowOption('font') },
+        value = sdb.FontFace,
         searchable = true,
         conditions = { 'spEnabled' },
         callback = function(key)
-            sdb.FontFace = key ~= GLOBAL and key or nil
+            sdb.FontFace = key
             Apply()
         end,
     })
     if not entry.noOutline then
         fontRow:Dropdown(L['Outline'], {
             width = 0.5,
-            options = OutlineOptions(NRSKNUI:GetOutlineLabel(blizzDB.Outline)),
-            value = sdb.Outline or GLOBAL,
+            options = NRSKNUI:GetOutlineOptions(NRSKNUI:GetFollowOption('outline')),
+            value = sdb.Outline,
             conditions = { 'spEnabled' },
-            tooltip = L['Global follows the Blizzard UI outline and slug settings. Picking an explicit outline turns slug rendering off for this element.'],
             callback = function(key)
-                sdb.Outline = key ~= GLOBAL and key or nil
+                sdb.Outline = key
                 Apply()
             end,
         })
@@ -282,7 +286,7 @@ end
 GUI:RegisterPage('blizzardFonts', {
     mode = 'clean',
     search = {
-        L['Outline'], L['Use Slug Rendering'],
+        L['Outline'],
         L['Hide Shadows'], L['Tiny Size'], L['Small Size'], L['Medium Size'], L['Large Size'],
         L['Huge Size'], L['Display Size'], L['Font Size'],
     },

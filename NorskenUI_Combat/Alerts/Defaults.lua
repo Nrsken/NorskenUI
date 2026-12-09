@@ -42,10 +42,9 @@ CombatRes.Defaults = {
         YOffset = -465,
     },
     -- Font Settings
-    UseGlobalFont = true,
-    FontFace = "Expressway",
+    FontFace = NRSKNUI.GLOBAL_MEDIA,
     FontSize = 18,
-    FontOutline = "OUTLINE",
+    FontOutline = NRSKNUI.GLOBAL_MEDIA,
     FontShadow = {
         Enabled = false,
         Color = { 0, 0, 0, 1 },

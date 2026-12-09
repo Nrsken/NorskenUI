@@ -63,10 +63,6 @@ local COPY_FRAME_HEIGHT = 300
 local IGNORE_FRAMES = { [2] = "CombatLog", [3] = "Voice", }
 local tconcat = table.concat
 local function Lerp(a, b, t) return a + (b - a) * t end
-local function NormalizeFontOutline(outline)
-    if not outline or outline == "NONE" then return "" end
-    return outline
-end
 local TAB_TEXTURES = { "", "Selected", "Active", "Highlight" }
 
 local TAB_STYLES = {
@@ -152,7 +148,7 @@ CHAT.originalStates = {}
 
 function CHAT:UpdateDB()
     self.db = NRSKNUI.Skinning.namespace.profile.Chatv2
-    cachedFontPath = NRSKNUI:GetFont(self.db)
+    cachedFontPath = NRSKNUI:ResolveMediaPath('font', self.db.FontFace)
     cachedThemeAccentColor.r = Theme.accent[1]
     cachedThemeAccentColor.g = Theme.accent[2]
     cachedThemeAccentColor.b = Theme.accent[3]
@@ -1729,7 +1725,8 @@ function CHAT:StyleEditbox(editbox)
     self:ApplyFrameStyle(editbox, nil, true)
 
     local charCount = editbox:CreateFontString(nil, "ARTWORK")
-    charCount:SetFont(cachedFontPath, 10, db.FontOutline or "")
+    local outline = NRSKNUI:ResolveFlags(db.FontOutline)
+    charCount:SetFont(cachedFontPath, 10, outline)
     charCount:SetTextColor(190 / 255, 190 / 255, 190 / 255, 0.4)
     charCount:SetPoint("TOPRIGHT", editbox, "TOPRIGHT", -5, 0)
     charCount:SetPoint("BOTTOMRIGHT", editbox, "BOTTOMRIGHT", -5, 0)
@@ -1830,7 +1827,7 @@ function CHAT:StyleChat(chat)
     local tab = self:GetTab(chat)
 
     local _, fontSize = FCF_GetChatWindowInfo(id)
-    local fontOutline = NormalizeFontOutline(db.FontOutline)
+    local fontOutline = NRSKNUI:ResolveFlags(db.FontOutline)
     chat:SetFont(cachedFontPath, fontSize, fontOutline)
 
     local shadow = db.FontShadow
@@ -1856,7 +1853,7 @@ function CHAT:StyleChat(chat)
 
     if tab and tab.Text then
         local tabFontSize = db.TabFontSize or 12
-        local tabFontOutline = NormalizeFontOutline(db.FontOutline)
+        local tabFontOutline = NRSKNUI:ResolveFlags(db.FontOutline)
         tab.Text:SetFont(cachedFontPath, tabFontSize, tabFontOutline)
 
         if shadow and shadow.Enabled then
