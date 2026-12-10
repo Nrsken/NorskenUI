@@ -102,7 +102,8 @@ function Skinning:HandleCheckBox(check, inset)
 
     -- The engine shows the checked texture itself; a second layer has to be told.
     hooksecurefunc(check, 'SetChecked', SkinnedCheckMixin.NUIUpdateCheckGlyph)
-    check:HookScript('OnClick', SkinnedCheckMixin.NUIUpdateCheckGlyph)
+    -- PostClick, as addons often SetScript OnClick after skinning, which drops a hook there
+    check:HookScript('PostClick', SkinnedCheckMixin.NUIUpdateCheckGlyph)
     check:HookScript('OnShow', SkinnedCheckMixin.NUIUpdateCheckGlyph)
 
     self:RegisterSkinned(check)
