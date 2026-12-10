@@ -17,9 +17,11 @@ L['Y'] = "Y"
 L['Details Backdrop %d'] = "Details-Hintergrund %d"
 
 -- Skinning: Frames --
+L['Baganator'] = "Baganator"
 L['BugSack'] = "BugSack"
 L['KeystoneLoot'] = "KeystoneLoot"
 L['Professions'] = "Berufe"
+L['RareScanner'] = "RareScanner"
 
 -- Skinning: Blizzard Mouseover --
 L['Bag Bar'] = "Taschenleiste"

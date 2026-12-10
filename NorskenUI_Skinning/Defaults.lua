@@ -49,6 +49,7 @@ Skinning.Defaults = {
         },
         Frames = {
             Ace3 = true,
+            Baganator = true,
             BigWigsKeystones = true,
             BigWigsPopups = true,
             BugSack = true,
@@ -64,6 +65,7 @@ Skinning.Defaults = {
             Professions = true,
             QuestFrame = true,
             RaiderIO = true,
+            RareScanner = true,
             ReadyCheck = true,
             Runeforge = true,
             SimpleAddonManager = true,

@@ -7,6 +7,36 @@
 ---@field UpdateDisplay fun(self: BugSack)
 ---@field GetErrors fun(self: BugSack, sessionId: number): table
 
+---@class BaganatorSkinDetails
+---@field regionType string
+---@field region any
+---@field tags string[]?
+
+---@class BaganatorSkinsAPI
+---@field GetCurrentSkin fun(): string
+---@field GetAllFrames fun(): BaganatorSkinDetails[]
+---@field RegisterListener fun(callback: fun(details: BaganatorSkinDetails))
+
+---@class BaganatorAPI
+---@field Skins BaganatorSkinsAPI
+
+---@class Baganator
+---@field API BaganatorAPI
+---@field CallbackRegistry CallbackRegistryMixin
+
+---@class BaganatorItemButton : NUIItemButton
+---@field SlotBackground Texture
+
+---@class BaganatorSideTab : Button
+---@field Background Texture
+---@field Icon Texture
+
+---@class MasqueGroup
+---@field db { Disabled: boolean? }
+
+---@class Masque
+---@field Group fun(self: Masque, addon: string, group: string): MasqueGroup
+
 ---@class BugGrabber : Frame, table
 ---@field GetSessionId fun(self: BugGrabber): number
 
@@ -90,11 +120,35 @@
 ---@field GetScoreColor fun(score: number, isPreviousSeason?: boolean): number, number, number
 ---@field GetScoreForKeystone fun(level: number): number?, number?
 
+---@class RareScannerLootItem : Frame
+---@field Icon Texture
+---@field NUISkinned boolean?
+
+---@class RareScannerLootPool
+---@field EnumerateActive fun(self): (fun(): RareScannerLootItem?)
+---@field ShowIfReady fun(self)
+
+---@class RareScannerFilterButton : Button
+---@field NUIBackdrop Frame & PublicBackdropMixin
+---@field NUIHighlight Texture
+
+---The popup when a rare, event or treasure is found, a secure macro button
+---@class RareScannerButton : Button, BackdropTemplate
+---@field CloseButton Button
+---@field FilterEntityButton RareScannerFilterButton
+---@field UnFilterEntityButton RareScannerFilterButton
+---@field NUIBackdrop Frame & PublicBackdropMixin
+---@field NUIHighlight Texture
+---@field ShowButton fun(self: RareScannerButton)
+---@field LootBar Frame & { itemFramesPool: RareScannerLootPool }
+
 ---@class _G
 ---@field RaiderIO RaiderIOAPI?
 ---@field HidingBarAddon HidingBarAddon
+---@field Baganator Baganator
 ---@field BugSack BugSack
 ---@field BugGrabber BugGrabber
+---@field RARESCANNER_BUTTON RareScannerButton?
 ---@field Details DetailsAddon
 ---@field NorskenUI NorskenUI
 ---@field NorskenUF NorskenUF

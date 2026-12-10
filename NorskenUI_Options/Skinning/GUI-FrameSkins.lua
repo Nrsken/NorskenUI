@@ -32,11 +32,13 @@ local BLIZZARD_TOGGLES = {
 
 local ADDON_TOGGLES = {
     { key = 'Ace3',               label = L['Ace3 Config Windows'] },
+    { key = 'Baganator',          label = L['Baganator'] },
     { key = 'BigWigsKeystones',   label = L['BigWigs Keystones'] },
     { key = 'BigWigsPopups',      label = L['BigWigs Popups'] },
     { key = 'BugSack',            label = L['BugSack'] },
     { key = 'KeystoneLoot',       label = L['KeystoneLoot'] },
     { key = 'RaiderIO',           label = L['Raider.IO'] },
+    { key = 'RareScanner',        label = L['RareScanner'] },
     { key = 'SimpleAddonManager', label = L['Simple Addon Manager'] },
     { key = 'TalentLoadoutsEx',   label = L['Talent Loadout Ex'] },
     { key = 'TeleportMenu',       label = L['Teleport Menu'] },

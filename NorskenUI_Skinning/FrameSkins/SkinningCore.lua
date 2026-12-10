@@ -219,6 +219,8 @@ end
 
 -- Highlight overlay --
 
+local HIGHLIGHT_INSET = 2
+
 ---@param widget Button
 function Skinning:UpdateHighlightColor(widget)
     if not widget.NUIHighlight then return end
@@ -234,8 +236,8 @@ function Skinning:AddHighlight(widget, region)
     if region then
         highlight:SetAllPoints(region)
     else
-        highlight:SetPoint('TOPLEFT', widget, 'TOPLEFT', 2, -2)
-        highlight:SetPoint('BOTTOMRIGHT', widget, 'BOTTOMRIGHT', -2, 2)
+        highlight:SetPoint('TOPLEFT', widget, 'TOPLEFT', HIGHLIGHT_INSET, -HIGHLIGHT_INSET)
+        highlight:SetPoint('BOTTOMRIGHT', widget, 'BOTTOMRIGHT', -HIGHLIGHT_INSET, HIGHLIGHT_INSET)
     end
     highlight:SetBlendMode('ADD')
     widget.NUIHighlight = highlight
@@ -363,5 +365,6 @@ end
 
 -- Exports --
 
+Skinning.HIGHLIGHT_INSET = HIGHLIGHT_INSET
 Skinning.DividerMixin = SkinnedDividerMixin
 Skinning.AccentTintMixin = SkinnedAccentTintMixin

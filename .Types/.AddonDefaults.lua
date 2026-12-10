@@ -1977,6 +1977,7 @@
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.Frames
 ---@field [string] any
 ---@field Ace3 boolean
+---@field Baganator boolean
 ---@field BigWigsKeystones boolean
 ---@field BigWigsPopups boolean
 ---@field BugSack boolean
@@ -1992,6 +1993,7 @@
 ---@field Professions boolean
 ---@field QuestFrame boolean
 ---@field RaiderIO boolean
+---@field RareScanner boolean
 ---@field ReadyCheck boolean
 ---@field Runeforge boolean
 ---@field SimpleAddonManager boolean

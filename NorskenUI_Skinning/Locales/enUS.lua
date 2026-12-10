@@ -17,9 +17,11 @@ L['Y'] = true
 L['Details Backdrop %d'] = true
 
 -- Skinning: Frames --
+L['Baganator'] = true
 L['BugSack'] = true
 L['KeystoneLoot'] = true
 L['Professions'] = true
+L['RareScanner'] = true
 
 -- Skinning: Blizzard Mouseover --
 L['Bag Bar'] = true
