@@ -13,6 +13,8 @@ local BUTTON_HEIGHT = 22
 local BUTTON_GAP = 4
 local TAB_OVERLAP = -1
 local CHECK_INSET = 4
+local SEND_GLYPH_RATIO = 0.8
+local MIDDLE_BUTTONS = { 'BugSackHighlightButton', 'BugSackWipeButton' }
 local TAB_NAMES = { 'BugSackTabAll', 'BugSackTabSession', 'BugSackTabLast', 'BugSackTabOptions' }
 local skinned = false
 
@@ -23,11 +25,6 @@ local function SkinTitleBar(S, container)
         if child:IsObjectType('EditBox') then
             ---@cast child EditBox
             S:HandleEditBox(child)
-        elseif child.GetFontString and child:GetFontString() then
-            ---@cast child Button
-            local normal, highlight = child:GetNormalFontObject(), child:GetHighlightFontObject()
-            if normal then child:SetNormalFontObject(S:GetAccentFont(normal)) end
-            if highlight then child:SetHighlightFontObject(S:GetOutlineFont(highlight)) end
         end
     end
 
@@ -55,25 +52,35 @@ local function SkinNavButtons(S, window)
     nextButton:ClearAllPoints()
     nextButton:NCSetPoint('BOTTOMRIGHT', window, 'BOTTOMRIGHT', -PANEL_PADDING, PANEL_PADDING)
 
-    -- Shown on the Options tab in place of the nav buttons, between their spots.
-    local wipeButton = _G.BugSackWipeButton
-    if wipeButton then
-        S:HandleButton(wipeButton)
-        wipeButton:NCSetHeight(BUTTON_HEIGHT)
-        wipeButton:ClearAllPoints()
-        wipeButton:NCSetPoint('LEFT', prevButton, 'RIGHT', BUTTON_GAP, 0)
-        wipeButton:NCSetPoint('RIGHT', nextButton, 'LEFT', -BUTTON_GAP, 0)
+    -- Highlight on the bug tabs and Wipe on Options share the spot between them
+    for _, name in ipairs(MIDDLE_BUTTONS) do
+        local button = _G[name]
+        S:HandleButton(button)
+        button:NCSetHeight(BUTTON_HEIGHT)
+        button:ClearAllPoints()
+        button:NCSetPoint('LEFT', prevButton, 'RIGHT', BUTTON_GAP, 0)
+        button:NCSetPoint('RIGHT', nextButton, 'LEFT', -BUTTON_GAP, 0)
     end
+end
 
-    -- Only built when AceSerializer is embedded.
+-- Only built when AceSerializer is embedded
+---@param S SkinningModule
+---@param window PortraitFrameTemplate
+local function SkinSendButton(S, window)
     local sendButton = _G.BugSackSendButton
     if not sendButton then return end
 
-    S:HandleButton(sendButton)
-    sendButton:NCSetHeight(BUTTON_HEIGHT)
+    sendButton:SetNormalTexture(NRSKNUI.ClearTexture)
+    sendButton:SetPushedTexture(NRSKNUI.ClearTexture)
+    sendButton:SetDisabledTexture(NRSKNUI.ClearTexture)
+    sendButton:SetHighlightTexture(NRSKNUI.ClearTexture)
+
+    local close = window.CloseButton
+    local size = close:GetHeight()
     sendButton:ClearAllPoints()
-    sendButton:NCSetPoint('LEFT', prevButton, 'RIGHT', BUTTON_GAP, 0)
-    sendButton:NCSetPoint('RIGHT', nextButton, 'LEFT', -BUTTON_GAP, 0)
+    sendButton:NCSetSize(size, size)
+    sendButton:NCSetPoint('TOPRIGHT', close, 'TOPLEFT', 0, 0)
+    S:CreateArrowTexture(sendButton, 'up', size * SEND_GLYPH_RATIO, size * SEND_GLYPH_RATIO, nil, nil, nil, nil, nil, 'edge')
 end
 
 ---@param S SkinningModule
@@ -111,18 +118,11 @@ local function SkinOptions(S, window)
         if child:IsObjectType('CheckButton') then
             local check = child --[[@as UICheckButtonTemplate]]
             S:HandleCheckBox(check, CHECK_INSET)
-            S:HandleAccentFont(check.Text)
         else
             for _, rowChild in ipairs({ child:GetChildren() }) do
                 if rowChild.Arrow and rowChild.SetupMenu then
                     ---@cast rowChild WowStyle1DropdownTemplate
                     S:HandleDropdownButton(rowChild)
-                end
-            end
-            for _, region in ipairs({ child:GetRegions() }) do
-                if region:IsObjectType('FontString') then
-                    ---@cast region FontString
-                    S:HandleAccentFont(region)
                 end
             end
         end
@@ -161,6 +161,7 @@ local function SkinBugSack()
 
     if window.TitleContainer then SkinTitleBar(S, window.TitleContainer) end
     SkinNavButtons(S, window)
+    SkinSendButton(S, window)
     SkinScroll(S)
     SkinOptions(S, window)
     SkinTabs(S, window)
@@ -171,6 +172,7 @@ Skinning:RegisterSkin(ADDON_NAME, ADDON_NAME, function()
     -- Without !BugGrabber the sack never builds, so there is nothing to hook.
     if not addon or not addon.OpenSack then return end
 
-    -- The window is created on the first open, so the skin has to trail the call rather than run now.
+    -- The window is built on the first open through either, so the skin trails both
     hooksecurefunc(addon, 'OpenSack', SkinBugSack)
+    hooksecurefunc(addon, 'OpenConfig', SkinBugSack)
 end)

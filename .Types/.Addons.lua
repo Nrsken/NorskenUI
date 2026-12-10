@@ -101,11 +101,12 @@
 ---@field RaiderIO_GuildWeeklyFrame RaiderIOGuildWeeklyFrame
 ---@field RaiderIO_TalentBuildsFrame RaiderIOTalentBuildsFrame
 ---@field RaiderIO_TalentBuildsTalentFrameShortcut Button
----@field BugSackFrame Frame The sack window, built on the first OpenSack rather than at load
+---@field BugSackFrame PortraitFrameTemplate? The sack window, built on the first OpenSack or OpenConfig
 ---@field BugSackScroll ScrollFrame
 ---@field BugSackScrollScrollBar NUILegacyScrollBar
 ---@field BugSackScrollText EditBox
 ---@field BugSackPrevButton Button
 ---@field BugSackNextButton Button
 ---@field BugSackSendButton Button? Only built when AceSerializer is embedded
----@field BugSackWipeButton Button? Options tab only, added in BugSack v12.1.6
+---@field BugSackWipeButton Button Options tab only
+---@field BugSackHighlightButton Button
