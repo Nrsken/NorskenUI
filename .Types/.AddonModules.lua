@@ -79,6 +79,8 @@
 ---@field namespace AceDBObject-3.0 the namespace every skinning module reads its part of
 ---@field Defaults NRSKNUI.DBProfile.Skinning
 ---@field ButtonMixin SkinnedButtonMixin the shared button mixin, set in Widgets/Button.lua
+---@field DividerMixin SkinnedDividerMixin set in SkinningCore.lua
+---@field AccentTintMixin SkinnedAccentTintMixin set in SkinningCore.lua
 ---@field PlaceMerchantAltCurrency fun() for Vendor after it refills the merchant slots
 ---@field SkinMerchantSlot fun(self: SkinningModule, item: MerchantItemTemplate) Vendor's extra slots
 ---@class PlayerAurasModule : NorskenCore.ModuleBase, AceEvent-3.0

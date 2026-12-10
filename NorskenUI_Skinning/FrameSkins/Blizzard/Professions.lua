@@ -5,14 +5,14 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
 local hooksecurefunc = hooksecurefunc
-local CreateColor = CreateColor
-local format = string.format
 local ipairs = ipairs
 local select = select
 local unpack = unpack
 local Mixin = Mixin
 
 local C_Timer = C_Timer
+
+local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 
 local CHECK_INSET = 6
 local PARCHMENT_ALPHA = 0.35
@@ -131,7 +131,6 @@ local function SkinQualityDialog(S, dialog)
     dialog:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(dialog)
 
-    S:HandleAccentFont(dialog.TitleContainer and dialog.TitleContainer.TitleText)
     S:HandleCloseButton(dialog.ClosePanelButton, dialog)
     S:HandleButton(dialog.AcceptButton)
     S:HandleButton(dialog.CancelButton)
@@ -171,95 +170,6 @@ local function SkinSchematicSlots(form)
     local choices = form.Details and form.Details.CraftingChoicesContainer
     local concentrate = choices and choices.ConcentrateContainer
     SkinSlotButton(S, concentrate and concentrate.ConcentrateToggleButton, true)
-end
-
--- Colour escapes come in a hex form and a named form; a pattern for one cannot see the other.
-local COLOR_CODES = { '|c%x%x%x%x%x%x%x%x', '|cn[^:]+:' }
-
----@param text string
----@return string
-local function StripColorCodes(text)
-    for _, pattern in ipairs(COLOR_CODES) do
-        text = text:gsub(pattern, '')
-    end
-    return (text:gsub('|r', ''))
-end
-
----@param text string
----@return string head
-local function StripLeadingColor(text)
-    for _, pattern in ipairs(COLOR_CODES) do
-        local head, count = text:gsub('^' .. pattern, '', 1)
-        if count > 0 then return head end
-    end
-    return text
-end
-
-local REQUIRES_LABEL = (StripColorCodes((PROFESSIONS_REQUIRED_TOOLS:gsub('%%s.*$', ''))):gsub('%s+$', ''))
-
----Blizzard bakes colour codes into these strings, and an embedded code beats both the font object
----and SetTextColor, so the codes have to come out before the accent can show.
----@param S SkinningModule
----@param fontString FontString?
-local function AccentEmbeddedText(S, fontString)
-    if not fontString or fontString.NUISkinned then return end
-
-    S:HandleAccentText(fontString)
-
-    hooksecurefunc(fontString, 'SetText', function(self, text)
-        if self.NUIRewriting or type(text) ~= 'string' then return end
-
-        local body = StripColorCodes(text)
-        if body == text then return end
-
-        self.NUIRewriting = true
-        self:SetText(body)
-        self.NUIRewriting = nil
-    end)
-
-    local current = fontString:GetText()
-    if current then fontString:SetText(current) end
-end
-
----@class NUIRequiresLabelMixin
-local RequiresLabelMixin = {}
-
----The accent is baked into the string, so a recolour has to run the text back through the rewrite.
-function RequiresLabelMixin:NUIUpdateSkinColors()
-    ---@cast self FontString
-    local text = self:GetText()
-    if text then self:SetText(text) end
-end
-
----@param S SkinningModule
----@param fontString FontString?
-local function AccentRequiresLabel(S, fontString)
-    if not fontString or fontString.NUISkinned then return end
-    fontString.NUISkinned = true
-
-    hooksecurefunc(fontString, 'SetText', function(self, text)
-        if self.NUIRewriting or type(text) ~= 'string' then return end
-
-        local rest = StripLeadingColor(text)
-        if rest == text then return end
-
-        local stop = rest:find('|r', 1, true)
-        if not stop or StripColorCodes(rest:sub(1, stop - 1)) ~= REQUIRES_LABEL then return end
-
-        local body = format('|cFF%s%s', NRSKNUI:RGBAToHex(S:GetAccentColor()), rest)
-        if body == text then return end
-
-        self.NUIRewriting = true
-        self:SetText(body)
-        self.NUIRewriting = nil
-    end)
-
-    ---@cast fontString FontString & NUIRequiresLabelMixin
-    Mixin(fontString, RequiresLabelMixin)
-    S:RegisterSkinned(fontString)
-
-    local current = fontString:GetText()
-    if current then fontString:SetText(current) end
 end
 
 ---The quality meter itself is bespoke flipbook art, so only its backing panel changes.
@@ -306,12 +216,6 @@ local function SkinSchematicForm(S, form, noParchment)
 
     S:HandleCheckBox(form.TrackRecipeCheckbox, CHECK_INSET)
     S:HandleCheckBox(form.AllocateBestQualityCheckbox, CHECK_INSET)
-
-    AccentEmbeddedText(S, form.OutputText)
-    AccentEmbeddedText(S, form.RecraftingOutputText)
-    AccentRequiresLabel(S, form.RequiredTools)
-    AccentRequiresLabel(S, form.RecraftingRequiredTools)
-    S:HandleAccentFont(form.OutputSubText)
 
     SkinOutputIcon(S, form.OutputIcon)
     SkinQualityDialog(S, form.QualityDialog)
@@ -372,12 +276,6 @@ function RecipeRowMixin:NUIUpdateSkinColors()
         self.SelectedOverlay:SetVertexColor(r, g, b)
         self.HighlightOverlay:SetVertexColor(r, g, b)
     end
-
-    -- Only category headers carry a collapse button and Init sets their title color every pass
-    if self.CollapseButton and not self.NUIUnlearned then
-        ---@cast self NUIProfessionsCategoryRow
-        self:SetTitleColor(false, CreateColor(r, g, b))
-    end
 end
 
 ---@param row NUIProfessionsRecipeRow
@@ -410,13 +308,6 @@ local function SetCategoryCollapsed(row, collapsed)
     Skinning:SetPlusMinusGlyph(button.Icon, collapsed, COLLAPSE_GLYPH_SIZE)
     -- Blizzard sets its atlas as the highlight again on every change
     button:SetHighlightTexture(NRSKNUI.ClearTexture)
-end
-
----Unlearned categories stay greyed, so the accent pass has to know which ones they are.
----@param row NUIProfessionsRecipeRow
----@param node table
-local function InitCategory(row, node)
-    row.NUIUnlearned = node:GetData().categoryInfo.unlearned
 end
 
 ---@param S SkinningModule
@@ -532,7 +423,6 @@ local function SkinOutputLog(S, log)
     log:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(log)
 
-    S:HandleAccentFont(log.TitleContainer and log.TitleContainer.TitleText)
     S:HandleCloseButton(log.ClosePanelButton, log)
     S:HandleTrimScrollBar(log.ScrollBar)
     S:HookScrollBoxChildren(log.ScrollBox, SkinOutputRow)
@@ -593,7 +483,6 @@ local function SkinCraftingPage(S, page)
     if guild then
         guild:NCStripTextures('Keyed')
         S:CreatePanelBackdrop(guild)
-        S:HandleAccentFont(guild.Title)
 
         local container = guild.Container
         if container then
@@ -648,7 +537,6 @@ local function SkinSpecPage(S, page)
     if tree then
         S:CreatePanelBackdrop(tree)
         if tree.Background then tree.Background:SetAlpha(PARCHMENT_ALPHA) end
-        S:HandleAccentFont(tree.TreeName)
         S:HandleOutlineFont(tree.TreeDescription)
     end
 
@@ -659,7 +547,6 @@ local function SkinSpecPage(S, page)
 
         S:HandleButton(detail.UnlockPathButton)
         S:HandleButton(detail.SpendPointsButton)
-        S:HandleAccentFont(detail.PathName)
         S:HandleOutlineFont(detail.PointsText)
 
         if detail.UnspentPoints then
@@ -670,7 +557,6 @@ local function SkinSpecPage(S, page)
     local preview = page.TreePreview
     if preview then
         S:CreatePanelBackdrop(preview)
-        S:HandleAccentFont(preview.Title)
         S:HandleOutlineFont(preview.Description)
     end
 
@@ -690,7 +576,6 @@ local function SkinNoteBox(S, note)
 
     -- ScrollingEditBoxTemplate is a Frame wrapping a ScrollBox, so it can't take HandleEditBox.
     local backdrop = S:CreatePanelBackdrop(note)
-    S:HandleAccentFont(note.NoteTitle or (note.TitleBox and note.TitleBox.Title))
 
     -- The wrapper is padded well past the visible box, so only the field's own edges are worth tracing.
     local field = note.ScrollingEditBox
@@ -739,7 +624,6 @@ local function SkinOrderView(S, view)
         if rewards then
             if rewards.Background then rewards.Background:SetAlpha(0) end
             --S:CreatePanelBackdrop(rewards)
-            S:HandleAccentFont(rewards.RewardText)
 
             for _, item in ipairs(rewards.RewardItems or {}) do
                 SkinSlotButton(S, item)
@@ -775,8 +659,6 @@ local function SkinOrderView(S, view)
         decline:NCStripTextures('Keyed')
         S:CreatePanelBackdrop(decline)
 
-        S:HandleAccentFont(decline.TitleContainer and decline.TitleContainer.TitleText)
-        S:HandleAccentFont(decline.ConfirmationText)
         SkinNoteBox(S, decline.NoteEditBox)
         S:HandleButton(decline.ConfirmButton)
         S:HandleButton(decline.CancelButton)
@@ -847,7 +729,6 @@ Skinning:RegisterSkin('Blizzard_Professions', 'Professions', function(S)
     if not ProfessionsFrame then return end
 
     S:HandlePortraitFrame(ProfessionsFrame)
-    S:HandleAccentFont(ProfessionsFrame.TitleContainer and ProfessionsFrame.TitleContainer.TitleText)
     S:HandleTabRow(ProfessionsFrame.TabSystem, ProfessionsFrame, true)
 
     SkinCraftingPage(S, ProfessionsFrame.CraftingPage --[[@as NUIProfessionsCraftingPage]])
@@ -857,13 +738,11 @@ Skinning:RegisterSkin('Blizzard_Professions', 'Professions', function(S)
     local inspect = _G.InspectRecipeFrame
     if inspect then
         S:HandlePortraitFrame(inspect)
-        S:HandleAccentFont(inspect.TitleContainer and inspect.TitleContainer.TitleText)
         SkinSchematicForm(S, inspect.SchematicForm --[[@as NUIProfessionsSchematicForm]], true)
     end
 
     hooksecurefunc('OpenProfessionsItemFlyout', SkinItemFlyout)
     hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'UpdateCollapsedState', SetCategoryCollapsed)
-    hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'Init', InitCategory)
 end)
 
 -- Professions book --
@@ -878,17 +757,16 @@ local BOOK_PANELS = {
     'SecondaryProfession1', 'SecondaryProfession2', 'SecondaryProfession3',
 }
 
----These strings carry an explicit <Color> from the XML - near black, or hardcoded gold - so they
----read on the parchment. A string's own colour beats its font object, so it has to be set here.
+-- Their parchment fonts are near black, so titles go gold and the rest white
 ---@param S SkinningModule
 ---@param text FontString?
----@param accent boolean?
-local function StyleBookText(S, text, accent)
+---@param isTitle boolean?
+local function StyleBookText(S, text, isTitle)
     if not text then return end
 
     S:HandleOutlineFont(text)
-    if accent then
-        S:HandleAccentText(text)
+    if isTitle then
+        text:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     else
         text:SetTextColor(1, 1, 1)
     end
@@ -919,12 +797,8 @@ local function SkinBookSpellButton(S, button)
     S:HandleIcon(icon, true)
     S:AddHighlight(button, icon)
 
-    StyleBookText(S, button.spellString, true)
+    S:HandleOutlineFont(button.spellString)
     StyleBookText(S, button.subSpellString)
-
-    hooksecurefunc(button, 'UpdateButton', function(self)
-        self.spellString:NUIUpdateSkinColors()
-    end)
 end
 
 ---Shift the spell buttons by the nudge, from whatever Blizzard anchored them to.
@@ -1059,7 +933,6 @@ Skinning:RegisterSkin('Blizzard_ProfessionsBook', 'Professions', function(S)
     end
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
     local panels = frame.ProfessionsContentFrame
     for _, key in ipairs(BOOK_PANELS) do

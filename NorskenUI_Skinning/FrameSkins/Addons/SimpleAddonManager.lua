@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local DividerMixin = Skinning.DividerMixin
 
 local Mixin = Mixin
 local ipairs = ipairs
@@ -22,23 +23,12 @@ local HEADER_ROW_LEFT, HEADER_ROW_TOP = 57, -30
 
 local skinned = false
 
----@class AccentTextureMixin
----@field NUIAlpha number
-local AccentTextureMixin = {}
-
-function AccentTextureMixin:NUIUpdateSkinColors()
-    ---@cast self Texture & AccentTextureMixin
-    local r, g, b = Skinning:GetAccentColor()
-    self:SetColorTexture(r, g, b, self.NUIAlpha)
-end
-
 ---Repaint one of the addon's own state textures in the accent, tracked for later color changes.
 ---@param texture Texture?
 ---@param alpha number
 ---@param leftAnchor Frame? Start at this element's right edge instead of the owner's own
 local function SkinAccentTexture(texture, alpha, leftAnchor)
     if not texture then return end
-    texture.NUIAlpha = alpha
 
     -- Anchored edge by edge, the left anchor is a taller element, so it must not drive the height.
     local owner = texture:GetParent()
@@ -48,20 +38,7 @@ local function SkinAccentTexture(texture, alpha, leftAnchor)
     texture:SetPoint('RIGHT', owner, 'RIGHT', -ROW_INSET_X, 0)
     texture:SetPoint('LEFT', leftAnchor or owner, leftAnchor and 'RIGHT' or 'LEFT', ROW_INSET_X, 0)
 
-    ---@cast texture Texture & AccentTextureMixin
-    Mixin(texture, AccentTextureMixin)
-    texture:NUIUpdateSkinColors()
-
-    Skinning:RegisterSkinned(texture)
-end
-
----@class DividerMixin
-local DividerMixin = {}
-
-function DividerMixin:NUIUpdateSkinColors()
-    ---@cast self Texture
-    local color = NRSKNUI:GetBorderColor(Skinning.db.General)
-    self:SetColorTexture(color[1], color[2], color[3], color[4])
+    Skinning:HandleAccentFill(texture, alpha)
 end
 
 ---UIPanelSquareButton keeps its glyph in a plain region, which the button strip would wipe.
@@ -136,8 +113,9 @@ end
 local function SkinProfilerFrame(frame)
     local divider = frame.Divider
     divider:SetHeight(DIVIDER_HEIGHT)
+    divider:SetColorTexture(1, 1, 1, 1)
 
-    ---@cast divider Texture & DividerMixin
+    ---@cast divider Texture & SkinnedDividerMixin
     Mixin(divider, DividerMixin)
     divider:NUIUpdateSkinColors()
 
@@ -190,9 +168,6 @@ local function SkinSimpleAddonManager(frame)
 
     -- ButtonFrameTemplate_HidePortrait leaves the portrait empty, so the TOC icon fills the tab.
     Skinning:HandlePortraitFrame(frame, Skinning.PortraitTabSize.Small, Skinning:GetAddOnIcon('SimpleAddonManager'))
-
-    -- The panel template moved its title into a container and the addon still supports both.
-    Skinning:HandleAccentText(frame.TitleText or (frame.TitleContainer and frame.TitleContainer.TitleText))
 
     -- Header
     Skinning:HandleDropdownButton(frame.CharacterDropDown)

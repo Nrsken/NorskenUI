@@ -118,9 +118,6 @@ local function SkinRewardsPanel(S, scrollFrame)
     if not rewards then return end
 
     SkinRewardItem(S, rewards.MoneyReward)
-
-    S:HandleAccentFont(rewards.title)
-    S:HandleAccentFont(rewards.rewardsLabel)
 end
 
 -- Search panel --
@@ -214,8 +211,6 @@ local function SkinSearchEntry(S, row)
 
     NudgeRowRight(row.BackgroundTexture)
 
-    S:HandleAccentFont(row.Name)
-
     SkinIconButton(S, row.CancelButton) -- Cancel application button
 end
 
@@ -252,7 +247,6 @@ end
 local function SkinSearchPanel(S, panel)
     if not panel then return end
 
-    S:HandleAccentText(panel.CategoryName)
     S:HandleEditBox(panel.SearchBox)
 
     -- WowStyle1FilterDropdownTemplate has no Arrow, so it dresses as a plain button.
@@ -368,8 +362,6 @@ end
 local function SkinCategorySelection(S, selection)
     if not selection then return end
 
-    S:HandleAccentText(selection.Label)
-
     if selection.Inset then
         selection.Inset:NCStripTextures('Keyed')
     end
@@ -409,10 +401,6 @@ end
 
 local function SkinEntryCreation(S, creation)
     if not creation then return end
-
-    S:HandleAccentText(creation.Label)
-    S:HandleAccentFont(creation.NameLabel)
-    S:HandleAccentFont(creation.DescriptionLabel)
 
     if creation.Inset then
         creation.Inset:NCStripTextures('Keyed')
@@ -485,8 +473,6 @@ end
 local function SkinApplicationViewer(S, viewer)
     if not viewer then return end
 
-    S:HandleAccentText(viewer.EntryName)
-
     local inset = viewer.Inset
     if inset then
         inset:NCStripTextures('Keyed')
@@ -515,8 +501,6 @@ local function SkinApplicationViewer(S, viewer)
     -- Sits over the list whenever the group is forming or the player can't manage applicants.
     local cover = viewer.UnempoweredCover
     if cover then
-        S:HandleAccentFont(cover.Label)
-
         local background = cover.Background
         if background then
             background.NUIUpdateSkinColors = UpdateCoverBackground
@@ -578,8 +562,6 @@ local function SkinDungeonFinder(S)
         _G.LFDQueueFrameRoleButtonLeader)
 
     S:HandleDropdownButton(queue.TypeDropdown)
-    -- The dropdown's caption carries no parentKey, unlike the dropdown itself.
-    S:HandleAccentFont(_G.LFDQueueFrameTypeDropdownName)
     S:HandleButton(_G.LFDQueueFrameFindGroupButton)
 
     local random = _G.LFDQueueFrameRandomScrollFrame --[[@as NUIScrollFrame]]
@@ -595,9 +577,6 @@ local function SkinDungeonFinder(S)
     if queue.Follower then
         S:HandleTrimScrollBar(queue.Follower.ScrollBar)
         S:HookScrollBoxChildren(queue.Follower.ScrollBox, SkinDungeonListRow)
-
-        -- The header carries no parentKey, unlike the panel's other pieces.
-        S:HandleAccentFont(_G.LFDQueueFrameFollowerTitle)
     end
 
     S:HandleButton(_G.LFDQueueFramePartyBackfillBackfillButton)
@@ -619,7 +598,6 @@ local function SkinRaidFinder(S)
         _G.RaidFinderQueueFrameRoleButtonLeader)
 
     S:HandleDropdownButton(queue.SelectionDropdown)
-    S:HandleAccentFont(_G.RaidFinderQueueFrameSelectionDropdownName)
 
     local scroll = _G.RaidFinderQueueFrameScrollFrame --[[@as NUIScrollFrame]]
     if scroll then
@@ -642,7 +620,6 @@ local function SkinScenarioFinder(S)
     queue:NCStripTextures('ClearHide')
 
     S:HandleDropdownButton(queue.Dropdown)
-    S:HandleAccentFont(_G.ScenarioQueueFrameTypeDropdownName)
     S:HandleButton(_G.ScenarioQueueFrameFindGroupButton)
 
     local random = queue.Random and queue.Random.ScrollFrame --[[@as NUIScrollFrame]]
@@ -772,7 +749,6 @@ local function SkinShell(S)
     if not frame then return end
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
     -- The shadows come back whenever the Mythic+ tab is toggled, so clearing is not enough.
     if frame.shadows then
@@ -1026,8 +1002,6 @@ Skinning:RegisterSkin('Blizzard_ChallengesUI', 'GroupFinder', function(S)
             SkinAffixes(S, info.Child, WEEKLY_AFFIX_SIZE)
         end)
         SkinAffixes(S, weeklyFrame.Child, WEEKLY_AFFIX_SIZE)
-
-        S:HandleAccentText(weeklyFrame.Child.WeeklyChest.RunStatus)
     end
 
     local notice = frame.SeasonChangeNoticeFrame
@@ -1041,8 +1015,6 @@ Skinning:RegisterSkin('Blizzard_ChallengesUI', 'GroupFinder', function(S)
         S:HandleOutlineFont(notice.SeasonDescription2)
         S:HandleOutlineFont(notice.SeasonDescription3)
 
-        S:HandleAccentText(notice.NewSeason)
-        S:HandleAccentText(notice.SeasonDescription3)
         notice.SeasonDescription:SetTextColor(1, 1, 1)
         notice.SeasonDescription2:SetTextColor(1, 1, 1)
     end

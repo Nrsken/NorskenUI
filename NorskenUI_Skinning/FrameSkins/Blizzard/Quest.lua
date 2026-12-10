@@ -9,6 +9,8 @@ local strmatch = string.match
 local format = string.format
 local _G = _G
 
+local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
+
 local PANELS = { 'QuestFrameDetailPanel', 'QuestFrameProgressPanel', 'QuestFrameRewardPanel', 'QuestFrameGreetingPanel' }
 local SCROLL_FRAMES = { 'QuestDetailScrollFrame', 'QuestProgressScrollFrame', 'QuestRewardScrollFrame', 'QuestGreetingScrollFrame' }
 local BUTTONS = {
@@ -30,8 +32,7 @@ local recolored = false -- the shared quest text currently carries our colours
 
 ---@param fontString FontString
 local function SetTitleColor(fontString)
-    local r, g, b = Skinning:GetAccentColor()
-    fontString:SetTextColor(r, g, b)
+    fontString:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 end
 
 ---@param fontString FontString
@@ -120,7 +121,7 @@ local function OnQuestInfoDisplay()
     end
 
     recolored = true
-    local r, g, b = Skinning:GetAccentColor()
+    local r, g, b = NORMAL_FONT_COLOR:GetRGB()
     PaintInfo(r, g, b, 1, 1, 1)
     SetBodyColor(_G.QuestInfoQuestType)
     RecolorSeal()
@@ -161,7 +162,6 @@ Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'QuestFrame', function(S)
     if not frame then return end
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
     -- every panel re-atlases its parchment on show, ClearHide keeps it at alpha 0 through that
     for _, name in ipairs(PANELS) do

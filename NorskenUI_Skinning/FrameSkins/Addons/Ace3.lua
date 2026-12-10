@@ -6,7 +6,6 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 local hooksecurefunc = hooksecurefunc
 local getmetatable = getmetatable
 local setmetatable = setmetatable
-local strlower = strlower
 local rawget = rawget
 local rawset = rawset
 local ipairs = ipairs
@@ -21,12 +20,6 @@ local UIParent = UIParent
 -- Older copies name their internals differently and would break rather than skin.
 local MIN_GUI_MINOR, MIN_DIALOG_MINOR = 36, 76
 local LIB_VERSION_SUFFIX = '%-[%d%.]+$'
-
--- Gold color styling stuff.
-local GOLD_R, GOLD_G, GOLD_B = 1, 0.82, 0
-local GOLD_CODES = { fed000 = true, ffd100 = true, ffd200 = true, ffff00 = true, }
-local COLOR_ESCAPE = '|c(%x%x)(%x%x%x%x%x%x)'
-local AccentHex = 'FFD200' -- gsub's replacement function takes no arguments of its own
 
 local EDITBOX_LABEL_Y = -2
 
@@ -49,82 +42,16 @@ local Skins = {}
 ---@type table<string, fun(widget: table)>
 local Decorations = {}
 
-local AccentNormal = Skinning:GetAccentFont(GameFontNormal)
-local AccentSmall = Skinning:GetAccentFont(GameFontNormalSmall)
-local AccentLarge = Skinning:GetAccentFont(GameFontNormalLarge)
-local ACCENT_FONTS = { AccentNormal, AccentSmall, AccentLarge }
-
----@class AccentLabelMixin
-local AccentLabelMixin = {}
-
-function AccentLabelMixin:NUIUpdateSkinColors()
-    ---@cast self FontString
-    local r, g, b = Skinning:GetAccentColor()
-    self:SetTextColor(r, g, b)
-end
-
----A widget that repaints its own label gold on every SetDisabled(false) overrides whatever font
----object the label inherits from, so color that FontString directly and follow each toggle back.
----@param widget table
----@param label FontString
-local function SkinAccentLabel(widget, label)
-    ---@cast label FontString & AccentLabelMixin
-    Mixin(label, AccentLabelMixin)
-    label:NUIUpdateSkinColors()
-
-    Skinning:RegisterSkinned(label)
-
-    hooksecurefunc(widget, 'SetDisabled', function(_, disabled)
-        if not disabled then
-            label:NUIUpdateSkinColors()
-        end
-    end)
-end
-
 -- AceGUI detaches and reattaches every widget frame on AddChild, which re-levels our backdrop
 -- above the frame's own regions, so anything that must stay visible rides on the backdrop.
 ---@param button Button
 local function SkinButton(button)
     Skinning:HandleButton(button)
-    button:SetNormalFontObject(AccentNormal)
 
     local text = button.GetFontString and button:GetFontString()
     if text and button.NUIBackdrop then
         text:SetParent(button.NUIBackdrop)
     end
-end
-
----@param alpha string
----@param rgb string
----@return string?
-local function ReplaceGold(alpha, rgb)
-    if GOLD_CODES[strlower(rgb)] then
-        return '|c' .. alpha .. AccentHex
-    end
-end
-
----@param label FontString
-local function RecolorEscapes(label)
-    local text = label.NUIRawText
-    if not text then return end
-
-    AccentHex = NRSKNUI:RGBAToHex(Skinning:GetAccentColor())
-    label:SetText((gsub(text, COLOR_ESCAPE, ReplaceGold)))
-end
-
----The swap is one-way and the widget is pooled, so keep the raw string from every setter call.
----@param widget table
----@param method string
----@param label FontString
-local function SkinEscapes(widget, method, label)
-    label.NUIUpdateSkinColors = RecolorEscapes
-
-    hooksecurefunc(widget, method, function(_, text)
-        label.NUIRawText = text
-        RecolorEscapes(label)
-    end)
-
-    Skinning:RegisterSkinned(label)
 end
 
 -- Check Box --
@@ -197,7 +124,6 @@ Skins.CheckBox = function(widget)
     frame:HookScript('OnEnter', frame.NUIOnEnter)
     frame:HookScript('OnLeave', frame.NUIOnLeave)
 
-    SkinEscapes(widget, 'SetLabel', widget.text)
     Skinning:RegisterSkinned(frame)
 end
 
@@ -219,8 +145,6 @@ Skins.EditBox = function(widget)
     label:ClearAllPoints()
     label:SetPoint('BOTTOMLEFT', editbox, 'TOPLEFT', textInset, EDITBOX_LABEL_Y)
     label:SetPoint('BOTTOMRIGHT', editbox, 'TOPRIGHT', 0, EDITBOX_LABEL_Y)
-
-    SkinAccentLabel(widget, label)
 end
 
 Skins.MultiLineEditBox = function(widget)
@@ -231,8 +155,6 @@ Skins.MultiLineEditBox = function(widget)
 
     scrollBG:SetBackdrop(nil)
     Skinning:CreatePanelBackdrop(scrollBG, nil, nil, true)
-
-    SkinAccentLabel(widget, widget.label)
 end
 
 -- Button --
@@ -250,8 +172,6 @@ Skins.Slider = function(widget)
 
     editbox:SetBackdrop(nil)
     Skinning:HandleEditBox(editbox)
-
-    SkinAccentLabel(widget, widget.label)
 end
 
 -- Keybinding --
@@ -263,14 +183,6 @@ Skins.Keybinding = function(widget)
 
     msgframe:SetBackdrop(nil)
     Skinning:CreatePanelBackdrop(msgframe)
-    msgframe.msg:SetFontObject(AccentNormal)
-
-    -- SetKey swaps the button back to Blizzard's gold every time the binding is cleared.
-    hooksecurefunc(widget, 'SetKey', function(self, key)
-        if (key or '') == '' then
-            self.button:SetNormalFontObject(AccentNormal)
-        end
-    end)
 end
 
 -- Color Picker --
@@ -346,7 +258,6 @@ Skins.Heading = function(widget)
 
     left:SetHeight(1)
     right:SetHeight(1)
-    widget.label:SetFontObject(AccentNormal)
 
     frame.NUILeft = left
     frame.NUIRight = right
@@ -358,11 +269,7 @@ Skins.Heading = function(widget)
     Skinning:RegisterSkinned(frame)
 end
 
--- Label --
-
-Skins.Label = function(widget)
-    SkinEscapes(widget, 'SetText', widget.label)
-end
+-- Dropdown --
 
 Skins.Dropdown = function(widget)
     local dropdown, button, text, label = widget.dropdown, widget.button, widget.text, widget.label
@@ -389,11 +296,7 @@ Skins.Dropdown = function(widget)
 
     label:ClearAllPoints()
     label:SetPoint('BOTTOMLEFT', backdrop, 'TOPLEFT', 2, 2)
-
-    SkinAccentLabel(widget, label)
 end
-
--- Dropdown --
 
 -- BigWigs registers its own searchable Dropdown clone, identical down to the widget field names.
 Skins.BigWigsSharedDropdown = Skins.Dropdown
@@ -462,16 +365,10 @@ local function SkinDropdownItem(widget)
 end
 
 for _, itemType in ipairs({
-    'Dropdown-Item-Toggle', 'Dropdown-Item-Execute', 'Dropdown-Item-Menu', 'Dropdown-Item-Separator',
-    'DDI-Sound', 'DDI-Font', 'DDI-Statusbar', 'DDI-RaidIcon',
+    'Dropdown-Item-Header', 'Dropdown-Item-Toggle', 'Dropdown-Item-Execute', 'Dropdown-Item-Menu',
+    'Dropdown-Item-Separator', 'DDI-Sound', 'DDI-Font', 'DDI-Statusbar', 'DDI-RaidIcon',
 }) do
     Skins[itemType] = SkinDropdownItem
-end
-
--- Every other entry is already white; only the header paints itself yellow.
-Skins['Dropdown-Item-Header'] = function(widget)
-    SkinDropdownItem(widget)
-    SkinAccentLabel(widget, widget.text)
 end
 
 ---The pooled media list is never registered as an AceGUI widget and ReturnDropDownFrame restores
@@ -515,7 +412,6 @@ local function SkinSharedMedia(widget)
 
     frame.label:ClearAllPoints()
     frame.label:SetPoint('BOTTOMLEFT', backdrop, 'TOPLEFT', 2, 2)
-    SkinAccentLabel(widget, frame.label)
 
     Skinning:HandleNextPrevButton(button, 'down')
     button:SetParent(backdrop)
@@ -601,7 +497,6 @@ end
 
 Skins.InlineGroup = function(widget)
     SkinPane(widget.content:GetParent())
-    widget.titletext:SetFontObject(AccentNormal)
 end
 
 Skins.DropdownGroup = Skins.InlineGroup
@@ -613,11 +508,6 @@ end
 
 Skins.ScrollFrame = function(widget)
     Skinning:HandleScrollBar(widget.scrollbar)
-end
-
--- The panel Blizzard's own options host draws behind it, so only the title is ours to color.
-Skins.BlizOptionsGroup = function(widget)
-    widget.label:SetFontObject(AccentLarge)
 end
 
 local CONTENT_LEFT = 17
@@ -672,9 +562,6 @@ Skins.Frame = function(widget)
         UpdateFrameIcon(widget, widget.titletext:GetText())
     end
 
-    widget.titletext:SetFontObject(AccentNormal)
-    widget.statustext:SetFontObject(AccentNormal)
-
     for _, child in ipairs({ widget.frame:GetChildren() }) do
         if child:IsObjectType('Button') then
             if child:GetText() then
@@ -689,8 +576,6 @@ end
 Skins.Window = function(widget)
     SkinWindow(widget.frame)
     Skinning:HandleCloseButton(widget.closebutton)
-
-    widget.titletext:SetFontObject(AccentNormal)
 end
 
 -- SkironCooldownManager wraps Blizzard shells in container types of its own, a DefaultPanelTemplate
@@ -701,8 +586,6 @@ Skins.SCMFrame = function(widget)
 
     WrapContentHeight(widget)
     SetContentTop(widget, TAB_CONTENT_TOP)
-
-    widget.titletext:SetFontObject(AccentNormal)
 end
 
 Skins.SCMHorizontalScrollFrame = function(widget)
@@ -742,7 +625,6 @@ local function SkinTab(tab)
     tab.NUISkinned = true
 
     tab:NCStripTextures()
-    tab:SetNormalFontObject(AccentSmall)
 
     -- AceGUI drops the label to sit on the old tab art, both at creation and on every selection
     -- change, so the stored offsets are cleared rather than the anchors fought each pass.
@@ -780,7 +662,6 @@ end
 
 Skins.TabGroup = function(widget)
     SkinPane(widget.content:GetParent())
-    widget.titletext:SetFontObject(AccentNormal)
 
     widget.NUICreateTab = widget.CreateTab
     widget.CreateTab = function(self, id)
@@ -892,11 +773,6 @@ local function UpdateTreeRow(button)
     SkinTreeButton(button)
     AlignRowText(button.text)
     button:NUIUpdateSelected()
-
-    -- Only top-level rows get Blizzard's gold, the deeper ones are already white.
-    if button.level == 1 then
-        button:SetNormalFontObject(AccentNormal)
-    end
 end
 
 local function RefreshTree(widget, scrollToSelection)
@@ -959,36 +835,6 @@ local function SkinPopup(popup)
     SkinButton(popup.cancel)
 end
 
----@param tooltip GameTooltip
----@param index number
-local function RecolorTooltipLine(tooltip, index)
-    local line = _G[tooltip:GetName() .. 'TextLeft' .. index]
-    if not line then return end
-
-    local r, g, b = Skinning:GetAccentColor()
-    line:SetTextColor(r, g, b)
-end
-
----Both libraries hand their tooltips Blizzard's gold as raw numbers instead of a font object, so
----match that exact color and repaint whichever line the call just wrote.
----@param tooltip GameTooltip?
-local function SkinTooltip(tooltip)
-    if not tooltip or tooltip.NUISkinned then return end
-    tooltip.NUISkinned = true
-
-    hooksecurefunc(tooltip, 'SetText', function(self, _, r, g, b)
-        if r == GOLD_R and g == GOLD_G and b == GOLD_B then
-            RecolorTooltipLine(self, 1)
-        end
-    end)
-
-    hooksecurefunc(tooltip, 'AddLine', function(self, _, r, g, b)
-        if r == GOLD_R and g == GOLD_G and b == GOLD_B then
-            RecolorTooltipLine(self, self:NumLines())
-        end
-    end)
-end
-
 ---@param lib table
 ---@param key string
 ---@param value any
@@ -1041,7 +887,6 @@ local function HookAceGUI(lib, minor)
     rawset(lib, 'Create', nil)
 
     InterceptAssignments(lib)
-    SkinTooltip(rawget(lib, 'tooltip'))
 
     lib.RegisterAsWidget = widget
     lib.RegisterAsContainer = container
@@ -1055,7 +900,6 @@ local function HookAceConfigDialog(lib, minor)
     hooked[lib] = true
 
     InterceptAssignments(lib)
-    SkinTooltip(rawget(lib, 'tooltip'))
 
     local popup = rawget(lib, 'popup')
     if popup then SkinPopup(popup) end
@@ -1083,10 +927,6 @@ local function OnNewLibrary(_, major)
 end
 
 Skinning:RegisterSkin(nil, 'Ace3', function()
-    for _, font in ipairs(ACCENT_FONTS) do
-        font:NUIUpdateSkinColors()
-    end
-
     for major, lib in next, LibStub.libs do
         local name = gsub(major, LIB_VERSION_SUFFIX, '')
 

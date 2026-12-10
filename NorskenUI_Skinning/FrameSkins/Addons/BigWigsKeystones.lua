@@ -60,9 +60,6 @@ local function SkinCell(cell)
 
     cell.bg:Hide()
     Skinning:CreatePanelBackdrop(cell, nil, nil, true)
-
-    -- Names arrive pre-decorated, whose escape sequence outranks the accent we set here.
-    Skinning:HandleAccentText(cell.text)
 end
 
 ---@param button Button
@@ -76,6 +73,7 @@ end
 
 ---@param scrollChild Frame
 local function SkinScrollChild(scrollChild)
+    -- GetChildren types them all as Frame, so the casts follow the key that tells them apart
     for _, child in ipairs({ scrollChild:GetChildren() }) do
         if child.cdbar then
             SkinTeleportButton(child --[[@as BWTeleportButton]])
@@ -83,12 +81,6 @@ local function SkinScrollChild(scrollChild)
             SkinCell(child --[[@as BWKeystoneCell]])
         else
             SkinRefreshButton(child --[[@as Button]])
-        end
-    end
-
-    for _, region in ipairs({ scrollChild:GetRegions() }) do
-        if region:IsObjectType('FontString') then
-            Skinning:HandleAccentText(region)
         end
     end
 end
@@ -110,7 +102,6 @@ Skinning:RegisterSkin(ADDON_NAME, 'BigWigsKeystones', function(S)
     if not panel then return end
 
     S:HandlePortraitFrame(panel, S.PortraitTabSize.Small)
-    S:HandleAccentText(panel.TitleText or (panel.TitleContainer and panel.TitleContainer.TitleText))
     SkinTip(panel.tip)
 
     local scrollArea

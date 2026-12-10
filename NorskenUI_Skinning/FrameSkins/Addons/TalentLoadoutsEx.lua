@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local AccentTintMixin = Skinning.AccentTintMixin
 
 local Mixin = Mixin
 local ipairs = ipairs
@@ -32,40 +33,17 @@ local PANEL_BUTTON_KEYS = {
 
 local skinned = false
 
----@class TLEAccentTextureMixin
----@field NUIAlpha number
-local AccentTextureMixin = {}
-
-function AccentTextureMixin:NUIUpdateSkinColors()
-    ---@cast self Texture & TLEAccentTextureMixin
-    local r, g, b = Skinning:GetAccentColor()
-    self:SetColorTexture(r, g, b, self.NUIAlpha)
-end
-
 ---Repaint one of the addon's own state bars as a flat accent fill.
 ---@param texture Texture?
 ---@param alpha number
 local function SkinAccentTexture(texture, alpha)
     if not texture then return end
-    texture.NUIAlpha = alpha
 
     -- The XML bars ship their own alpha and an ADD blend, which would compound with ours.
     texture:SetAlpha(1)
     texture:SetBlendMode('BLEND')
 
-    ---@cast texture Texture & TLEAccentTextureMixin
-    Mixin(texture, AccentTextureMixin)
-    texture:NUIUpdateSkinColors()
-
-    Skinning:RegisterSkinned(texture)
-end
-
----@class TLEAccentTintMixin
-local AccentTintMixin = {}
-
-function AccentTintMixin:NUIUpdateSkinColors()
-    ---@cast self Texture
-    self:SetVertexColor(Skinning:GetAccentColor())
+    Skinning:HandleAccentFill(texture, alpha)
 end
 
 -- Loadout list --
@@ -74,14 +52,6 @@ end
 ---@param toggle Button & NUIPlusMinusButtonMixin & { isExpanded: boolean? }
 local function SyncToggle(toggle)
     toggle:NUISetCollapsed(not toggle.isExpanded)
-end
-
----Config rows only; groups and the add rows keep the addon's own blue and green.
----@param button TLEListButton
-local function RecolorRowText(button)
-    if button.addDataType or not (button.data and button.data.text) then return end
-
-    button.Text:SetTextColor(Skinning:GetAccentColor())
 end
 
 ---@param button TLEListButton
@@ -100,7 +70,7 @@ local function SkinListButton(button)
         local check = button.Check
         check:SetTexture(CHECK_TEXTURE)
         check:NCDisablePixelSnap()
-        ---@cast check Texture & TLEAccentTintMixin
+        ---@cast check Texture & SkinnedAccentTintMixin
         Mixin(check, AccentTintMixin)
         check:NUIUpdateSkinColors()
         Skinning:RegisterSkinned(check)
@@ -112,13 +82,7 @@ local function SkinListButton(button)
 
         -- A hero talent row calls SetAtlas, which resets our zoom rather than cropping the atlas.
         Skinning:HandleIcon(button.Icon, true)
-
-        button.NUIUpdateSkinColors = RecolorRowText
-        Skinning:RegisterSkinned(button)
     end
-
-    -- Rows are pooled and InitListButton repaints the label on every pass.
-    RecolorRowText(button)
 end
 
 -- Popups --
@@ -158,18 +122,6 @@ local function SkinEditPopup(S, popup)
                 selectedButton.Icon.ncNoStrip = true
                 selectedButton:NCStripTextures()
                 S:HandleIcon(selectedButton.Icon, true)
-            end
-
-            -- Every label but the description, which the addon re-fonts on each icon pick.
-            local selectedText = selectedArea.SelectedIconText
-            local description = selectedText and selectedText.SelectedIconDescription
-
-            for _, host in ipairs({ selectedArea, selectedText }) do
-                for _, region in ipairs({ host:GetRegions() }) do
-                    if region:IsObjectType('FontString') and region ~= description then
-                        S:HandleAccentText(region --[[@as FontString]])
-                    end
-                end
             end
         end
     end
@@ -228,7 +180,6 @@ local function SkinTextPopup(S, popup)
 
     SkinDialog(S, popup)
     popup.Header:NCStripTextures()
-    S:HandleAccentText(popup.Header.Text)
 
     local main = popup.Main
     main:NCStripTextures('Keyed')
@@ -263,7 +214,6 @@ local function SkinPresetPopup(S, popup)
 
     SkinDialog(S, popup)
     popup.Header:NCStripTextures()
-    S:HandleAccentText(popup.Header.Text)
 
     local main = popup.Main
     main:NCStripTextures('Keyed')
@@ -271,8 +221,6 @@ local function SkinPresetPopup(S, popup)
     S:HandleCheckBox(main.CombineCheckButton)
 
     for _, presetFrame in ipairs(main.PresetAddons) do
-        S:HandleAccentText(presetFrame.Title)
-
         for _, checkButton in ipairs(presetFrame.CategoryCheckButtons) do
             S:HandleCheckBox(checkButton)
         end
@@ -306,7 +254,6 @@ local function SkinTalentLoadoutsEx()
 
     frame:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(frame)
-    S:HandleAccentText(frame.Title)
 
     for _, key in ipairs(PANEL_BUTTON_KEYS) do
         S:HandleButton(frame[key])

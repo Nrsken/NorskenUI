@@ -33,18 +33,9 @@
 ---@field func fun(S: table)
 ---@field ran boolean
 
----@class NUICharacterFrame
----@field activeSubframe string?
-
----ListHeaderVisualMixin, the collapsible list header the Currency list builds its rows from.
----@class NUIListHeader
----@field SetTitleColor fun(self: NUIListHeader, useHighlight: boolean, color: ColorMixin)
----@field CheckHighlightTitle fun(self: NUIListHeader, isMouseOver: boolean?)
-
 ---@class NUIListRow : Frame
 ---@field NUISkinned boolean?
 ---@field Name FontString?
----@field SetTitleColor fun(self: NUIListHeader, useHighlight: boolean, color: ColorMixin)?
 ---@field Background Texture?
 ---@field icon Texture?
 ---@field BgTop Texture?
@@ -97,10 +88,6 @@
 ---@class NUIRequirementRow : Frame
 ---@field CheckButton CheckButton?
 ---@field EditBox EditBox?
-
--- A Blizzard font object mirrored by Skinning:GetAccentFont, repainted on accent changes.
----@class NUIAccentFont : Font
----@field NUIUpdateSkinColors fun(self: NUIAccentFont)
 
 ---@class NUIRewardsFrame : Frame
 ---@field MoneyReward NUIIconButton?
@@ -266,6 +253,9 @@
 ---@field NUIFocused boolean?
 
 ---@class SkinnedCheckMixin : CheckButton
+
+---@class SkinnedAccentFillMixin
+---@field NUIAlpha number
 
 ---@class SkinnedItemButtonMixin : Button
 ---@field NUIQualityShown boolean?
@@ -477,14 +467,13 @@
 ---Category headers and recipe rows share the list's element pool, so every key is optional.
 ---@class NUIProfessionsRecipeRow : Button
 ---@field NUISkinned boolean?
----@field NUIUnlearned boolean?
 ---@field SelectedOverlay Texture?
 ---@field HighlightOverlay Texture?
 ---@field CollapseButton (Button & { Icon: Texture })?
 ---@field NUIUpdateSkinColors fun(self: NUIProfessionsRecipeRow)
 
 -- A category header, built on ListHeaderVisualTemplate since 12.1.7
----@class NUIProfessionsCategoryRow : NUIProfessionsRecipeRow, NUIListHeader
+---@class NUIProfessionsCategoryRow : NUIProfessionsRecipeRow
 ---@field CollapseButton Button & { Icon: Texture }
 
 ---@class NUIProfessionsRecipeList : Frame
@@ -673,7 +662,7 @@
 ---@field NUISkinned boolean?
 ---@field NUIBaseAnchor NUIProfessionBookAnchor?
 ---@field IconTexture Texture?
----@field spellString (FontString & { NUIUpdateSkinColors: fun(self: FontString) })?
+---@field spellString FontString?
 ---@field subSpellString FontString?
 ---@field UpdateButton fun(self: NUIProfessionBookButton)
 

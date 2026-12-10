@@ -69,68 +69,6 @@ local function UpdateToggleCollapseButton(button)
     button:NUISetCollapsed(header:IsCollapsed())
 end
 
--- The Character tab is left out, its name text belongs to the CharacterPanel module.
-local ACCENT_TITLE_SUBFRAMES = { ReputationFrame = true, TokenFrame = true }
-
----@class NUITitleAccentMixin
-local TitleAccentMixin = {}
-
-function TitleAccentMixin:NUIUpdateSkinColors()
-    ---@cast self FontString
-    local frame = CharacterFrame --[[@as NUICharacterFrame]]
-    if not ACCENT_TITLE_SUBFRAMES[frame.activeSubframe] then return end
-
-    self:SetTextColor(Skinning:GetAccentColor())
-end
-
----@param S SkinningModule
-local function SkinTitle(S)
-    local container = CharacterFrame.TitleContainer
-    local title = container and container.TitleText
-    if not title then return end
-
-    Mixin(title, TitleAccentMixin)
-    ---@cast title FontString & NUITitleAccentMixin
-    S:RegisterSkinned(title)
-
-    -- UpdateTitle repaints per tab, after the subframe's OnShow.
-    hooksecurefunc(CharacterFrame, 'UpdateTitle', function() title:NUIUpdateSkinColors() end)
-    title:NUIUpdateSkinColors()
-end
-
----@class NUIArrowAccentMixin
-local ArrowAccentMixin = {}
-
-function ArrowAccentMixin:NUIUpdateSkinColors()
-    ---@cast self Texture
-    self:SetVertexColor(Skinning:GetAccentColor())
-end
-
----@class NUICheckLabelAccentMixin
-local CheckLabelAccentMixin = {}
-
-function CheckLabelAccentMixin:NUIUpdateSkinColors()
-    ---@cast self FontString & NUICheckLabelAccentMixin
-    local check = self:GetParent() --[[@as CheckButton]]
-    if self.NUIPainting or not check:IsEnabled() then return end
-
-    -- Blizzard's own color carries the disabled state, so only the live one is ours to take over.
-    self.NUIPainting = true
-    self:SetTextColor(Skinning:GetAccentColor())
-    self.NUIPainting = false
-end
-
----@class NUIHeaderAccentMixin
-local HeaderAccentMixin = {}
-
-function HeaderAccentMixin:NUIUpdateSkinColors()
-    ---@cast self NUIListHeader
-    local color = CreateColor(Skinning:GetAccentColor())
-    self:SetTitleColor(false, color)
-    self:SetTitleColor(true, color)
-    self:CheckHighlightTitle(nil)
-end
-
 ---Header-row treatment shared by the Reputation and Token lists. Safe on non-header rows.
 ---Both branches guard on the fields that mark a header.
 ---@param row NUIListRow
@@ -138,16 +76,6 @@ local function SkinHeaderRow(row)
     if row.Right and row.HighlightRight then
         row:NCStripTextures('Keyed')
         Skinning:CreatePanelBackdrop(row, nil, nil, true)
-
-        -- ListHeaderVisualMixin re-asserts its own title color on hover, Reputation headers don't.
-        if row.SetTitleColor then
-            Mixin(row, HeaderAccentMixin)
-            ---@cast row NUIListRow & NUIHeaderAccentMixin
-            Skinning:RegisterSkinned(row)
-            row:NUIUpdateSkinColors()
-        else
-            Skinning:HandleAccentFont(row.Name)
-        end
 
         UpdateCollapseArrow(row.Right)
         UpdateCollapseArrow(row.HighlightRight)
@@ -334,7 +262,6 @@ end
 local function SkinShell(S)
     -- Handle the main portrait frame
     S:HandlePortraitFrame(CharacterFrame)
-    SkinTitle(S)
 
     -- Handle textures on the right side of the characterframe.
     -- For example, backdrop for the item level, Attributes and Enhancements rows.
@@ -593,18 +520,6 @@ local function SkinReputation(S)
         S:HandleCheckBox(detail.WatchFactionCheckbox, CHECK_INSET)
         S:HandleButton(detail.ViewRenownButton)
         S:HandleTrimScrollBar(detail.ScrollingDescriptionScrollBar)
-        S:HandleAccentText(detail.Title)
-
-        -- Refresh runs from a function captured at load, so the repaint is caught on the label itself.
-        local labels = { detail.AtWarCheckbox.Label, detail.MakeInactiveCheckbox.Label, detail.WatchFactionCheckbox.Label }
-        for _, label in ipairs(labels) do
-            Mixin(label, CheckLabelAccentMixin)
-            ---@cast label FontString & NUICheckLabelAccentMixin
-            S:RegisterSkinned(label)
-
-            hooksecurefunc(label, 'SetTextColor', label.NUIUpdateSkinColors)
-            label:NUIUpdateSkinColors()
-        end
     end
 end
 
@@ -726,14 +641,12 @@ Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
         S:HandleCheckBox(popup.BackpackCheckbox, CHECK_INSET)
         S:HandleButton(popup.CurrencyTransferToggleButton)
         S:HandleCloseButton(popup['$parent.CloseButton'], popup)
-        S:HandleAccentText(popup.Title)
     end
 
     -- Skins the warbound transfer log window.
     local log = _G.CurrencyTransferLog
     if log then
         S:HandlePortraitFrame(log)
-        S:HandleAccentText(log.TitleContainer.TitleText)
         if log.ScrollBar then S:HandleTrimScrollBar(log.ScrollBar) end
         if log.ScrollBox then S:HookScrollBoxChildren(log.ScrollBox, SkinTransferLogRow) end
     end
@@ -744,14 +657,11 @@ Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
         menu:NCStripTextures('Keyed')
         S:CreatePanelBackdrop(menu)
         S:HandleCloseButton(menu.CloseButton, menu)
-        Skinning:HandleAccentFont(menu.TitleContainer.TitleText)
 
         local content = menu.Content
         if content then
             if content.SourceSelector then
                 S:HandleDropdownButton(content.SourceSelector.Dropdown)
-                S:HandleAccentText(content.SourceSelector.SourceLabel)
-                S:HandleAccentText(content.SourceSelector.PlayerName)
 
                 local arrow = content.SourceSelector.Dropdown.LongArrow
                 arrow:SetTexture(LONG_ARROW_TEXTURE)
@@ -759,8 +669,8 @@ Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
                 arrow:NCSetSize(LONG_ARROW_SIZE, LONG_ARROW_SIZE)
                 arrow:NCDisablePixelSnap()
 
-                Mixin(arrow, ArrowAccentMixin)
-                ---@cast arrow Texture & NUIArrowAccentMixin
+                Mixin(arrow, Skinning.AccentTintMixin)
+                ---@cast arrow Texture & SkinnedAccentTintMixin
                 S:RegisterSkinned(arrow)
                 arrow:NUIUpdateSkinColors()
             end
@@ -771,7 +681,6 @@ Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
 
                 S:HandleButton(button)
                 S:HandleEditBox(box)
-                S:HandleAccentText(amount.TransferAmountLabel)
 
                 local top, bottom = box.NUIArtTop or 0, box.NUIArtBottom or 0
                 button:NCSetHeight(box:GetHeight() + top - bottom)
@@ -781,11 +690,9 @@ Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
             S:HandleButton(content.ConfirmButton)
             S:HandleButton(content.CancelButton)
             if content.SourceBalancePreview then
-                S:HandleAccentText(content.SourceBalancePreview.Label)
                 S:HandleIcon(content.SourceBalancePreview.BalanceInfo.CurrencyIcon)
             end
             if content.PlayerBalancePreview then
-                S:HandleAccentText(content.PlayerBalancePreview.Label)
                 S:HandleIcon(content.PlayerBalancePreview.BalanceInfo.CurrencyIcon)
             end
         end

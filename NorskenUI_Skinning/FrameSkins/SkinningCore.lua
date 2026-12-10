@@ -48,23 +48,27 @@ function Skinning:RegisterSkinned(widget)
     self.skinned[widget] = true
 end
 
--- Accent text --
-
----@class AccentTextMixin
-local AccentTextMixin = {}
-
-function AccentTextMixin:NUIUpdateSkinColors()
-    ---@cast self FontString
-    self:SetTextColor(Skinning:GetAccentColor())
+---Resolve the accent from the mode picked in the db: theme, class or custom.
+---@return number r, number g, number b, number a
+function Skinning:GetAccentColor()
+    return NRSKNUI:GetAccentColor(self.db.General.AccentMode, self.db.General.CustomAccentColor)
 end
 
----Copy a Blizzard font object so it can be restyled without repainting the shared original every
----other frame draws from.
+-- Outline fonts --
+
+---@type table<Font, Font>
+local outlineFonts = {}
+local outlineFontCount = 0
+
+---Outlined white copy of a Blizzard font object, so restyling it never repaints the shared original
 ---@param base Font Blizzard font object to copy size and face from
----@param name string
 ---@return Font
-local function CreateOutlinedMirror(base, name)
-    local mirror = CreateFont(name)
+function Skinning:GetOutlineFont(base)
+    local mirror = outlineFonts[base]
+    if mirror then return mirror end
+
+    outlineFontCount = outlineFontCount + 1
+    mirror = CreateFont('NorskenUIOutlineFont' .. outlineFontCount)
     mirror:SetFontObject(base)
 
     -- Read the face and size back off the base so only the outline flag is ours. SetFont drops the
@@ -73,66 +77,10 @@ local function CreateOutlinedMirror(base, name)
     if face and size and not mirror:SetFont(face, size, 'OUTLINE') then
         mirror:SetFontObject(base)
     end
-
-    return mirror
-end
-
----@type table<Font, Font>
-local outlineFonts = {}
-local outlineFontCount = 0
-
----Outlined mirror that stays white, for labels that want the outline without the accent.
----@param base Font Blizzard font object to copy size and face from
----@return Font
-function Skinning:GetOutlineFont(base)
-    local mirror = outlineFonts[base]
-    if mirror then return mirror end
-
-    outlineFontCount = outlineFontCount + 1
-    mirror = CreateOutlinedMirror(base, 'NorskenUIOutlineFont' .. outlineFontCount)
     mirror:SetTextColor(1, 1, 1)
 
     outlineFonts[base] = mirror
     return mirror
-end
-
----@type table<Font, NUIAccentFont>
-local accentFonts = {}
-local accentFontCount = 0
-
----Mirror a Blizzard font object so the accent can recolor it without repainting the shared
----original every other frame draws from. A FontString follows its font object's color live.
----@param base Font Blizzard font object to copy size and face from
----@return NUIAccentFont
-function Skinning:GetAccentFont(base)
-    local mirror = accentFonts[base]
-    if mirror then return mirror end
-
-    accentFontCount = accentFontCount + 1
-    mirror = CreateOutlinedMirror(base, 'NorskenUIAccentFont' .. accentFontCount)
-
-    ---@cast mirror NUIAccentFont
-    Mixin(mirror, AccentTextMixin)
-    -- Callers at file scope run before the profile exists, the skin pass repaints them.
-    if self.db then mirror:NUIUpdateSkinColors() end
-
-    accentFonts[base] = mirror
-    self:RegisterSkinned(mirror)
-    return mirror
-end
-
----Swap a FontString onto an accent mirror of whatever font object it already carries, so its size
----and face are kept. For labels that take their color from that object rather than their own.
----@param text FontString?
-function Skinning:HandleAccentFont(text)
-    -- Re-running would mirror the mirror, so the swap is one way.
-    if not text or text.NUIAccented then return end
-
-    local base = text.GetFontObject and text:GetFontObject()
-    if not base then return end
-
-    text.NUIAccented = true
-    text:SetFontObject(self:GetAccentFont(base))
 end
 
 ---Swap a FontString onto an outlined mirror of whatever font object it already carries, so its size
@@ -148,25 +96,6 @@ function Skinning:HandleOutlineFont(text)
 
     text.NUIOutlined = true
     text:SetFontObject(self:GetOutlineFont(base))
-end
-
----Paint one FontString in the accent, for labels whose own color overrides their font object.
----@param text FontString?
-function Skinning:HandleAccentText(text)
-    if not text or text.NUISkinned then return end
-    text.NUISkinned = true
-
-    ---@cast text FontString & AccentTextMixin
-    Mixin(text, AccentTextMixin)
-    text:NUIUpdateSkinColors()
-
-    self:RegisterSkinned(text)
-end
-
----Resolve the accent from the mode picked in the db: theme, class or custom.
----@return number r, number g, number b, number a
-function Skinning:GetAccentColor()
-    return NRSKNUI:GetAccentColor(self.db.General.AccentMode, self.db.General.CustomAccentColor)
 end
 
 -- Backdrops --
@@ -314,6 +243,48 @@ function Skinning:AddHighlight(widget, region)
     self:UpdateHighlightColor(widget)
 end
 
+-- Divider --
+
+---@class SkinnedDividerMixin
+local SkinnedDividerMixin = {}
+
+function SkinnedDividerMixin:NUIUpdateSkinColors()
+    ---@cast self Texture
+    local border = NRSKNUI:GetBorderColor(Skinning.db.General)
+    self:SetVertexColor(border[1], border[2], border[3], border[4])
+end
+
+-- Accent textures --
+
+---@class SkinnedAccentFillMixin
+local SkinnedAccentFillMixin = {}
+
+function SkinnedAccentFillMixin:NUIUpdateSkinColors()
+    ---@cast self Texture & SkinnedAccentFillMixin
+    local r, g, b = Skinning:GetAccentColor()
+    self:SetColorTexture(r, g, b, self.NUIAlpha)
+end
+
+---Paint a texture as a flat accent fill at this alpha, tracked for later color changes
+---@param texture Texture
+---@param alpha number
+function Skinning:HandleAccentFill(texture, alpha)
+    ---@cast texture Texture & SkinnedAccentFillMixin
+    texture.NUIAlpha = alpha
+    Mixin(texture, SkinnedAccentFillMixin)
+    texture:NUIUpdateSkinColors()
+
+    self:RegisterSkinned(texture)
+end
+
+---@class SkinnedAccentTintMixin
+local SkinnedAccentTintMixin = {}
+
+function SkinnedAccentTintMixin:NUIUpdateSkinColors()
+    ---@cast self Texture
+    self:SetVertexColor(Skinning:GetAccentColor())
+end
+
 -- Module lifecycle --
 
 function Skinning:UpdateDB()
@@ -389,3 +360,8 @@ function Skinning:ApplySettings()
     self:RunPendingSkins()
     self:UpdateColors()
 end
+
+-- Exports --
+
+Skinning.DividerMixin = SkinnedDividerMixin
+Skinning.AccentTintMixin = SkinnedAccentTintMixin

@@ -23,7 +23,6 @@ Skinning:RegisterSkin(nil, 'ReadyCheck', function(S)
     title:ClearAllPoints()
     title:NCSetPoint('TOPLEFT', listener, 'TOPLEFT', 0, -1)
     title:NCSetPoint('TOPRIGHT', listener, 'TOPRIGHT', 0, -1)
-    S:HandleAccentFont(title.TitleText)
 
     local text = _G.ReadyCheckFrameText
     --text:ClearAllPoints()

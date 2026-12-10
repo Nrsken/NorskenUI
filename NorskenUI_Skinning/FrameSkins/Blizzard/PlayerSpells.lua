@@ -149,9 +149,7 @@ local function SkinHeroTalents(S)
     heroTalents:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(heroTalents)
 
-    local dialogText = _G.HeroTalentsSelectionDialogText
     S:HandleCloseButton(heroTalents.CloseButton, heroTalents)
-    S:HandleAccentText(dialogText)
 
     SkinHeroSpecOptions()
     heroTalents:HookScript('OnShow', SkinHeroSpecOptions)
@@ -214,7 +212,6 @@ Skinning:RegisterSkin('Blizzard_PlayerSpells', 'PlayerSpells', function(S)
         end
     end)
 
-    S:HandleAccentFont(PlayerSpellsFrame.TitleContainer and PlayerSpellsFrame.TitleContainer.TitleText)
     S:HandleTabRow(PlayerSpellsFrame.TabSystem, PlayerSpellsFrame, true)
 
     SkinSpellBook(S)

@@ -49,7 +49,6 @@ Skinning:RegisterSkin('Blizzard_GameMenu', 'GameMenu', function(S)
         header:NCStripTextures()
         header:ClearAllPoints()
         header:NCSetPoint('TOP', menu, 'TOP', 0, HEADER_OFFSET)
-        S:HandleAccentFont(header.Text)
     end
 
     hooksecurefunc(menu, 'InitButtons', SkinMenuButtons)

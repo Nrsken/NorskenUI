@@ -15,15 +15,7 @@ local CAROUSEL_ARROW_SIZE = 14
 local DROPDOWN_ARROW_SIZE = 14
 
 local SkinnedButtonMixin = Skinning.ButtonMixin
-
----@class KSLDividerMixin
-local DividerMixin = {}
-
-function DividerMixin:NUIUpdateSkinColors()
-    ---@cast self Texture
-    local border = NRSKNUI:GetBorderColor(Skinning.db.General)
-    self:SetVertexColor(border[1], border[2], border[3], border[4])
-end
+local DividerMixin = Skinning.DividerMixin
 
 ---Acquire is the one point every pooled frame passes through, whichever Refresh path asked for it.
 ---@param pool table?
@@ -91,7 +83,7 @@ local function SkinEntryFrame(entry)
     Skinning:AddHighlight(teleport, teleport.Icon)
 
     local divider = entry.Divider
-    ---@cast divider Texture & KSLDividerMixin
+    ---@cast divider Texture & SkinnedDividerMixin
     Mixin(divider, DividerMixin)
     divider:NUIUpdateSkinColors()
     Skinning:RegisterSkinned(divider)
@@ -115,10 +107,9 @@ local function SkinRaidBlock(block)
     block.NUISkinned = true
 
     SkinInset(block)
-    Skinning:HandleAccentText(block.TitleText)
 
     local divider = block.Divider
-    ---@cast divider Texture & KSLDividerMixin
+    ---@cast divider Texture & SkinnedDividerMixin
     Mixin(divider, DividerMixin)
     divider:NUIUpdateSkinColors()
     Skinning:RegisterSkinned(divider)
@@ -172,7 +163,6 @@ local function SkinPopupShell(frame)
     frame:NCStripTextures('Keyed')
     Skinning:CreatePanelBackdrop(frame)
     Skinning:HandleCloseButton(frame.CloseButton, frame)
-    Skinning:HandleAccentText(frame.Title)
 end
 
 ---The looting item card art, shared by the drop rows and the mythic plus card.
@@ -216,7 +206,6 @@ local function SkinSpecCard(card)
     card:NCStripTextures('Keyed')
     Skinning:CreatePanelBackdrop(card)
 
-    Skinning:HandleAccentText(card.Title)
     Skinning:HandleButton(card.LootSpecButton)
 
     HookPool(card.iconPool, SkinReminderIcon)
@@ -227,7 +216,6 @@ local function SkinMainFrame(S)
     local frame = _G.KeystoneLootFrame
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentText(frame.TitleText or (frame.TitleContainer and frame.TitleContainer.TitleText))
     S:HandleTabRow(frame.TabSystem, frame, true)
 
     for _, dropdown in ipairs({

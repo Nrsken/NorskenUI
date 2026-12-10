@@ -25,7 +25,6 @@ end
 ---@param frame PortraitFrameTemplate
 local function SkinShell(S, frame)
     S:HandlePortraitFrame(frame)
-    S:HandleAccentText(frame.TitleContainer.TitleText)
 end
 
 ---@param S SkinningModule

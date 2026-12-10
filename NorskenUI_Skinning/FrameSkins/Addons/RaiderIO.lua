@@ -126,9 +126,7 @@ local function SkinGuildWeekly()
     RaiderIOFrame:NCSetPoint(PANEL_POINT, ChallengesFrame, PANEL_RELATIVE_POINT, PANEL_X, PANEL_Y)
     RaiderIOFrame:SetFrameStrata('TOOLTIP')
 
-    -- Handle the title text. SetFontObject clears the string's own color, so size comes first.
     RaiderIOFrame.Title:SetFontStyle(Skinning.db, TITLE_SIZE)
-    Skinning:HandleAccentText(RaiderIOFrame.Title)
     RaiderIOFrame.Title:ClearAllPoints()
     RaiderIOFrame.Title:NCSetPoint('TOPLEFT', RaiderIOFrame, 'TOPLEFT', PANEL_INSET, -PANEL_INSET)
 
@@ -292,7 +290,6 @@ local function SkinBuildsFrame(frame)
     buildsFrameSkinned = true
 
     Skinning:HandlePortraitFrame(frame)
-    Skinning:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
     -- The resize grip is the one piece of Blizzard art the frame keeps, so it only loses its color.
     if frame.ResizeButton then
@@ -316,7 +313,6 @@ local function SkinBuildsFrame(frame)
         if empty.Image then empty.Image.ncNoStrip = true end
         empty:NCStripTextures('Alpha')
         Skinning:CreatePanelBackdrop(empty, 'Transparent')
-        Skinning:HandleAccentFont(empty.Text)
     end
 
     local feedback = FindFeedbackFrame(frame)

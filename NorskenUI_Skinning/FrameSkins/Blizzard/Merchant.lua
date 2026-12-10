@@ -155,7 +155,6 @@ local function SkinPageButton(S, button, isPrev)
             else
                 region:NCSetPoint('RIGHT', button, 'LEFT', -3, 0)
             end
-            S:HandleAccentFont(region)
         end
     end
 end
@@ -167,8 +166,6 @@ Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'MerchantFrame', function(S)
     if not frame then return end
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
-    S:HandleAccentFont(_G.MerchantPageText)
 
     -- shown and hidden per tab, alpha holds through that
     _G.BuybackBG:SetAlpha(0)

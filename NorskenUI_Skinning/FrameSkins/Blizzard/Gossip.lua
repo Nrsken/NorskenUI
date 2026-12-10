@@ -39,7 +39,6 @@ Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'GossipFrame', function(S)
     if not frame then return end
 
     S:HandlePortraitFrame(frame)
-    S:HandleAccentFont(frame.TitleContainer and frame.TitleContainer.TitleText)
 
     -- the theme container re-atlases this on every show, alpha holds through that
     frame.Background:SetAlpha(0)
