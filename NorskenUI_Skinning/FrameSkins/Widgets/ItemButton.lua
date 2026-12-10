@@ -22,13 +22,13 @@ local SkinnedItemButtonMixin = {}
 ---@param b number
 function SkinnedItemButtonMixin:NUISetQualityColor(r, g, b)
     self.NUIQualityShown = true
-    self:SetBorderColor(r, g, b, 1)
+    self.NUIArtFrame:SetBorderColor(r, g, b, 1)
 end
 
 function SkinnedItemButtonMixin:NUIResetQualityColor()
     self.NUIQualityShown = nil
     local border = NRSKNUI:GetBorderColor(Skinning.db.General)
-    self:SetBorderColor(border[1], border[2], border[3], border[4])
+    self.NUIArtFrame:SetBorderColor(border[1], border[2], border[3], border[4])
 end
 
 function SkinnedItemButtonMixin:NUIUpdateSkinColors()
@@ -37,7 +37,29 @@ function SkinnedItemButtonMixin:NUIUpdateSkinColors()
     self.NUISlotBg:SetColorTexture(bg[1], bg[2], bg[3], bg[4])
     if self.NUIQualityShown then return end
     local border = NRSKNUI:GetBorderColor(general)
-    self:SetBorderColor(border[1], border[2], border[3], border[4])
+    self.NUIArtFrame:SetBorderColor(border[1], border[2], border[3], border[4])
+end
+
+---Square the icon inside the border, before any strip of the button's regions
+function SkinnedItemButtonMixin:NUIPrepareIcon()
+    ---@cast self NUIItemButton & SkinnedItemButtonMixin
+    local icon = self.icon or self.Icon
+    if icon then
+        icon:NCSetInside(self.NUIArtFrame)
+        icon:NCSetZoom()
+    end
+
+    -- 12.1.7 rounds these with a mask, which hides them once a strip empties it
+    if self.Mask then
+        icon:RemoveMaskTexture(self.Mask)
+        self:GetNormalTexture():RemoveMaskTexture(self.Mask)
+        self:GetPushedTexture():RemoveMaskTexture(self.Mask)
+    end
+end
+
+-- 12.1.7 resets the icon's tex coords on every new texture, which undoes the zoom
+function SkinnedItemButtonMixin:NUIZoomIcon()
+    GetItemButtonIconTexture(self):NCSetZoom()
 end
 
 ---@param item NUIItemButton
@@ -55,30 +77,18 @@ local function UpdateAzeriteEmpoweredItem(item)
     item.AzeriteTexture:SetDrawLayer('BORDER', 1)
 end
 
----@param button NUIItemButton
-local function ZoomIcon(button)
-    GetItemButtonIconTexture(button):NCSetZoom()
-end
-
 ---Skin an item slot button (paperdoll/inspect slots, flyout buttons)
 ---@param button NUIItemButton
 function Skinning:HandleItemButton(button)
     if not button or button.NUISkinned then return end
     button.NUISkinned = true
 
+    ---@cast button NUIItemButton & SkinnedItemButtonMixin
+    Mixin(button, SkinnedItemButtonMixin)
+    button.NUIArtFrame = button
+    button:NUIPrepareIcon()
+
     local icon = button.icon or button.Icon
-    if icon then
-        icon:NCSetInside()
-        icon:NCSetZoom()
-    end
-
-    -- 12.1.7 rounds these with a mask, which hides them once the strip below empties it
-    if button.Mask then
-        icon:RemoveMaskTexture(button.Mask)
-        button:GetNormalTexture():RemoveMaskTexture(button.Mask)
-        button:GetPushedTexture():RemoveMaskTexture(button.Mask)
-    end
-
     local normal = button.GetNormalTexture and button:GetNormalTexture()
     if normal then normal:SetAlpha(0) end
 
@@ -115,9 +125,8 @@ function Skinning:HandleItemButton(button)
         button.ignoreTexture:SetTexture(TRANSPARENT_TEXTURE)
     end
 
-    -- 12.1.7 resets the icon's tex coords on every new texture, which undoes the zoom
     if button.SetItemButtonTexture then
-        hooksecurefunc(button, 'SetItemButtonTexture', ZoomIcon)
+        hooksecurefunc(button, 'SetItemButtonTexture', SkinnedItemButtonMixin.NUIZoomIcon)
     end
 
     if button.DisplayAsAzeriteItem then
@@ -126,10 +135,6 @@ function Skinning:HandleItemButton(button)
     end
 
     button:NCAddBorders()
-
-    ---@cast button Button & SkinnedItemButtonMixin
-    Mixin(button, SkinnedItemButtonMixin)
-
     self:RegisterSkinned(button)
 
     if button.IconBorder then
@@ -167,3 +172,7 @@ function Skinning:HandleIconBorder(iconBorder, owner)
         owner:NUIResetQualityColor()
     end
 end
+
+-- Exports --
+
+Skinning.ItemButtonMixin = SkinnedItemButtonMixin

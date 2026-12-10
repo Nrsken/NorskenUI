@@ -260,7 +260,7 @@
 ---@class SkinnedItemButtonMixin : Button
 ---@field NUIQualityShown boolean?
 ---@field NUISlotBg Texture
----@field SetBorderColor fun(self, r: number, g: number, b: number, a: number?) Installed by AddBorders
+---@field NUIArtFrame Frame & PublicBackdropMixin carries the borders and the icon, the button unless it's off the grid
 
 ---@class SkinnedStatusBarMixin : StatusBar
 ---@field NUIKeepColor boolean?
