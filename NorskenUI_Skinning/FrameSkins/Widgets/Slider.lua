@@ -7,9 +7,10 @@ local Mixin = Mixin
 local CreateFrame = CreateFrame
 
 local THUMB_THICKNESS = 10
-local THUMB_LENGTH = 14
+local THUMB_LENGTH = 24
 local SCROLLBAR_THUMB_LENGTH = 24
-local GRIP_INSET = 2
+-- The thumb runs flush to the track's ends, so clear the inset border and a 1px gap
+local GRIP_INSET = 3
 
 ---@class SkinnedSliderMixin
 ---@field NUIThumb Texture? The accent-colored grip drawn inside the invisible thumb texture
@@ -98,12 +99,15 @@ function Skinning:HandleSlider(slider, isScrollBar)
         thumb:SetSize(vertical and THUMB_THICKNESS or THUMB_LENGTH, vertical and THUMB_LENGTH or THUMB_THICKNESS)
         thumb:SetColorTexture(0, 0, 0, 0)
 
-        local insetX = vertical and 0 or GRIP_INSET
-        local insetY = vertical and GRIP_INSET or 0
+        -- Along the track the grip follows the thumb, across it fills the track inside the border
+        local xFrom = vertical and slider or thumb
+        local yFrom = vertical and thumb or slider
 
         local grip = slider:CreateTexture(nil, 'OVERLAY', nil, 1)
-        grip:SetPoint('TOPLEFT', thumb, 'TOPLEFT', insetX, -insetY)
-        grip:SetPoint('BOTTOMRIGHT', thumb, 'BOTTOMRIGHT', -insetX, insetY)
+        grip:SetPoint('LEFT', xFrom, 'LEFT', GRIP_INSET, 0)
+        grip:SetPoint('RIGHT', xFrom, 'RIGHT', -GRIP_INSET, 0)
+        grip:SetPoint('TOP', yFrom, 'TOP', 0, -GRIP_INSET)
+        grip:SetPoint('BOTTOM', yFrom, 'BOTTOM', 0, GRIP_INSET)
         grip:NCDisablePixelSnap()
         slider.NUIThumb = grip
     end
