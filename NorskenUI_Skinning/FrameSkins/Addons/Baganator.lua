@@ -76,6 +76,15 @@ local function SkinItemButton(button)
 
     art:NCAddBorders()
     button:NUIUpdateSkinColors()
+
+    -- The search dimming goes on the art frame, so it covers our edges too
+    for _, overlay in ipairs({ button.searchOverlay, button.ItemContextOverlay }) do
+        overlay:SetParent(art)
+        overlay:NCDisablePixelSnap()
+        overlay:ClearAllPoints()
+        overlay:SetAllPoints(art)
+    end
+
     Skinning:RegisterSkinned(button)
     Skinning:HandleIconBorder(button.IconBorder, button)
 end
