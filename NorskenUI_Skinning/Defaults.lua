@@ -73,6 +73,7 @@ Skinning.Defaults = {
             StaticPopups = true,
             TalentLoadoutsEx = true,
             TeleportMenu = true,
+            WorldMap = true,
         },
     },
 

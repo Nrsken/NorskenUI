@@ -915,6 +915,7 @@ L['Character Frame'] = true
 L['Game Menu'] = true
 L['Inspect Frame'] = true
 L['Gossip Frame'] = true
+L['Map & Quest Log'] = true
 L['Quest Frame'] = true
 L['Right-Click Menus'] = true
 L['Raider.IO'] = true

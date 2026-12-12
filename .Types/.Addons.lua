@@ -27,10 +27,6 @@
 ---@class BaganatorItemButton : NUIItemButton
 ---@field SlotBackground Texture
 
----@class BaganatorSideTab : Button
----@field Background Texture
----@field Icon Texture
-
 ---@class MasqueGroup
 ---@field db { Disabled: boolean? }
 

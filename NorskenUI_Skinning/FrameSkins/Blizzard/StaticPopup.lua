@@ -7,6 +7,7 @@ local _G = _G
 local gsub = string.gsub
 local strlower = strlower
 local hooksecurefunc = hooksecurefunc
+local ipairs = ipairs
 
 ---@param popup Frame
 ---@param key string
@@ -64,6 +65,30 @@ local function SkinStaticPopup(S, popup)
     end
 end
 
+-- Party Sync dialogs --
+
+---@param S SkinningModule
+---@param dialog table A QuestSessionManager dialog, group invite confirmations too
+local function SkinSessionDialog(S, dialog)
+    dialog:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(dialog)
+
+    local buttons = dialog.ButtonContainer
+    S:HandleButton(buttons.Confirm)
+    S:HandleButton(buttons.Decline)
+
+    -- It folds the dialog into the quest log's Party Sync bar
+    local minimize = dialog.MinimizeButton
+    if minimize then
+        minimize:SetNormalTexture(NRSKNUI.ClearTexture)
+        minimize:SetPushedTexture(NRSKNUI.ClearTexture)
+        minimize:SetDisabledTexture(NRSKNUI.ClearTexture)
+        minimize:SetHighlightTexture(NRSKNUI.ClearTexture)
+        local size = minimize:GetWidth() * 0.8
+        S:CreateArrowTexture(minimize, 'down', size, size, nil, nil, nil, nil, nil, 'edge')
+    end
+end
+
 Skinning:RegisterSkin(nil, 'StaticPopups', function(S)
     local index = 1
     local popup = _G['StaticPopup' .. index]
@@ -73,5 +98,9 @@ Skinning:RegisterSkin(nil, 'StaticPopups', function(S)
 
         index = index + 1
         popup = _G['StaticPopup' .. index]
+    end
+
+    for _, dialog in ipairs(_G.QuestSessionManager.SessionManagementDialogs) do
+        SkinSessionDialog(S, dialog)
     end
 end)

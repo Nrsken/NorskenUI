@@ -2001,6 +2001,7 @@
 ---@field StaticPopups boolean
 ---@field TalentLoadoutsEx boolean
 ---@field TeleportMenu boolean
+---@field WorldMap boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.General
 ---@field [string] any

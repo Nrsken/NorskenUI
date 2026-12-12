@@ -3,13 +3,19 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 
+local GetMaterialTextColors = GetMaterialTextColors
 local hooksecurefunc = hooksecurefunc
-local ipairs = ipairs
 local strmatch = string.match
 local format = string.format
+local strsub = string.sub
+local ipairs = ipairs
+local select = select
+local Mixin = Mixin
 local _G = _G
 
+local COMPLETED_COLOR = QUEST_OBJECTIVE_COMPLETED_FONT_COLOR_DARK_BACKGROUND
 local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
+local COMPLETE = COMPLETE
 
 local PANELS = { 'QuestFrameDetailPanel', 'QuestFrameProgressPanel', 'QuestFrameRewardPanel', 'QuestFrameGreetingPanel' }
 local SCROLL_FRAMES = { 'QuestDetailScrollFrame', 'QuestProgressScrollFrame', 'QuestRewardScrollFrame', 'QuestGreetingScrollFrame' }
@@ -18,7 +24,8 @@ local BUTTONS = {
     'QuestFrameCompleteButton', 'QuestFrameGoodbyeButton',
     'QuestFrameCompleteQuestButton', 'QuestFrameGreetingGoodbyeButton',
 }
-local REWARD_FRAMES = { 'HonorFrame', 'SkillPointFrame', 'ArtifactXPFrame', 'WarModeBonusFrame' }
+-- The map's rewards make money and XP buttons too, the dialog's are plain text
+local REWARD_FRAMES = { 'HonorFrame', 'SkillPointFrame', 'ArtifactXPFrame', 'WarModeBonusFrame', 'XPFrame', 'MoneyFrame' }
 
 -- faction seals colour their text for parchment, the light twins read on a dark panel
 local SEAL_COLORS = {
@@ -27,16 +34,16 @@ local SEAL_COLORS = {
 }
 local SEAL_FALLBACK = '99ccff'
 
-local infoTitles, infoTexts
-local recolored = false -- the shared quest text currently carries our colours
-
+-- Outlined first, as swapping the font object resets the color
 ---@param fontString FontString
 local function SetTitleColor(fontString)
+    Skinning:HandleOutlineFont(fontString)
     fontString:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 end
 
 ---@param fontString FontString
 local function SetBodyColor(fontString)
+    Skinning:HandleOutlineFont(fontString)
     fontString:SetTextColor(1, 1, 1)
 end
 
@@ -64,7 +71,10 @@ end
 local function SkinRewards(rewardsFrame)
     for _, button in ipairs(rewardsFrame.RewardButtons) do
         SkinRewardButton(button)
-        button.Name:SetTextColor(1, 1, 1)
+        SetBodyColor(button.Name)
+    end
+    for _, key in ipairs(REWARD_FRAMES) do
+        SkinRewardButton(rewardsFrame[key])
     end
     for button in rewardsFrame.spellRewardPool:EnumerateActive() do
         SkinRewardButton(button)
@@ -78,6 +88,24 @@ local function SkinRewards(rewardsFrame)
 end
 
 -- Quest text --
+
+-- The frames QuestInfo_Display fills inside a window whose parchment a skin removed
+local skinnedHosts = {}
+local infoTitles, infoTexts
+local recolored = false -- The shared quest text carries our colors now
+local COMPLETE_SUFFIX = ' (' .. COMPLETE .. ')'
+
+-- Blizzard colors objectives for parchment, a finished one ends in its Complete suffix
+local function PaintObjectives()
+    for _, objective in ipairs(_G.QuestInfoObjectivesFrame.Objectives) do
+        local text = objective:GetText()
+        if text and strsub(text, - #COMPLETE_SUFFIX) == COMPLETE_SUFFIX then
+            objective:SetTextColor(COMPLETED_COLOR:GetRGB())
+        else
+            SetBodyColor(objective)
+        end
+    end
+end
 
 local function RecolorSeal()
     local seal = _G.QuestInfoSealFrame
@@ -104,11 +132,28 @@ local function PaintInfo(r, g, b, tr, tg, tb)
     end
 end
 
--- QuestInfoFrame is shared with the world map and quest log popup, so only the dialog (questLog nil) gets our colours
-local function OnQuestInfoDisplay()
+-- Outlines read on our panels but smudge on parchment, so they come off for the popup
+---@param outlined boolean
+local function OutlineInfo(outlined)
+    local swap = outlined and Skinning.HandleOutlineFont or Skinning.RemoveOutlineFont
+    for _, list in ipairs({ infoTitles, infoTexts, _G.QuestInfoObjectivesFrame.Objectives }) do
+        for _, fontString in ipairs(list) do
+            swap(Skinning, fontString)
+        end
+    end
+    for _, button in ipairs(_G.QuestInfoRewardsFrame.RewardButtons) do
+        swap(Skinning, button.Name)
+    end
+    swap(Skinning, _G.QuestInfoQuestType)
+end
+
+-- Every quest window shares this text but the quest log popup keeps its parchment
+---@param _template table
+---@param parentFrame Frame
+local function OnQuestInfoDisplay(_template, parentFrame)
     local infoFrame = _G.QuestInfoFrame
-    if infoFrame.questLog then
-        -- Blizzard only recolours when the material changes, so hand its colours back itself
+    if not skinnedHosts[parentFrame] then
+        -- Blizzard only recolors when the material changes, so hand its colors back itself
         if not recolored then return end
         recolored = false
 
@@ -116,16 +161,50 @@ local function OnQuestInfoDisplay()
         if QuestTextContrast.UseLightText() then
             textColor, titleColor = GetMaterialTextColors('Stone')
         end
+        OutlineInfo(false)
         PaintInfo(titleColor[1], titleColor[2], titleColor[3], textColor[1], textColor[2], textColor[3])
         return
     end
 
     recolored = true
     local r, g, b = NORMAL_FONT_COLOR:GetRGB()
+    OutlineInfo(true)
     PaintInfo(r, g, b, 1, 1, 1)
     SetBodyColor(_G.QuestInfoQuestType)
+    PaintObjectives()
     RecolorSeal()
-    SkinRewards(_G.QuestInfoRewardsFrame)
+    SkinRewards(infoFrame.rewardsFrame)
+end
+
+---Our colors on the quest text QuestInfo_Display puts into these frames
+---@param ... Frame
+function Skinning:SkinQuestInfo(...)
+    for index = 1, select('#', ...) do
+        skinnedHosts[select(index, ...)] = true
+    end
+    if infoTitles then return end
+
+    local rewardsFrame = _G.QuestInfoRewardsFrame
+    infoTitles = {
+        _G.QuestInfoTitleHeader,
+        _G.QuestInfoDescriptionHeader,
+        _G.QuestInfoObjectivesHeader,
+        rewardsFrame.Header,
+    }
+    infoTexts = {
+        _G.QuestInfoDescriptionText,
+        _G.QuestInfoObjectivesText,
+        _G.QuestInfoGroupSize,
+        _G.QuestInfoRewardText,
+        _G.QuestInfoTimerText,
+        _G.QuestInfoSpellObjectiveLearnLabel,
+        rewardsFrame.ItemChooseText,
+        rewardsFrame.ItemReceiveText,
+        rewardsFrame.PlayerTitleText,
+        rewardsFrame.QuestSessionBonusReward,
+        rewardsFrame.XPFrame.ReceiveText,
+    }
+    hooksecurefunc('QuestInfo_Display', OnQuestInfoDisplay)
 end
 
 -- the greeting titles carry colour codes for parchment, a fixed colour ignores them as Blizzard's dark mode does
@@ -144,17 +223,78 @@ end
 
 -- Skin --
 
----@param S SkinningModule
-local function SkinModelScene(S)
-    local scene = _G.QuestModelScene
-    if not scene then return end
+-- Quest portrait --
 
-    scene:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(scene)
-    if scene.ModelTextFrame then
-        scene.ModelTextFrame:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(scene.ModelTextFrame)
+-- Windows whose quest portrait hangs off another frame's top right corner, by window
+local portraitAnchors = {}
+---@type Frame
+local portraitBackdrop
+
+---@param parentFrame Frame The window QuestFrame_ShowQuestPortrait put the portrait on
+local function OnShowQuestPortrait(parentFrame)
+    local scene = _G.QuestModelScene
+    -- Every show lifts the scene to level 1000, which carries our backdrop over the model
+    portraitBackdrop:SetFrameLevel(scene:GetFrameLevel() - 1)
+
+    local anchor = portraitAnchors[parentFrame]
+    if not anchor then return end
+
+    scene:ClearAllPoints()
+    scene:NCSetPoint('TOPLEFT', anchor, 'TOPRIGHT', 0, 0)
+end
+
+---The quest NPC's model, name and text as one panel, beside the window from its top
+---@param owner Frame The window that shows the portrait
+---@param anchor Frame What the panel hangs off, its top right corner
+function Skinning:SkinQuestPortrait(owner, anchor)
+    portraitAnchors[owner] = anchor
+
+    local scene = _G.QuestModelScene
+    if scene.NUISkinned then return end
+    scene.NUISkinned = true
+
+    scene:NCStripTextures('Keyed') -- Main 3d model backdrop texture and border
+
+    local text = scene.ModelTextFrame
+    text:NCStripTextures('Keyed') -- The texture behind the text, the name and scroll frame
+    text:ClearAllPoints()
+    text:NCSetPoint('TOPLEFT', scene, 'BOTTOMLEFT', 0, 0)
+    text:NCSetWidth(scene:GetWidth()) -- Sync width with the model, they diff sligtly
+
+    local scroll = _G.QuestNPCModelTextScrollFrame
+    if scroll then
+        self:HandleTrimScrollBar(scroll.ScrollBar)
+        scroll:ClearAllPoints()
+        scroll:NCSetPoint('TOPLEFT', text, 'TOPLEFT', 8, -16)
+        scroll:NCSetPoint('BOTTOMRIGHT', text, 'BOTTOMRIGHT', -12, 16)
     end
+
+    local npcName = _G.QuestNPCModelNameText
+    if npcName then
+        npcName:ClearAllPoints()
+        npcName:NCSetPoint('TOP', scene, 'TOP', 0, -6)
+    end
+
+    local backdrop = self:CreatePanelBackdrop(scene)
+    if not backdrop then return end
+    backdrop:ClearAllPoints()
+    backdrop:NCSetPoint('TOPLEFT', scene, 'TOPLEFT')
+    backdrop:NCSetPoint('BOTTOMRIGHT', text, 'BOTTOMRIGHT')
+    portraitBackdrop = backdrop
+
+    -- Splits the model from the name and text under it
+    local art = scene.ModelBackground
+    local divider = backdrop:CreateTexture(nil, 'ARTWORK')
+    ---@cast divider Texture & SkinnedDividerMixin
+    Mixin(divider, self.DividerMixin)
+    divider:SetColorTexture(1, 1, 1, 1)
+    divider:NCSetPoint('BOTTOMLEFT', art, 2)
+    divider:NCSetPoint('BOTTOMRIGHT', art, -2)
+    divider:SetHeight(1)
+    divider:NUIUpdateSkinColors()
+    self:RegisterSkinned(divider)
+
+    hooksecurefunc('QuestFrame_ShowQuestPortrait', OnShowQuestPortrait)
 end
 
 Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'QuestFrame', function(S)
@@ -180,28 +320,13 @@ Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'QuestFrame', function(S)
     for index = 1, 6 do
         SkinRewardButton(_G['QuestProgressItem' .. index])
     end
-    local rewardsFrame = _G.QuestInfoRewardsFrame
-    for _, key in ipairs(REWARD_FRAMES) do
-        SkinRewardButton(rewardsFrame[key])
-    end
+    S:SkinQuestPortrait(frame, frame)
+    S:SkinQuestInfo(_G.QuestDetailScrollChildFrame, _G.QuestRewardScrollChildFrame)
 
-    SkinModelScene(S)
-
-    infoTitles = {
-        _G.QuestInfoTitleHeader, _G.QuestInfoDescriptionHeader, _G.QuestInfoObjectivesHeader, rewardsFrame.Header,
-    }
-    infoTexts = {
-        _G.QuestInfoDescriptionText, _G.QuestInfoObjectivesText, _G.QuestInfoGroupSize, _G.QuestInfoRewardText,
-        _G.QuestInfoTimerText, _G.QuestInfoSpellObjectiveLearnLabel,
-        rewardsFrame.ItemChooseText, rewardsFrame.ItemReceiveText, rewardsFrame.PlayerTitleText,
-        rewardsFrame.QuestSessionBonusReward, rewardsFrame.XPFrame.ReceiveText,
-    }
-
-    -- only QuestFrame.lua calls these two, so they never reach text outside the dialog
+    -- Only QuestFrame.lua calls these two, so they never reach text outside the dialog
     hooksecurefunc('QuestFrame_SetTitleTextColor', SetTitleColor)
     hooksecurefunc('QuestFrame_SetTextColor', SetBodyColor)
     hooksecurefunc('QuestFrameProgressItems_Update', PaintProgressMoney)
-    hooksecurefunc('QuestInfo_Display', OnQuestInfoDisplay)
 
     -- OnShow is bound in XML, the global hook only sees the QUEST_LOG_UPDATE refresh
     _G.QuestFrameGreetingPanel:HookScript('OnShow', PaintGreetingTitles)

@@ -88,14 +88,26 @@ end
 ---before any SetTextColor on the same label.
 ---@param text FontString?
 function Skinning:HandleOutlineFont(text)
-    -- Re-running would mirror the mirror, so the swap is one way.
-    if not text or text.NUIOutlined then return end
+    -- Re-running would mirror the mirror
+    if not text or text.NUIBaseFont then return end
 
     local base = text.GetFontObject and text:GetFontObject()
     if not base then return end
 
-    text.NUIOutlined = true
+    text.NUIBaseFont = base
     text:SetFontObject(self:GetOutlineFont(base))
+end
+
+---Put a string back on the font object HandleOutlineFont took it off, keeping its color
+---@param text FontString
+function Skinning:RemoveOutlineFont(text)
+    local base = text.NUIBaseFont
+    if not base then return end
+
+    local r, g, b, a = text:GetTextColor()
+    text.NUIBaseFont = nil
+    text:SetFontObject(base)
+    text:SetTextColor(r, g, b, a)
 end
 
 -- Backdrops --
@@ -150,7 +162,7 @@ end
 ---@param template string? 'Transparent' pins the background alpha at 0.5
 ---@param skipRegister boolean? Skip recolor registration (caller owns coloring)
 ---@param isWidget boolean? Color it from the Widget palette and give it the widget glow
----@return Frame|nil backdrop
+---@return (Frame & PublicBackdropMixin & SkinnedBackdropMixin)? backdrop
 function Skinning:CreatePanelBackdrop(frame, template, skipRegister, isWidget)
     if not frame then return end
     if frame.NUIBackdrop then return frame.NUIBackdrop end
@@ -221,7 +233,7 @@ end
 
 local HIGHLIGHT_INSET = 2
 
----@param widget Button
+---@param widget Frame
 function Skinning:UpdateHighlightColor(widget)
     if not widget.NUIHighlight then return end
     local highlight = self.db.General.HighlightColor
@@ -229,7 +241,7 @@ function Skinning:UpdateHighlightColor(widget)
 end
 
 ---Inset ADD-blended highlight, recolored on every theme/color change.
----@param widget Button
+---@param widget Frame
 ---@param region Region? Cover this instead, for a button whose art is smaller than its hit area
 function Skinning:AddHighlight(widget, region)
     local highlight = widget:CreateTexture(nil, 'HIGHLIGHT')

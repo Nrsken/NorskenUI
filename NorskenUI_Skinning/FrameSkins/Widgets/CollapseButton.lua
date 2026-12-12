@@ -15,6 +15,7 @@ local HIGHTLIGHT_ATLAS = 'UI-QuestTrackerButton-Yellow-Highlight'
 local PLUS_TEXTURE = NRSKNUI.Media.GUITextures .. 'plus-sign.png'
 local MINUS_TEXTURE = NRSKNUI.Media.GUITextures .. 'minus-sign.png'
 local PLUS_MINUS_SIZE = 14
+local LIST_GLYPH_SIZE = 16
 local PLUS_MINUS_REST_ALPHA = 0.85
 local PLUS_MINUS_HOVER_MULT = 1.25
 
@@ -251,4 +252,22 @@ function Skinning:ReskinPlusMinus(button, size)
     button:NUIUpdateSkinColors()
 
     self:RegisterSkinned(button)
+end
+
+---@param button NUIListCollapseButton
+---@param collapsed boolean?
+local function SetListCollapsed(button, collapsed)
+    Skinning:SetPlusMinusGlyph(button.Icon, collapsed, LIST_GLYPH_SIZE)
+    -- Blizzard sets its atlas as the highlight again on every change
+    button:SetHighlightTexture(NRSKNUI.ClearTexture)
+end
+
+---Our glyph on a list header's CollapseButton, kept through every state change
+---@param button NUIListCollapseButton?
+function Skinning:HandleListCollapse(button)
+    if not button or button.NUISkinned then return end
+    button.NUISkinned = true
+
+    hooksecurefunc(button, 'UpdateCollapsedState', SetListCollapsed)
+    SetListCollapsed(button, button.collapsed)
 end

@@ -12,6 +12,8 @@ local PanelTemplates_SelectTab = PanelTemplates_SelectTab
 local PanelTemplates_DeselectTab = PanelTemplates_DeselectTab
 local PanelTemplates_SetDisabledTabState = PanelTemplates_SetDisabledTabState
 
+local SIDE_TAB_SELECTED_ALPHA = 0.3
+
 local SkinnedTabMixin = {}
 
 ---@param selected boolean
@@ -98,6 +100,62 @@ function Skinning:HandleTab(tab, isWidget)
 
     tab:NUISetTabSelected(tab.isSelected or wasActive)
     self:RegisterSkinned(tab)
+end
+
+---Skin an icon tab on a window's edge, accent filled while selected
+---@param tab NUISideTab
+---@param glyph boolean? Blizzard's atlas glyph, drawn at its own size on our panel, not a bordered icon
+function Skinning:HandleSideTab(tab, glyph)
+    if tab.NUISkinned then return end
+    tab.NUISkinned = true
+
+    tab:NCStripTextures('Layer', { 'BACKGROUND', 'HIGHLIGHT' })
+    if tab.TabGlow then
+        tab.TabGlow:NCStripTextures('ClearHide')
+    end
+
+    local icon = tab.Icon
+    if tab.Mask then
+        icon:RemoveMaskTexture(tab.Mask)
+    end
+
+    -- Blizzard shows and hides it with the selection, only its look is ours
+    local selected = tab.SelectedTexture
+    if selected then
+        selected:SetBlendMode('BLEND')
+        selected:ClearAllPoints()
+    end
+
+    if glyph then
+        local backdrop = self:CreatePanelBackdrop(tab, nil, nil, true)
+        if not backdrop then return end
+
+        -- The tab's width holds its art's empty right edge, the glyph sits half of it left
+        local trim = tab:GetIconAnchorOffsetsForTabArt() * 2
+        local inset = self.HIGHLIGHT_INSET
+        backdrop:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', trim, 0)
+        self:AddHighlight(tab)
+        tab.NUIHighlight:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', trim - inset, inset)
+
+        -- It sits a level above our edges, so it stays inside them
+        if selected then
+            selected:SetDrawLayer('BACKGROUND')
+            selected:NCSetInside(backdrop.backdropBackground)
+        end
+    else
+        self:HandleIcon(icon, true)
+        self:AddHighlight(tab, icon)
+
+        if selected then
+            -- Some templates put it on the icon's layer, where it could draw under the icon
+            selected:SetDrawLayer('OVERLAY')
+            selected:SetAllPoints(icon)
+        end
+    end
+
+    if selected then
+        self:HandleAccentFill(selected, SIDE_TAB_SELECTED_ALPHA)
+    end
 end
 
 ---Skin a row of tabs, optionally moving the row under the anchor's bottom edge.

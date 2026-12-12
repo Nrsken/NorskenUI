@@ -18,7 +18,6 @@ local CHECK_INSET = 6
 local PARCHMENT_ALPHA = 0.35
 local RESET_BUTTON_SIZE = 14
 local SEARCH_ROW_INSET = 8
-local COLLAPSE_GLYPH_SIZE = 16
 local RANK_BUTTON_SIZE = 18
 local RANK_BUTTON_GAP = 4
 local RANK_ARROW_SIZE = 11
@@ -287,6 +286,7 @@ local function SkinRecipeRow(row)
         if row.CollapseButton then
             row:SetNormalTexture(NRSKNUI.ClearTexture)
             row:SetHighlightTexture(NRSKNUI.ClearTexture)
+            Skinning:HandleListCollapse(row.CollapseButton)
         end
 
         if row.SelectedOverlay then
@@ -299,15 +299,6 @@ local function SkinRecipeRow(row)
     end
 
     row:NUIUpdateSkinColors()
-end
-
----@param row NUIProfessionsCategoryRow
----@param collapsed boolean
-local function SetCategoryCollapsed(row, collapsed)
-    local button = row.CollapseButton
-    Skinning:SetPlusMinusGlyph(button.Icon, collapsed, COLLAPSE_GLYPH_SIZE)
-    -- Blizzard sets its atlas as the highlight again on every change
-    button:SetHighlightTexture(NRSKNUI.ClearTexture)
 end
 
 ---@param S SkinningModule
@@ -742,7 +733,6 @@ Skinning:RegisterSkin('Blizzard_Professions', 'Professions', function(S)
     end
 
     hooksecurefunc('OpenProfessionsItemFlyout', SkinItemFlyout)
-    hooksecurefunc(ProfessionsRecipeListCategoryMixin, 'UpdateCollapsedState', SetCategoryCollapsed)
 end)
 
 -- Professions book --

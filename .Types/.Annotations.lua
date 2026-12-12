@@ -138,6 +138,7 @@
 -- what NorskenUI sets on widgets, the methods Core injects are typed in NorskenCore/.Types/.InjectAPI.lua
 ---@class Frame ---@diagnostic disable-line: class-shadows-builtin
 ---@field NUIGlow Texture? The widget glow texture attached by CreatePanelBackdrop
+---@field NUIHighlight Texture? Set by Skinning:AddHighlight
 
 ---@class Button ---@diagnostic disable-line: class-shadows-builtin
 ---@field RegisterCallback fun(self: table, event: string, callback: fun(btn: any), owner: table)
@@ -165,11 +166,14 @@
 ---@field KeystoneLootMythicPlusNotificationFrame KSLMythicPlusNotificationFrame
 ---@field KSLMenu { GetManager: fun(): table }
 ---@field KSLMenuVariants table
-
 ---@field KSLCompositorMixin table
 ---@field KSLMenuTemplates table
+
 ---@class InspectFrame
 ---@field unit string
+
+---@class QuestScrollFrame
+---@field Contents Frame & { Separator: Frame & { Divider: Texture }, StoryHeader: Frame & { Divider: Texture } }
 
 ---@class LFGListFrame_SearchPanel
 ---@field categoryID number
@@ -243,12 +247,12 @@
 ---@field highlight Texture?
 ---@field arrow Texture?
 ---@field attachments (Texture|FontString|Frame)[]
+---@field leftTexture1 Texture? A check box or radio row's box, set by its variant
+---@field leftTexture2 Texture? The tick, added only to a selected row
 
 -- TabSystemTemplate: TabSystemMixin on a HorizontalLayoutFrame, so it owns its tabs' anchors.
 ---@class NUITabSystem : Frame
 ---@field tabs Button[] Ordered by tabID, unlike the unordered tabPool
----@field leftTexture1 Texture? A check box or radio row's box, set by its variant
----@field leftTexture2 Texture? The tick, added only to a selected row
 ---@field spacing number? Gap the layout leaves between tabs
 ---@field MarkDirty fun(self: NUITabSystem) From LayoutMixin, schedules a re-layout
 
@@ -274,6 +278,38 @@
 ---@field NUICollapseHighlight Texture
 ---@field NUIContainer Frame
 ---@field NUISettingTexture boolean?
+---@field NUISkinned boolean?
+
+-- ListHeaderVisualTemplate's CollapseButton, its mixin keeps the state in collapsed
+---@class NUIListCollapseButton : Button
+---@field Icon Texture
+---@field collapsed boolean?
+---@field NUISkinned boolean?
+
+-- An icon tab on a window's edge, LargeSideTabButtonTemplate or an addon's own
+---@class NUISideTab : Frame
+---@field Icon Texture
+---@field Background Texture?
+---@field HighlightTexture Texture?
+---@field SelectedTexture Texture?
+---@field TabGlow Texture?
+---@field Mask MaskTexture?
+---@field GetIconAnchorOffsetsForTabArt fun(self): number, number SidePanelTabButtonMixin's, glyph tabs only
+---@field NUISkinned boolean?
+
+---@class NUINavButton : Button
+---@field text FontString
+---@field MenuArrowButton Button?
+---@field xoffset number? How far the next crumb is pulled over this one's right end
+---@field NUIBackdrop Frame?
+---@field NUIArrow Texture? The overflow button's, from HandleNextPrevButton
+
+-- NavBarTemplate, as the world map, Encounter Journal and Help frame use it
+---@class NUINavBar : Frame
+---@field home NUINavButton
+---@field overflow NUINavButton
+---@field overlay Frame?
+---@field navList NUINavButton[]
 ---@field NUISkinned boolean?
 
 ---Blizzard ItemButton/paperdoll slot fields we touch (all optional per template)
@@ -473,12 +509,8 @@
 ---@field NUISkinned boolean?
 ---@field SelectedOverlay Texture?
 ---@field HighlightOverlay Texture?
----@field CollapseButton (Button & { Icon: Texture })?
+---@field CollapseButton NUIListCollapseButton?
 ---@field NUIUpdateSkinColors fun(self: NUIProfessionsRecipeRow)
-
--- A category header, built on ListHeaderVisualTemplate since 12.1.7
----@class NUIProfessionsCategoryRow : NUIProfessionsRecipeRow
----@field CollapseButton Button & { Icon: Texture }
 
 ---@class NUIProfessionsRecipeList : Frame
 ---@field NUISkinned boolean?

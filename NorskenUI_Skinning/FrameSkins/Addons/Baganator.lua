@@ -91,17 +91,6 @@ end
 
 -- Other regions --
 
----@param tab BaganatorSideTab
-local function SkinSideTab(tab)
-    if tab.NUISkinned then return end
-    tab.NUISkinned = true
-
-    tab.Background:NCStripTextures('ClearHide')
-    tab:GetHighlightTexture():NCStripTextures('ClearHide')
-    Skinning:HandleIcon(tab.Icon, true)
-    Skinning:AddHighlight(tab, tab.Icon)
-end
-
 ---@param frame Frame
 local function SkinPanel(frame)
     frame:NCStripTextures('Keyed')
@@ -156,7 +145,9 @@ local SKINS = {
     TopTabButton = function(tab)
         Skinning:HandleTab(tab)
     end,
-    SideTabButton = SkinSideTab,
+    SideTabButton = function(tab)
+        Skinning:HandleSideTab(tab)
+    end,
     InsetFrame = function(frame)
         frame:NCStripTextures('Keyed')
     end,

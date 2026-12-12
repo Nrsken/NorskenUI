@@ -28,6 +28,7 @@ local BLIZZARD_TOGGLES = {
     { key = 'ReadyCheck',     label = L['Ready Check'] },
     { key = 'Runeforge',      label = L['Runecarver'] },
     { key = 'StaticPopups',   label = L['Static Popups'] },
+    { key = 'WorldMap',       label = L['Map & Quest Log'] },
 }
 
 local ADDON_TOGGLES = {
