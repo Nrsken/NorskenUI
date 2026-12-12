@@ -8,6 +8,7 @@ local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsConnected = UnitIsConnected
 local UnitIsTapDenied = UnitIsTapDenied
 local CheckInteractDistance = CheckInteractDistance
+local InCombatLockdown = InCombatLockdown
 local UnitExists = UnitExists
 local UnitInRange = UnitInRange
 local UnitIsUnit = UnitIsUnit
@@ -136,8 +137,8 @@ local function UnitInSpellsRange(unit, category)
         return inRange
     end
 
-    -- CheckInteractDistance is protected, only touch it out of combat.
-    if (not inRange or inRange == 1) and not NRSKNUI:InCombat() then
+    -- Protected while in lockdown, which outlasts UnitAffectingCombat as a fight ends
+    if (not inRange or inRange == 1) and not InCombatLockdown() then
         return CheckInteractDistance(unit, 4)
     end
     return (inRange == nil and 1) or inRange
