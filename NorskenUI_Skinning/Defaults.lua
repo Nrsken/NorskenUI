@@ -33,6 +33,34 @@ Skinning.Defaults = {
             ColorMode = "theme",
             CustomColor = { 0, 1, 0.17, 1 },
         },
+        -- Where toasts start, off keeps Blizzard's spot and stack
+        Toasts = {
+            Enabled = false,
+            GrowthDirection = 'UP',
+            Spacing = 10,
+            anchorFrameType = 'UIPARENT',
+            ParentFrame = 'UIParent',
+            Position = {
+                AnchorFrom = 'BOTTOM',
+                AnchorTo = 'BOTTOM',
+                XOffset = 0,
+                YOffset = 128,
+            },
+        },
+        -- Where loot rolls start, off keeps Blizzard's spot and stack
+        LootRolls = {
+            Enabled = false,
+            GrowthDirection = 'UP',
+            Spacing = 10,
+            anchorFrameType = 'UIPARENT',
+            ParentFrame = 'UIParent',
+            Position = {
+                AnchorFrom = 'BOTTOM',
+                AnchorTo = 'BOTTOM',
+                XOffset = 0,
+                YOffset = 300,
+            },
+        },
         General = {
             UseGlobalBorder = true,
             UseGlobalBackdrop = true,
@@ -60,6 +88,7 @@ Skinning.Defaults = {
             GroupFinder = true,
             InspectFrame = true,
             KeystoneLoot = true,
+            LootRolls = true,
             Menus = true,
             MerchantFrame = true,
             PlayerSpells = true,
@@ -73,6 +102,7 @@ Skinning.Defaults = {
             StaticPopups = true,
             TalentLoadoutsEx = true,
             TeleportMenu = true,
+            Toasts = true,
             WorldMap = true,
         },
     },

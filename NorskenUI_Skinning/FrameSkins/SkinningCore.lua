@@ -334,6 +334,8 @@ function Skinning:OnEnable()
     self:UpdateDB()
 
     self:RunPendingSkins()
+    self:UpdateToastAnchor()
+    self:UpdateLootRollAnchor()
 
     self:RegisterEvent('ADDON_LOADED', 'OnAddonLoaded')
 
@@ -366,13 +368,71 @@ function Skinning:UpdateColors()
     end
 end
 
-function Skinning:ApplySettings()
+-- Every part runs the whole pass
+---@param _ NorskenCore.Apply
+function Skinning:ApplySettings(_)
     if NRSKNUI:ShouldNotLoadModule() then return end
     self:UpdateDB()
     if not self.db.Enabled then return end
 
     self:RunPendingSkins()
+    self:UpdateToastAnchor()
+    self:UpdateLootRollAnchor()
     self:UpdateColors()
+end
+
+-- Preview --
+
+-- Only the toasts and loot rolls preview, each while its anchor moves them
+function Skinning:ShowPreview()
+    self.previewWanted = true
+    self:UpdateToastAnchor()
+    self:UpdateLootRollAnchor()
+end
+
+function Skinning:HidePreview()
+    self.previewWanted = false
+    self:UpdateToastAnchor()
+    self:UpdateLootRollAnchor()
+end
+
+-- Stacking --
+
+-- How far a frame's panel sits inside it, none while unskinned
+---@param frame table
+---@param side string
+---@return number
+local function PanelInset(frame, side)
+    local inset = frame.NUIPanelInset
+    return inset and inset[side] or 0
+end
+
+---Stack frames off the anchor's far edge, their panels Spacing apart whichever way they grow
+---@param frames table[]
+---@param holder Frame
+---@param db table An anchor's settings with GrowthDirection and Spacing
+function Skinning:StackPanels(frames, holder, db)
+    local up = db.GrowthDirection == 'UP'
+    local point = up and 'BOTTOM' or 'TOP'
+    local relativePoint = up and 'TOP' or 'BOTTOM'
+    local ahead = up and 'top' or 'bottom'
+    local behind = up and 'bottom' or 'top'
+    local step = up and 1 or -1
+
+    local previous
+    for _, frame in ipairs(frames) do
+        local x = (PanelInset(frame, 'right') - PanelInset(frame, 'left')) / 2
+        frame:ClearAllPoints()
+        if previous then
+            x = x - (PanelInset(previous, 'right') - PanelInset(previous, 'left')) / 2
+            local y = step * (db.Spacing - PanelInset(previous, ahead) - PanelInset(frame, behind))
+            frame:NCSetPoint(point, previous, relativePoint, x, y)
+        else
+            -- Off the anchor's far edge, so the box stays clear of the frames
+            frame:NCSetPoint(point, holder, relativePoint, x, -step * PanelInset(frame, behind))
+        end
+        previous = frame
+    end
 end
 
 -- Exports --

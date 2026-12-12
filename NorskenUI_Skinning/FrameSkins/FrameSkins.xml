@@ -27,6 +27,7 @@
     <Script file='Blizzard/Gossip.lua' />
     <Script file='Blizzard/GroupFinder.lua' />
     <Script file='Blizzard/InspectFrame.lua' />
+    <Script file='Blizzard/LootRolls.lua' />
     <Script file='Blizzard/Merchant.lua' />
     <Script file='Blizzard/PlayerSpells.lua' />
     <Script file='Blizzard/Professions.lua' />
@@ -34,6 +35,7 @@
     <Script file='Blizzard/ReadyCheck.lua' />
     <Script file='Blizzard/Runeforge.lua' />
     <Script file='Blizzard/StaticPopup.lua' />
+    <Script file='Blizzard/Toasts.lua' />
     <Script file='Blizzard/WorldMap.lua' />
 
     <Script file='Addons/Ace3.lua' />

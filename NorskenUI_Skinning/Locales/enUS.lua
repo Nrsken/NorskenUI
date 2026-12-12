@@ -73,6 +73,12 @@ L['Cannot open calendar in combat.'] = true
 -- Tooltips
 L['Tooltip Anchor'] = true
 
+-- Toasts
+L['Toasts'] = true
+
+-- Loot Rolls
+L['Loot Rolls'] = true
+
 -- Shared with the options pages
 L['Micro Menu'] = true
 

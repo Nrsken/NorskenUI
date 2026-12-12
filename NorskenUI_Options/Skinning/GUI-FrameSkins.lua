@@ -1,15 +1,16 @@
 ---@class NorskenUI
 local NRSKNUI = _G.NorskenUI
 if not C_AddOns.IsAddOnLoaded('NorskenUI_Skinning') then return end
----@class Skinning
+---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning', true)
-local L = NRSKNUI.Libs.AL
 local Apply = NRSKNUI.Enum.Apply
-local GUI = NRSKNUI.GUI
 local Theme = NRSKNUI.Theme
-local rowH = Theme.rowHeight
+local L = NRSKNUI.Libs.AL
+local GUI = NRSKNUI.GUI
 local rowHL = Theme.rowHeightLast
+local rowH = Theme.rowHeight
 
+local format = string.format
 local min = math.min
 
 local TOGGLE_ROW_HEIGHT = 24
@@ -46,6 +47,43 @@ local ADDON_TOGGLES = {
     { key = 'TeleportMenu',       label = L['Teleport Menu'] },
 }
 
+local GROWTH = {
+    { value = 'UP',   text = L['Up'] },
+    { value = 'DOWN', text = L['Down'] },
+}
+
+-- Skins with an anchor of their own, by sidebar item, key names their settings
+local ANCHORED = {
+    toasts = {
+        key = 'Toasts',
+        title = L['Toasts'],
+        skin = L['Skin Toasts'],
+        move = L['Move Toasts'],
+        tooltip = L['Places the toasts on their own anchor, off keeps where Blizzard puts them.'],
+        apply = 'UpdateToastAnchor',
+    },
+    lootRolls = {
+        key = 'LootRolls',
+        title = L['Loot Rolls'],
+        skin = L['Skin Loot Rolls'],
+        move = L['Move Loot Rolls'],
+        tooltip = L['Places the loot rolls on their own anchor, off keeps where Blizzard puts them.'],
+        apply = 'UpdateLootRollAnchor',
+    },
+}
+
+local SIDEBAR = {
+    { type = 'label', key = 'general',  text = L['General'] },
+    { key = 'style',                    text = L['Style Settings'] },
+    { key = 'font',                     text = L['Font Settings'] },
+    { type = 'label', key = 'blizzard', text = L['Blizzard'] },
+    { key = 'allFrames',                text = L['All Frames'] },
+    { key = 'toasts',                   text = L['Toasts'] },
+    { key = 'lootRolls',                text = L['Loot Rolls'] },
+    { type = 'label', key = 'addons',   text = L['Addons'] },
+    { key = 'allAddons',                text = L['All Addons'] },
+}
+
 local fontSizes = {
     { label = L['Tab Text'],   dbKey = 'FontTabSize' },
     { label = L['Panel Text'], dbKey = 'FontMediumSize' },
@@ -57,8 +95,22 @@ local function ApplySettings(part)
     Skinning:ApplySettings(part)
 end
 
--- General Settings Tab
-local function BuildGeneralSettingsTab(page, db)
+-- Skins only come off with a reload
+---@param db table
+---@param key string
+---@param label string
+---@param checked boolean
+local function ToggleSkin(db, key, label, checked)
+    db.Frames[key] = checked
+    if checked then
+        ApplySettings(Apply.All)
+    else
+        NRSKNUI.GUI:ReloadPrompt(format(L['Restoring the default %s requires a reload to take full effect.'], label))
+    end
+end
+
+-- Style Settings
+local function BuildStylePage(page, db)
     page:SetCondition('customAccent', function() return db.General.AccentMode == 'custom' end)
 
     -- Card 1: Frame Colors
@@ -124,41 +176,95 @@ local function BuildGeneralSettingsTab(page, db)
     })
 end
 
--- Frames Tab
----@param card any Card the toggles are laid into, four per row
+-- Toggle cards
+---@param card any Card the toggles are laid into, three per row
 ---@param specs table[] { key, label } pairs keyed under db.Frames
 local function BuildToggleCard(card, db, specs)
     local count = #specs
 
-    for i = 1, count, 4 do
+    for i = 1, count, 3 do
         local row = card:Row(TOGGLE_ROW_HEIGHT, 0)
 
-        for j = i, min(i + 3, count) do
+        for j = i, min(i + 2, count) do
             local spec = specs[j]
 
             row:SlimCheckbox(spec.label, {
-                width = (1 / 4),
+                width = (1 / 3),
                 value = db.Frames[spec.key] ~= false,
                 callback = function(checked)
-                    db.Frames[spec.key] = checked
-                    if checked then
-                        ApplySettings(Apply.All)
-                    else
-                        NRSKNUI.GUI:ReloadPrompt(format(L['Restoring the default %s requires a reload to take full effect.'], spec.label))
-                    end
+                    ToggleSkin(db, spec.key, spec.label, checked)
                 end,
             })
         end
     end
 end
 
-local function BuildFramesTab(page, db)
-    BuildToggleCard(page:Card(L['Blizzard Frames'], 'all'), db, BLIZZARD_TOGGLES)
-    BuildToggleCard(page:Card(L['Addons'], 'all'), db, ADDON_TOGGLES)
+-- Toasts and Loot Rolls
+---@param spec table One of ANCHORED
+local function BuildAnchoredPage(page, db, spec)
+    local anchorDB = db[spec.key]
+    page:SetCondition('moving', function() return anchorDB.Enabled end)
+
+    local function ApplyAnchor()
+        Skinning[spec.apply](Skinning)
+    end
+
+    -- Card 1: Toasts or Loot Rolls
+    local skinCard = page:Card(spec.title, 'all')
+    local toggleRow = skinCard:Row(rowHL, 0)
+    toggleRow:Checkbox(spec.skin, {
+        width = 0.5,
+        value = db.Frames[spec.key] ~= false,
+        callback = function(checked)
+            ToggleSkin(db, spec.key, spec.title, checked)
+        end,
+    })
+    toggleRow:Checkbox(spec.move, {
+        width = 0.5,
+        value = anchorDB.Enabled,
+        tooltip = spec.tooltip,
+        callback = function(checked)
+            anchorDB.Enabled = checked
+            ApplyAnchor()
+            page:Refresh()
+        end,
+    })
+
+    -- Card 2: Layout
+    local layoutCard = page:Card(L['Layout'], 'moving')
+    local layoutRow = layoutCard:Row(rowHL, 0)
+    layoutRow:Dropdown(L['Growth Direction'], {
+        width = 0.5,
+        options = GROWTH,
+        value = anchorDB.GrowthDirection,
+        callback = function(key)
+            anchorDB.GrowthDirection = key
+            ApplyAnchor()
+        end,
+    })
+    layoutRow:Slider(L['Spacing'], {
+        width = 0.5,
+        min = 0,
+        max = 40,
+        step = 1,
+        value = anchorDB.Spacing,
+        callback = function(value)
+            anchorDB.Spacing = value
+            ApplyAnchor()
+        end,
+    })
+
+    -- Card 3: Position
+    page:PremadeCard('PositionCard', {
+        db = anchorDB,
+        showAnchorFrameType = false,
+        showStrata = false,
+        onChangeCallback = ApplyAnchor,
+    }, 'moving')
 end
 
--- Font Settings Tab
-local function BuildFontSettingsTab(page, db)
+-- Font Settings
+local function BuildFontPage(page, db)
     page:PremadeCard('FontSettingsCard', {
         db = db,
         fontSizes = fontSizes,
@@ -171,23 +277,29 @@ end
 GUI:RegisterPage('frameSkins', {
     mode = 'tabs',
     search = {},
-    tabs = {
-        { id = 'general', text = L['General Settings'] },
-        { id = 'frames',  text = L['Frames'] },
-        { id = 'font',    text = L['Font Settings'] },
+    sidebar = {
+        items = SIDEBAR,
+        default = 'style',
     },
-    build = function(page, tabId)
+    tabs = function()
+        return {}
+    end,
+    build = function(page, _, itemKey)
         if NRSKNUI:ShouldNotLoadModule() then return end
         local db = NRSKNUI.Skinning.namespace.profile.BlizzardElements
         if not db then return end
         page:SetEnabled(function() return db.Enabled ~= false end)
 
-        if tabId == 'general' then
-            BuildGeneralSettingsTab(page, db)
-        elseif tabId == 'frames' then
-            BuildFramesTab(page, db)
-        elseif tabId == 'font' then
-            BuildFontSettingsTab(page, db)
+        if itemKey == 'style' then
+            BuildStylePage(page, db)
+        elseif itemKey == 'font' then
+            BuildFontPage(page, db)
+        elseif itemKey == 'allFrames' then
+            BuildToggleCard(page:Card(L['Blizzard Frames'], 'all'), db, BLIZZARD_TOGGLES)
+        elseif ANCHORED[itemKey] then
+            BuildAnchoredPage(page, db, ANCHORED[itemKey])
+        elseif itemKey == 'allAddons' then
+            BuildToggleCard(page:Card(L['Addons'], 'all'), db, ADDON_TOGGLES)
         end
     end,
 })

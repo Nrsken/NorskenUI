@@ -11,6 +11,15 @@
 function C_StringUtil.WrapString(infix, prefix, suffix) end
 
 
+-- Set by GroupLootContainer_OnLoad, which the stubs don't read
+---@class GroupLootContainer
+---@field maxIndex number
+---@field rollFrames table<number, Frame>
+
+-- Filled by its buttons' parentArray, which the stubs don't read
+---@class MKBGroupLootFrameTemplate_LootButtonContainer
+---@field LootButtons Button[]
+
 ---@class Frame ---@diagnostic disable-line: class-shadows-builtin
 local Frame
 

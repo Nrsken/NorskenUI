@@ -1965,7 +1965,9 @@
 ---@field FontTabSize number
 ---@field Frames NRSKNUI.DBProfile.Skinning.BlizzardElements.Frames
 ---@field General NRSKNUI.DBProfile.Skinning.BlizzardElements.General
+---@field LootRolls NRSKNUI.DBProfile.Skinning.BlizzardElements.LootRolls
 ---@field ObjectiveTracker NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
+---@field Toasts NRSKNUI.DBProfile.Skinning.BlizzardElements.Toasts
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.FontShadow
 ---@field [string] any
@@ -1988,6 +1990,7 @@
 ---@field GroupFinder boolean
 ---@field InspectFrame boolean
 ---@field KeystoneLoot boolean
+---@field LootRolls boolean
 ---@field Menus boolean
 ---@field MerchantFrame boolean
 ---@field PlayerSpells boolean
@@ -2001,6 +2004,7 @@
 ---@field StaticPopups boolean
 ---@field TalentLoadoutsEx boolean
 ---@field TeleportMenu boolean
+---@field Toasts boolean
 ---@field WorldMap boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.General
@@ -2018,6 +2022,15 @@
 ---@field WidgetBorderColor table
 ---@field WidgetGlowColor table
 
+---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.LootRolls
+---@field [string] any
+---@field Enabled boolean
+---@field GrowthDirection string
+---@field ParentFrame string
+---@field Position NorskenCore.Position
+---@field Spacing number
+---@field anchorFrameType string
+
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
 ---@field [string] any
 ---@field ColorMode string
@@ -2026,6 +2039,15 @@
 ---@field FontStyling boolean
 ---@field QuestTextSize number
 ---@field QuestTitleSize number
+
+---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.Toasts
+---@field [string] any
+---@field Enabled boolean
+---@field GrowthDirection string
+---@field ParentFrame string
+---@field Position NorskenCore.Position
+---@field Spacing number
+---@field anchorFrameType string
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardMouseover
 ---@field [string] any
