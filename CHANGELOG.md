@@ -1,16 +1,19 @@
-# NorskenUI v12.1.7.3 alpha
+# NorskenUI v12.1.7.4 alpha
 
 ## New
-- Add new toggle for dev CVars so they can all be toggled on/off with one toggle
-- Add auto accept invite from own account to automation module, multiboxing tool
+- Worldmap and Quest log skinning
+- Toasts skinning with custom anchor
+- Loot Roll skinning with custom anchor
+- BigWigs Queue Timer Skinning
+- Baganator Skinning
+- Rarescanner Skinning
+- Menu checkbox skinning
 
 ## Changes
-- Tooltip Aura ID's now always show when enabled, no longer need to hold override key to show them
-- Global font no longer has a toggle to enable/disable it and is instead now part of the font dropdown itself as a global item
-- Combat cross module moved to display section
-- Blizzard UI font no longer controls zone texts, messages or in world texts being enabled, they control themselves now
+- Drop accent coloring on certain texts
+- Adjust slider skinning to lineup better with start/end
+- Ace3 skinning cleanup
 
 ## Fixes
-- Fix sparks on bars overflowing when they are wider than 1px
-- Fix Objective Trackers minmax button loosing its styling when clicked
-- Fix SpellAlerts module so that it properly restores original CVar when module is disabled
+- Fix spellbook page button arrows to point correct
+- Fix skinning for new BugSack changes
