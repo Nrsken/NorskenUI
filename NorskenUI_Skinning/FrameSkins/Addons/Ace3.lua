@@ -271,6 +271,32 @@ end
 
 -- Dropdown --
 
+-- Our bare chevron, the dropdown's own backdrop is the button
+---@param button Button
+---@param backdrop Frame
+local function SkinDropButton(button, backdrop)
+    local size = Skinning.DROPDOWN_ARROW_SIZE
+
+    button:NCStripTextures()
+    Skinning:CreateArrowTexture(button, 'left', size, size, nil, nil, nil, nil, nil, true)
+
+    button:SetParent(backdrop)
+    button:ClearAllPoints()
+    button:SetPoint('TOPRIGHT', backdrop, 'TOPRIGHT', -2, -2)
+    button:SetPoint('BOTTOMRIGHT', backdrop, 'BOTTOMRIGHT', -2, 2)
+    button:SetWidth(20)
+end
+
+---@param widget table
+---@param event string
+local function DropdownFire(widget, event)
+    if event == 'OnOpened' then
+        widget.button:NUISetArrowDirection('down', true)
+    elseif event == 'OnClosed' then
+        widget.button:NUISetArrowDirection('left', false)
+    end
+end
+
 Skins.Dropdown = function(widget)
     local dropdown, button, text, label = widget.dropdown, widget.button, widget.text, widget.label
 
@@ -281,12 +307,7 @@ Skins.Dropdown = function(widget)
     backdrop:SetPoint('TOPLEFT', dropdown, 'TOPLEFT', 15, -2)
     backdrop:SetPoint('BOTTOMRIGHT', dropdown, 'BOTTOMRIGHT', -21, 0)
 
-    Skinning:HandleNextPrevButton(button, 'down')
-    button:SetParent(backdrop)
-    button:ClearAllPoints()
-    button:SetPoint('TOPRIGHT', backdrop, 'TOPRIGHT', -2, -2)
-    button:SetPoint('BOTTOMRIGHT', backdrop, 'BOTTOMRIGHT', -2, 2)
-    button:SetWidth(20)
+    SkinDropButton(button, backdrop)
 
     text:SetParent(backdrop)
     text:ClearAllPoints()
@@ -300,6 +321,13 @@ end
 
 -- BigWigs registers its own searchable Dropdown clone, identical down to the widget field names.
 Skins.BigWigsSharedDropdown = Skins.Dropdown
+
+-- Every open and close reaches Fire, a hide included. AceGUI only gives
+-- the widget its Fire once it's registered, after the skin ran
+Decorations.Dropdown = function(widget)
+    hooksecurefunc(widget, 'Fire', DropdownFire)
+end
+Decorations.BigWigsSharedDropdown = Decorations.Dropdown
 
 ---@class SurfaceMixin
 local SurfaceMixin = {}
@@ -371,12 +399,27 @@ for _, itemType in ipairs({
     Skins[itemType] = SkinDropdownItem
 end
 
+---@class NUIMediaList : Frame
+---@field NUIOwner NUIArrowButton
+
+---@param list NUIMediaList
+local function MediaListOnHide(list)
+    list.NUIOwner:NUISetArrowDirection('left', false)
+end
+
 ---The pooled media list is never registered as an AceGUI widget and ReturnDropDownFrame restores
 ---its Blizzard backdrop every time it closes, so restyle it on each open rather than once.
----@param button AceWidgetFrame
+---@param button AceWidgetFrame & NUIArrowButton
 local function SkinMediaDropdown(button)
     local dropdown = button.obj.dropdown
     if not dropdown then return end
+
+    button:NUISetArrowDirection('down', true)
+    -- The list frames are pooled and shared, so it tells whichever button opened it last
+    if not dropdown.NUIOwner then
+        dropdown:HookScript('OnHide', MediaListOnHide)
+    end
+    dropdown.NUIOwner = button
 
     dropdown:SetBackdrop(nil)
     Skinning:CreatePanelBackdrop(dropdown)
@@ -413,12 +456,7 @@ local function SkinSharedMedia(widget)
     frame.label:ClearAllPoints()
     frame.label:SetPoint('BOTTOMLEFT', backdrop, 'TOPLEFT', 2, 2)
 
-    Skinning:HandleNextPrevButton(button, 'down')
-    button:SetParent(backdrop)
-    button:ClearAllPoints()
-    button:SetPoint('TOPRIGHT', backdrop, 'TOPRIGHT', -2, -2)
-    button:SetPoint('BOTTOMRIGHT', backdrop, 'BOTTOMRIGHT', -2, 2)
-    button:SetWidth(20)
+    SkinDropButton(button, backdrop)
     button:HookScript('OnClick', SkinMediaDropdown)
 
     frame.text:SetParent(backdrop)

@@ -166,6 +166,8 @@
 ---@field KSLMenu { GetManager: fun(): table }
 ---@field KSLMenuVariants table
 
+---@field KSLCompositorMixin table
+---@field KSLMenuTemplates table
 ---@class InspectFrame
 ---@field unit string
 
@@ -245,6 +247,8 @@
 -- TabSystemTemplate: TabSystemMixin on a HorizontalLayoutFrame, so it owns its tabs' anchors.
 ---@class NUITabSystem : Frame
 ---@field tabs Button[] Ordered by tabID, unlike the unordered tabPool
+---@field leftTexture1 Texture? A check box or radio row's box, set by its variant
+---@field leftTexture2 Texture? The tick, added only to a selected row
 ---@field spacing number? Gap the layout leaves between tabs
 ---@field MarkDirty fun(self: NUITabSystem) From LayoutMixin, schedules a re-layout
 

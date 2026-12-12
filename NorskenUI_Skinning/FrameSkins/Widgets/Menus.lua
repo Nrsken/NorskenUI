@@ -7,6 +7,7 @@ local math_rad = math.rad
 local math_max = math.max
 local setmetatable = setmetatable
 local hooksecurefunc = hooksecurefunc
+local CreateFrame = CreateFrame
 
 local ARROW_TEXTURE = NRSKNUI.Media.GUITextures .. 'collapse.tga'
 
@@ -45,6 +46,90 @@ local function UpdateMenuDivider(frame)
     local border = NRSKNUI:GetBorderColor(Skinning.db.General)
     divider:SetVertexColor(border[1], border[2], border[3], border[4]) -- tinted, its soft edges carry the row spacing
 end
+
+-- Check boxes --
+
+local CHECK_SIZE = 16
+
+---@class NUIMenuCheck : Frame
+---@field NUIMark Texture
+
+-- Rows are pooled and come back as any element, so each keeps its box here
+---@type table<MenuElement, NUIMenuCheck>
+local menuChecks = setmetatable({}, { __mode = 'k' })
+
+-- Radios too, they look the same as check boxes
+---@param _ string
+---@param frame MenuElement
+local function SkinMenuCheck(_, frame)
+    local unselected, selected = frame.leftTexture1, frame.leftTexture2
+    if not unselected then return end
+
+    local box = menuChecks[frame]
+    if not box then
+        -- The row itself can't make textures while the menu owns it, a child frame can
+        box = CreateFrame('Frame', nil, frame)
+        box:NCSetSize(CHECK_SIZE, CHECK_SIZE)
+        box.NUIMark = box:CreateTexture(nil, 'ARTWORK')
+        Skinning:HandleCheckMarkBox(box, box.NUIMark)
+        menuChecks[frame] = box
+    end
+
+    -- Blizzard only adds the second texture to a selected row
+    unselected:SetAlpha(0)
+    if selected then
+        selected:SetAlpha(0)
+    end
+    box.NUIMark:SetShown(selected ~= nil)
+
+    box:ClearAllPoints()
+    box:NCSetPoint('CENTER', unselected, 'CENTER', 0, 0)
+    box:Show()
+end
+
+-- Releasing a row's attachments leaves our box on the pooled row
+---@param compositor table
+local function HideMenuCheck(compositor)
+    local box = menuChecks[compositor.target]
+    if box then
+        box:Hide()
+    end
+end
+
+-- Some dropdowns hide the radios in a later initializer, as the load system's do
+---@param frame MenuElement
+local function MatchMenuCheck(frame)
+    local box = menuChecks[frame]
+    if box and box:IsShown() and not frame.leftTexture1:IsShown() then
+        box:Hide()
+    end
+end
+
+-- Voice volume --
+
+-- The unit menu's voice chat rows, attached from these templates
+local VOLUME_TEMPLATES = {
+    UnitPopupVoiceMicrophoneVolumeTemplate = true,
+    UnitPopupVoiceSpeakerVolumeTemplate = true,
+    UnitPopupVoiceUserVolumeTemplate = true,
+}
+
+---@param compositor table
+---@param _ Frame
+---@param template string
+local function SkinMenuTemplate(compositor, _, template)
+    if not VOLUME_TEMPLATES[template] then return end
+
+    local attachments = compositor.attachments
+    local slider = attachments[#attachments].Slider
+    if slider.NUISkinned then return end
+
+    -- UISliderTemplate draws its track with a NineSlice the slider skin doesn't reach
+    slider.NineSlice:NCStripTextures()
+    Skinning:HandleSlider(slider)
+end
+
+-- Menu --
 
 ---@param menu MenuFrame
 local function SkinMenuFrame(menu)
@@ -88,14 +173,18 @@ local function SkinOpenMenu(manager, _ownerRegion, menuDescription)
     end
 end
 
----Skin context and dropdown menus, hooks installed once per manager.
+---Skin context and dropdown menus, hooks installed once per manager
 ---@param manager table? Menu manager, defaults to Blizzard's
 ---@param variants table? Matching MenuVariants table, defaults to Blizzard's
-function Skinning:HandleMenus(manager, variants)
-    -- Blizzard_Menu may load after us, and an addon's fork brings its own pair.
+---@param compositor table? Matching CompositorMixin, defaults to Blizzard's
+---@param templates table? Matching MenuTemplates, defaults to Blizzard's
+function Skinning:HandleMenus(manager, variants, compositor, templates)
+    -- Blizzard_Menu may load after us and an addon's fork brings its own set
     manager = manager or (Menu and Menu.GetManager and Menu.GetManager())
     variants = variants or MenuVariants
-    if not (manager and variants) or hookedManagers[manager] then return end
+    compositor = compositor or CompositorMixin
+    templates = templates or MenuTemplates
+    if not (manager and variants and compositor and templates) or hookedManagers[manager] then return end
     hookedManagers[manager] = true
 
     hooksecurefunc(manager, 'OpenMenu', SkinOpenMenu)
@@ -103,6 +192,14 @@ function Skinning:HandleMenus(manager, variants)
     hooksecurefunc(variants, 'CreateHighlight', UpdateMenuHighlight)
     hooksecurefunc(variants, 'CreateSubmenuArrow', UpdateMenuArrow)
     hooksecurefunc(variants, 'CreateDivider', UpdateMenuDivider)
+    hooksecurefunc(variants, 'CreateCheckbox', SkinMenuCheck)
+    hooksecurefunc(variants, 'CreateRadio', SkinMenuCheck)
+    -- Compositors read their methods through the mixin, so one hook reaches them all
+    hooksecurefunc(compositor, 'Detach', HideMenuCheck)
+    hooksecurefunc(compositor, 'Clear', HideMenuCheck)
+    hooksecurefunc(compositor, 'AttachTemplate', SkinMenuTemplate)
+    -- The menu's final initializer runs it after every other one
+    hooksecurefunc(templates, 'SetHierarchyEnabled', MatchMenuCheck)
 end
 
 Skinning:RegisterSkin(nil, 'Menus', function(S) S:HandleMenus() end)

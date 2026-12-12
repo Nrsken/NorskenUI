@@ -100,11 +100,47 @@ function Skinning:HandleCheckBox(check, inset)
     check.NUICheckGlyph = check:CreateTexture(nil, 'OVERLAY', nil, GLYPH_SUBLEVEL)
     check:NUIApplyCheckTextures()
 
-    -- The engine shows the checked texture itself; a second layer has to be told.
+    -- The engine shows the checked texture itself, but a second layer has to be told
     hooksecurefunc(check, 'SetChecked', SkinnedCheckMixin.NUIUpdateCheckGlyph)
     -- PostClick, as addons often SetScript OnClick after skinning, which drops a hook there
     check:HookScript('PostClick', SkinnedCheckMixin.NUIUpdateCheckGlyph)
     check:HookScript('OnShow', SkinnedCheckMixin.NUIUpdateCheckGlyph)
 
     self:RegisterSkinned(check)
+end
+
+---@param mark Texture & { NUICheckGlyph: Texture }
+local function MirrorCheckMark(mark)
+    mark.NUICheckGlyph:SetShown(mark:IsShown())
+end
+
+---The check box look on a plain frame that marks its state by showing a check mark texture
+---@param box Frame
+---@param mark Texture Shown while checked
+function Skinning:HandleCheckMarkBox(box, mark)
+    if box.NUISkinned then return end
+    box.NUISkinned = true
+
+    mark.ncNoStrip = true
+    box:NCStripTextures('ClearHide')
+
+    local backdrop = self:CreatePanelBackdrop(box, nil, nil, true)
+    if not backdrop then return end
+
+    local inner = backdrop.backdropBackground
+    mark:ClearAllPoints()
+    mark:NCSetPoint('TOPLEFT', inner, 'TOPLEFT', BORDER_WIDTH, -BORDER_WIDTH)
+    mark:NCSetPoint('BOTTOMRIGHT', inner, 'BOTTOMRIGHT', -BORDER_WIDTH, BORDER_WIDTH)
+    self:HandleAccentFill(mark, CHECK_ALPHA)
+
+    local glyph = box:CreateTexture(nil, 'OVERLAY', nil, GLYPH_SUBLEVEL)
+    glyph:SetTexture(NRSKNUI.Theme.checkTexture)
+    glyph:SetAllPoints(mark)
+    ---@cast mark Texture & { NUICheckGlyph: Texture }
+    mark.NUICheckGlyph = glyph
+
+    hooksecurefunc(mark, 'Show', MirrorCheckMark)
+    hooksecurefunc(mark, 'Hide', MirrorCheckMark)
+    hooksecurefunc(mark, 'SetShown', MirrorCheckMark)
+    MirrorCheckMark(mark)
 end

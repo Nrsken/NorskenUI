@@ -4,10 +4,12 @@ local NRSKNUI = _G.NorskenUI
 local Skinning = NRSKNUI:GetModule('Skinning')
 
 local hooksecurefunc = hooksecurefunc
-local Mixin = Mixin
 local strfind = string.find
+local Mixin = Mixin
 
 local SkinnedButtonMixin = Skinning.ButtonMixin
+
+Skinning.DROPDOWN_ARROW_SIZE = 14
 
 ---Read the menu's own anchor, which MenuMixin:FlipPositionIfOffscreen has already corrected.
 ---@param dropdown DropdownButton
@@ -31,8 +33,8 @@ function Skinning:HandleDropdownButton(dropdown, template)
 
     dropdown.Arrow:NCStripTextures('Alpha')
 
-    local sizeX, sizeY = 22, 22
-    self:CreateArrowTexture(dropdown, 'left', sizeX, sizeY, 'RIGHT', dropdown, 'RIGHT', -2, 0)
+    local size = self.DROPDOWN_ARROW_SIZE
+    self:CreateArrowTexture(dropdown, 'left', size, size, 'RIGHT', dropdown, 'RIGHT', -2, 0, true)
 
     if dropdown.Background then dropdown.Background:SetAlpha(0) end
     self:CreatePanelBackdrop(dropdown, template, nil, true)

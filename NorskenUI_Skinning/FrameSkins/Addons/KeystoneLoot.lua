@@ -127,7 +127,7 @@ local function SkinRaidDropdown(dropdown)
     dropdown.NormalTexture:SetAlpha(0)
     dropdown.HighlightTexture:SetAlpha(0)
 
-    Skinning:CreateArrowTexture(dropdown, 'left', DROPDOWN_ARROW_SIZE, DROPDOWN_ARROW_SIZE, 'RIGHT', dropdown, 'RIGHT', 0, 0)
+    Skinning:CreateArrowTexture(dropdown, 'left', DROPDOWN_ARROW_SIZE, DROPDOWN_ARROW_SIZE, 'RIGHT', dropdown, 'RIGHT', 0, 0, true)
 
     ---@cast dropdown Button & SkinnedButtonMixin
     Mixin(dropdown, SkinnedButtonMixin)
@@ -256,7 +256,7 @@ local function SkinKeystoneLoot(S)
     SkinIcon(mythicPlus.Card.Icon, mythicPlus.Card.IconBorder)
 
     -- The addon ships its own fork of the menu lib, so Blizzard's manager never sees these.
-    S:HandleMenus(_G.KSLMenu.GetManager(), _G.KSLMenuVariants)
+    S:HandleMenus(_G.KSLMenu.GetManager(), _G.KSLMenuVariants, _G.KSLCompositorMixin, _G.KSLMenuTemplates)
 end
 
 Skinning:RegisterSkin(ADDON_NAME, 'KeystoneLoot', function(S)
