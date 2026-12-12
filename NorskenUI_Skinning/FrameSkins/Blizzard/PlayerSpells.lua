@@ -101,8 +101,8 @@ local function SkinSpellBook(S)
             local font, size = PagingControls.PageText:GetFont()
             PagingControls.PageText:SetFont(font, size, 'OUTLINE')
 
-            S:HandleNextPrevButton(PagingControls.PrevPageButton, 'up')
-            S:HandleNextPrevButton(PagingControls.NextPageButton, 'down')
+            S:HandleNextPrevButton(PagingControls.PrevPageButton, 'left')
+            S:HandleNextPrevButton(PagingControls.NextPageButton, 'right')
         end
     end
 
