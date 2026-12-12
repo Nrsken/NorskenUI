@@ -35,6 +35,7 @@ local ADDON_TOGGLES = {
     { key = 'Baganator',          label = L['Baganator'] },
     { key = 'BigWigsKeystones',   label = L['BigWigs Keystones'] },
     { key = 'BigWigsPopups',      label = L['BigWigs Popups'] },
+    { key = 'BigWigsQueueTimer',  label = L['BigWigs Queue Timer'] },
     { key = 'BugSack',            label = L['BugSack'] },
     { key = 'KeystoneLoot',       label = L['KeystoneLoot'] },
     { key = 'RaiderIO',           label = L['Raider.IO'] },

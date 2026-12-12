@@ -1980,6 +1980,7 @@
 ---@field Baganator boolean
 ---@field BigWigsKeystones boolean
 ---@field BigWigsPopups boolean
+---@field BigWigsQueueTimer boolean
 ---@field BugSack boolean
 ---@field CharacterFrame boolean
 ---@field GameMenu boolean

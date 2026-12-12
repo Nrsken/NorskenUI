@@ -52,6 +52,7 @@ Skinning.Defaults = {
             Baganator = true,
             BigWigsKeystones = true,
             BigWigsPopups = true,
+            BigWigsQueueTimer = true,
             BugSack = true,
             CharacterFrame = true,
             GameMenu = true,

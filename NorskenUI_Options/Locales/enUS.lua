@@ -910,6 +910,7 @@ L['Addons'] = true
 L['Ace3 Config Windows'] = true
 L['BigWigs Keystones'] = true
 L['BigWigs Popups'] = true
+L['BigWigs Queue Timer'] = true
 L['Character Frame'] = true
 L['Game Menu'] = true
 L['Inspect Frame'] = true

@@ -49,6 +49,7 @@ BigWigsLoader = {}
 ---| "BigWigs_OnBossDisable"
 ---| "BigWigs_OnBossWipe"
 ---| "BigWigs_OnPluginDisable"
+---| "BigWigs_FrameCreated"
 
 -- AceEvent payloads: the message name arrives as the first argument.
 

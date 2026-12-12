@@ -38,6 +38,7 @@
     <Script file='Addons/Baganator.lua' />
     <Script file='Addons/BigWigsKeystones.lua' />
     <Script file='Addons/BigWigsPopups.lua' />
+    <Script file='Addons/BigWigsQueueTimer.lua' />
     <Script file='Addons/BugSack.lua' />
     <Script file='Addons/KeystoneLoot.lua' />
     <Script file='Addons/RaiderIO.lua' />
