@@ -3,7 +3,6 @@ local L = _G.NorskenUI:NewLocale('deDE')
 
 -- General GUI
 L['General Settings'] = "Allgemeine Einstellungen"
-L['Information'] = "Informationen"
 L['Timer'] = "Timer"
 L['Format Text'] = "Formattext"
 L['Widget Glow'] = "Widget-Leuchten"
@@ -403,25 +402,6 @@ L['Auto Select Quest Dialog'] = "Questdialog automatisch wählen"
 L['Automatically picks the |cffffffff(Quest)|r dialog option when an NPC offers only one.'] = "Wählt automatisch die Dialogoption |cffffffff(Quest)|r, wenn ein NPC nur eine anbietet."
 L['Automatically accept and complete the weekly |cffffffffBonus Roll|r quest from Decimus.'] = "Nimmt die wöchentliche |cffffffffBonuswurf|r-Quest von Decimus automatisch an und schließt sie ab."
 L['Auto Bonus Roll Mode'] = "Bonuswurf-Modus"
-
--- QoL: Quest Tracker
-L['A name of your own, shown instead of the quest title. Leave empty to use the title.'] = "Ein eigener Name, der statt des Questtitels angezeigt wird. Leer lassen, um den Titel zu verwenden."
-L['Add Quest ID'] = "Quest-ID hinzufügen"
-L['Hidden Quest'] = "Verborgene Quest"
-L['Tracked Quests'] = "Verfolgte Quests"
-L['Type a quest ID and press Enter to track it on every character.'] = "Gib eine Quest-ID ein und drücke Enter, um sie auf allen Charakteren zu verfolgen."
-L['A Done from before the last reset shows as not started.'] = "Ein „Erledigt“ von vor der letzten Zurücksetzung wird als „Nicht begonnen“ angezeigt."
-L['Character Tab Only'] = "Nur im Charakterreiter"
-L['Daily'] = "Täglich"
-L['Hide the panel on the Reputation and Currency tabs.'] = "Verbirgt das Panel in den Reitern Ruf und Währung."
-L['Never'] = "Nie"
-L['Only max level characters are listed.'] = "Nur Charaktere auf Höchststufe werden aufgeführt."
-L['Resets'] = "Zurücksetzung"
-L['Right-click a quest in your log to track it.'] = "Rechtsklicke auf eine Quest in deinem Questlog, um sie zu verfolgen."
-L['Status saves as you play, on every character.'] = "Der Status wird beim Spielen auf jedem Charakter gespeichert."
-L['Weekly'] = "Wöchentlich"
-L['Right-click to hide it from the panel'] = "Rechtsklick, um sie im Panel zu verbergen"
-L['Right-click to show it on the panel'] = "Rechtsklick, um sie im Panel anzuzeigen"
 
 -- QoL: Auction House Filter
 L['Auction House Filter'] = "Auktionshausfilter"

@@ -4,6 +4,4 @@
     <Script file="Defaults.lua" />
     <Script file="MiscVars.lua"/>
     <Script file="CDMStrings.lua"/>
-    <Script file="QuestTracker.lua"/>
-    <Script file="QuestTrackerWindow.lua"/>
 </Ui>

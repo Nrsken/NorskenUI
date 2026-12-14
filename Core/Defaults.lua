@@ -24,10 +24,6 @@ local Defaults = {
         NamespacePaths = {}, -- [namespace] = where its settings sat in the profile, when that isn't its name
         FontsUpgraded = {}, -- [module] = true once its saves' font blocks are on the Global entry
         SidebarCollapsed = { ['*'] = {} }, -- [page][section key] = true, closed mini sidebar sections
-        QuestTracker = {
-            quests = {},     -- ordered { questID, title?, name?, account? }
-            characters = {}, -- [GUID] = { guid, name, realm, classFile, level, enabled, lastUpdate, quests = { [questID] = state } }
-        },
     },
     profile = {
         Theme = NRSKNUI.GUI:NewThemeStore(),

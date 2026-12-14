@@ -67,7 +67,6 @@ L['Trigger'] = "Auslöser"
 L['Texts'] = "Texte"
 
 -- Skinning: Blizzard Mouseover --
-L['Hide'] = "Verbergen"
 L['Search'] = "Suchen"
 
 -- Aura trackers

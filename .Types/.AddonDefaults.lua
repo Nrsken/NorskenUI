@@ -10,7 +10,6 @@
 ---@field GUIState NRSKNUI.DBGlobal.GUIState
 ---@field GlobalProfile string
 ---@field NamespacePaths table<string, string>
----@field QuestTracker NRSKNUI.DBGlobal.QuestTracker
 ---@field SidebarCollapsed NRSKNUI.DBGlobal.SidebarCollapsed
 ---@field SpellAlertCVars table<string, string?>
 ---@field UseGlobalProfile boolean
@@ -35,17 +34,6 @@
 ---@field width nil
 ---@field xOffset nil
 ---@field yOffset nil
-
----@class NRSKNUI.DBGlobal.QuestTracker
----@field [string] any
----@field characters NRSKNUI.DBGlobal.QuestTracker.characters
----@field quests NRSKNUI.DBGlobal.QuestTracker.quests
-
----@class NRSKNUI.DBGlobal.QuestTracker.characters
----@field [string] any
-
----@class NRSKNUI.DBGlobal.QuestTracker.quests
----@field [string] any
 
 ---@class NRSKNUI.DBGlobal.SidebarCollapsed
 ---@field [string] any
@@ -571,7 +559,6 @@
 ---@field FocusCastbar NRSKNUI.DBProfile.Miscellaneous.FocusCastbar
 ---@field GroupFinder NRSKNUI.DBProfile.Miscellaneous.GroupFinder
 ---@field MiscVars NRSKNUI.DBProfile.Miscellaneous.MiscVars
----@field QuestTracker NRSKNUI.DBProfile.Miscellaneous.QuestTracker
 ---@field Recuperate NRSKNUI.DBProfile.Miscellaneous.Recuperate
 ---@field SkyRiding NRSKNUI.DBProfile.Miscellaneous.SkyRiding
 ---@field SpellAlert NRSKNUI.DBProfile.Miscellaneous.SpellAlert
@@ -764,11 +751,6 @@
 ---@field Enabled boolean
 ---@field SpellQueueWindowMelee nil
 ---@field SpellQueueWindowRanged nil
-
----@class NRSKNUI.DBProfile.Miscellaneous.QuestTracker
----@field [string] any
----@field CharacterTabOnly boolean
----@field Enabled boolean
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.Recuperate
 ---@field [string] any

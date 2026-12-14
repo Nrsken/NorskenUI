@@ -67,7 +67,6 @@ L['Trigger'] = true
 L['Texts'] = true
 
 -- Skinning: Blizzard Mouseover --
-L['Hide'] = true
 L['Search'] = true
 
 -- Aura trackers

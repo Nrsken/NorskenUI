@@ -4,5 +4,4 @@
     <Script file='Sidebar.lua' />
     <Script file='GUI-MiscVars.lua'/>
     <Script file='GUI-CDMStrings.lua'/>
-    <Script file='GUI-QuestTracker.lua'/>
 </Ui>

@@ -14,6 +14,5 @@ GUIFrame:AddSidebarEntry({
     items = {
         { id = 'miscVars',     text = L['CVars'] },
         { id = 'cdmStrings',   text = L['CDM Profile Backup'], module = 'CooldownStrings' },
-        { id = 'questTracker', text = L['Quest Tracker'],      module = 'QuestTracker' },
     }
 })

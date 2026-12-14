@@ -3,7 +3,6 @@ local L = _G.NorskenUI:NewLocale('enUS')
 
 -- General GUI
 L['General Settings'] = true
-L['Information'] = true
 L['Timer'] = true
 L['Format Text'] = true
 L['Widget Glow'] = true
@@ -403,25 +402,6 @@ L['Auto Select Quest Dialog'] = true
 L['Automatically picks the |cffffffff(Quest)|r dialog option when an NPC offers only one.'] = true
 L['Automatically accept and complete the weekly |cffffffffBonus Roll|r quest from Decimus.'] = true
 L['Auto Bonus Roll Mode'] = true
-
--- QoL: Quest Tracker
-L['A name of your own, shown instead of the quest title. Leave empty to use the title.'] = true
-L['Add Quest ID'] = true
-L['Hidden Quest'] = true
-L['Tracked Quests'] = true
-L['Type a quest ID and press Enter to track it on every character.'] = true
-L['A Done from before the last reset shows as not started.'] = true
-L['Character Tab Only'] = true
-L['Daily'] = true
-L['Hide the panel on the Reputation and Currency tabs.'] = true
-L['Never'] = true
-L['Only max level characters are listed.'] = true
-L['Resets'] = true
-L['Right-click a quest in your log to track it.'] = true
-L['Status saves as you play, on every character.'] = true
-L['Weekly'] = true
-L['Right-click to hide it from the panel'] = true
-L['Right-click to show it on the panel'] = true
 
 -- QoL: Auction House Filter
 L['Auction House Filter'] = true

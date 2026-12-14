@@ -27,7 +27,7 @@ function NRSKNUI:OnInitialize()
     -- before any module folder loads, so their locale files keep only the chosen language
     self:SetLanguage(self:GetSharedSettings().Language)
 
-    self.db.char.Class = self.MyClass -- lets the profile page class-colour alts
+    self.db.char.Class = self.MyClass -- Lets the profile page class color alts
 
     -- RefreshAllModules owns the whole sequence so there is one ordering to reason about
     local function OnProfileRefresh()

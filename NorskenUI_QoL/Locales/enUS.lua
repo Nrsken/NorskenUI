@@ -79,28 +79,3 @@ L['World Text Scale'] = true
 
 -- CDMStrings
 L['%s Profiles'] = true
-
--- Quest Tracker
-L['Characters'] = true
-L['Done'] = true
-L['In Progress'] = true
-L['No max level characters yet'] = true
-L['No quests tracked yet.'] = true
-L['Quest %d'] = true
-L['Quest ID: %d'] = true
-L['Quest Tracker'] = true
-L['Remove %s - %s from the Quest Tracker? Logging in on them adds them back.'] = true
-L['Remove Character'] = true
-L['Right-click to stop tracking.'] = true
-L['Stop Tracking'] = true
-L['Turn In'] = true
-L['Add to Quest Tracker'] = true
-L['No Data'] = true
-L['Not Started'] = true
-L['Remove from Quest Tracker'] = true
-L['Resets daily'] = true
-L['Resets weekly'] = true
-L['Completed on this account'] = true
-L['Follow this quest on every character.'] = true
-L['Track'] = true
-L['Untrack'] = true

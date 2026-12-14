@@ -17,10 +17,3 @@ CooldownStrings.Defaults = {
     Enabled = true,
     Profiles = {},
 }
-
-local QuestTracker = NRSKNUI:GetModule('QuestTracker')
-QuestTracker.dbKey = 'Miscellaneous.QuestTracker'
-QuestTracker.Defaults = {
-    Enabled = false,
-    CharacterTabOnly = false,
-}
