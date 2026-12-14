@@ -9,18 +9,46 @@ end
 
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+---@class BlizzardMessagesModule
+local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
 local select = select
+local max = math.max
+local min = math.min
 local pairs = pairs
 
 local GetAffixInfo = C_ChallengeMode.GetAffixInfo
 
 local CHALLENGE_MODE_EXTRA_AFFIX_INFO = CHALLENGE_MODE_EXTRA_AFFIX_INFO
+local OBJECTIVE_TRACKER_COLOR = OBJECTIVE_TRACKER_COLOR
 
 ObjectiveTracker.coloredHeaders = {}
 ObjectiveTracker.coloredProgressBars = {}
+ObjectiveTracker.coloredBlocks = {}
+
+-- Blizzard's own hover step, from its 0.749 title gold to 1
+local QUEST_HOVER_SCALE = 1.35
+-- Least hover blend toward white, bright colors can't brighten
+local QUEST_HOVER_WHITE = 0.45
+
+-- Filled in place, so STYLE_COLORS keeps pointing at them
+local titleColor = { 0, 0, 0 }
+local titleHoverColor = { 0, 0, 0 }
+local objectiveColor = { 0, 0, 0 }
+local objectiveHoverColor = { 0, 0, 0 }
+
+local TITLE_COLORS = { titleColor, titleHoverColor }
+local OBJECTIVE_COLORS = { objectiveColor, objectiveHoverColor }
+
+-- Resting and hover color for each style, a style's own hover one included
+local STYLE_COLORS = {
+    [OBJECTIVE_TRACKER_COLOR.Header] = TITLE_COLORS,
+    [OBJECTIVE_TRACKER_COLOR.HeaderHighlight] = TITLE_COLORS,
+    [OBJECTIVE_TRACKER_COLOR.Normal] = OBJECTIVE_COLORS,
+    [OBJECTIVE_TRACKER_COLOR.NormalHighlight] = OBJECTIVE_COLORS,
+}
 
 -- The tracker only ever colors by RGB, so the alpha is dropped here rather than at every call.
 ---@return number r, number g, number b
@@ -30,12 +58,32 @@ local function TrackerColor()
     return r, g, b
 end
 
+-- Brighter first, what a channel already at full can't take goes toward white
+---@param color number[]
+---@param hover number[]
+local function FillHoverColor(color, hover)
+    local r, g, b = color[1], color[2], color[3]
+    local scale = min(QUEST_HOVER_SCALE, 1 / max(r, g, b, 0.01))
+    local toWhite = max(QUEST_HOVER_WHITE, 1 - scale / QUEST_HOVER_SCALE)
+    hover[1], hover[2], hover[3] = NRSKNUI:ColorGradient(toWhite, 1, r * scale, g * scale, b * scale, 1, 1, 1)
+end
+
+local function ReadTextColors()
+    local objDb = ObjectiveTracker.db
+    titleColor[1], titleColor[2], titleColor[3] = NRSKNUI:GetAccentColor(objDb.QuestTitleColorMode, objDb.QuestTitleCustomColor)
+    objectiveColor[1], objectiveColor[2], objectiveColor[3] = NRSKNUI:GetAccentColor(objDb.ObjectiveColorMode, objDb.ObjectiveCustomColor)
+    FillHoverColor(titleColor, titleHoverColor)
+    FillHoverColor(objectiveColor, objectiveHoverColor)
+end
+
 function ObjectiveTracker:OnEnable()
     if NRSKNUI:ShouldNotLoadModule() then return end
 
     self:SkinObjectiveTracker()
     NRSKNUI.GUI.RegisterCallback(self, 'ThemeChanged', function()
-        if self.db.ColorMode ~= 'theme' then return end
+        local objDb = self.db
+        local themed = objDb.ColorMode == 'theme' or objDb.QuestTitleColorMode == 'theme' or objDb.ObjectiveColorMode == 'theme'
+        if not themed then return end
         self:ApplySettings()
     end)
 end
@@ -63,6 +111,59 @@ end
 local function ReskinQuestIcons(_, block)
     ReskinQuestIcon(block.ItemButton)
     ReskinQuestIcon(block.rightEdgeFrame, true)
+end
+
+-- Quest text colors --
+
+---@class TrackerTextString : FontString
+---@field colorStyle table?
+
+-- Complete, failed, timed and difficulty colors have no entry and stay Blizzard's
+---@param fs TrackerTextString
+---@param hovered boolean?
+local function PaintString(fs, hovered)
+    local colors = STYLE_COLORS[fs.colorStyle]
+    if not colors then return end
+    local color = hovered and colors[2] or colors[1]
+    BlizzardMessages:SetOwnTextColor(fs, color[1], color[2], color[3])
+end
+
+-- Hover is read off the block, as Blizzard only swaps styles on quest blocks
+local function PaintHeader(block)
+    -- Some blocks have no title, as Blizzard's own UpdateHighlight checks too
+    if not block.HeaderText then return end
+    PaintString(block.HeaderText, block.isHighlighted)
+end
+
+local function PaintLine(block, line)
+    PaintString(line.Text, block.isHighlighted)
+    if line.Dash then
+        local dash = block.isHighlighted and objectiveHoverColor or objectiveColor
+        BlizzardMessages:SetOwnTextColor(line.Dash, dash[1], dash[2], dash[3])
+    end
+end
+
+local function PaintBlock(block)
+    PaintHeader(block)
+    for _, line in pairs(block.usedLines) do
+        PaintLine(block, line)
+    end
+end
+
+local function OnAddObjective(block, objectiveKey)
+    PaintLine(block, block.usedLines[objectiveKey])
+end
+
+local function HookBlockColors(_, block)
+    -- The fixed scenario blocks don't take Blizzard's block methods
+    if not block.UpdateHighlight then return end
+    if ObjectiveTracker.coloredBlocks[block] then return end
+
+    hooksecurefunc(block, 'SetHeader', PaintHeader)
+    hooksecurefunc(block, 'AddObjective', OnAddObjective)
+    hooksecurefunc(block, 'UpdateHighlight', PaintBlock)
+    ObjectiveTracker.coloredBlocks[block] = true
+    PaintBlock(block)
 end
 
 local function ReskinHeader(header, r, g, b)
@@ -183,6 +284,7 @@ function ObjectiveTracker:SkinObjectiveTracker()
     if not objDb or not objDb.Enabled then return end
 
     local r, g, b = TrackerColor()
+    ReadTextColors()
 
     local mainHeader = ObjectiveTrackerFrame.Header
     if mainHeader then
@@ -228,6 +330,7 @@ function ObjectiveTracker:SkinObjectiveTracker()
                 ReskinHeader(tracker.Header, r, g, b)
             end
             hooksecurefunc(tracker, 'AddBlock', ReskinQuestIcons)
+            hooksecurefunc(tracker, 'AddBlock', HookBlockColors)
             hooksecurefunc(tracker, 'GetProgressBar', ProgressBarHook)
             hooksecurefunc(tracker, 'GetTimerBar', TimerBarHook)
         end
@@ -438,6 +541,11 @@ function ObjectiveTracker:UpdateColors()
     local challengeBlock = ScenarioObjectiveTracker and ScenarioObjectiveTracker.ChallengeModeBlock
     if challengeBlock and challengeBlock.StatusBar then
         challengeBlock.StatusBar:SetStatusBarColor(r, g, b)
+    end
+
+    ReadTextColors()
+    for block in pairs(self.coloredBlocks) do
+        PaintBlock(block)
     end
 end
 

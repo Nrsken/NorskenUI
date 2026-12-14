@@ -17,11 +17,13 @@ local function BuildPage(page, db)
     local objDb = db.ObjectiveTracker
     page:SetCondition('fontEnabled', function() return objDb.FontStyling end)
     page:SetCondition('customColor', function() return objDb.ColorMode == 'custom' end)
+    page:SetCondition('customTitleColor', function() return objDb.QuestTitleColorMode == 'custom' end)
+    page:SetCondition('customObjectiveColor', function() return objDb.ObjectiveColorMode == 'custom' end)
 
     -- Card 1: Color
     local colorCard = page:Card(L['Color'], 'all')
-    local colorRow = colorCard:Row(rowHL, 0)
-    colorRow:Dropdown(L['Color Mode'], {
+    local colorRow = colorCard:Row(rowH, 0)
+    colorRow:Dropdown(L['Header Color Mode'], {
         width = 0.5,
         options = NRSKNUI.ColorModeOptions,
         value = objDb.ColorMode,
@@ -31,12 +33,55 @@ local function BuildPage(page, db)
             page:Refresh()
         end,
     })
-    colorRow:ColorPicker(L['Custom Color'], {
+    colorRow:ColorPicker(L['Custom Header Color'], {
         width = 0.5,
         conditions = { 'customColor' },
         value = objDb.CustomColor,
         callback = function(r, g, b, a)
-            objDb.CustomColor = { r, g, b, a }; ApplySettings()
+            objDb.CustomColor = { r, g, b, a }
+            ApplySettings()
+        end,
+    })
+
+    local titleColorRow = colorCard:Row(rowH, 0)
+    titleColorRow:Dropdown(L['Quest Title Color Mode'], {
+        width = 0.5,
+        options = NRSKNUI.ColorModeOptions,
+        value = objDb.QuestTitleColorMode,
+        callback = function(key)
+            objDb.QuestTitleColorMode = key
+            ApplySettings()
+            page:Refresh()
+        end,
+    })
+    titleColorRow:ColorPicker(L['Custom Quest Title Color'], {
+        width = 0.5,
+        conditions = { 'customTitleColor' },
+        value = objDb.QuestTitleCustomColor,
+        callback = function(r, g, b, a)
+            objDb.QuestTitleCustomColor = { r, g, b, a }
+            ApplySettings()
+        end,
+    })
+
+    local objectiveColorRow = colorCard:Row(rowHL, 0)
+    objectiveColorRow:Dropdown(L['Objective Color Mode'], {
+        width = 0.5,
+        options = NRSKNUI.ColorModeOptions,
+        value = objDb.ObjectiveColorMode,
+        callback = function(key)
+            objDb.ObjectiveColorMode = key
+            ApplySettings()
+            page:Refresh()
+        end,
+    })
+    objectiveColorRow:ColorPicker(L['Custom Objective Color'], {
+        width = 0.5,
+        conditions = { 'customObjectiveColor' },
+        value = objDb.ObjectiveCustomColor,
+        callback = function(r, g, b, a)
+            objDb.ObjectiveCustomColor = { r, g, b, a }
+            ApplySettings()
         end,
     })
 

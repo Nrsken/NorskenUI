@@ -52,26 +52,8 @@ end
 ---@param onClick fun()
 ---@return Button
 local function CreateTitleButton(parent, texture, size, tooltip, onClick)
-    local button = CreateFrame('Button', nil, parent)
-    button:NCSetSize(size, size)
-
-    local icon = button:CreateTexture(nil, 'ARTWORK')
-    icon:NCSetInside(button, 0, 0)
-    icon:NCDisablePixelSnap()
-    icon:SetTexture(texture)
-    icon:SetVertexColor(Theme.textSecondary[1], Theme.textSecondary[2], Theme.textSecondary[3], 1)
-    button:SetNormalTexture(icon)
-
-    button:SetScript('OnEnter', function(self)
-        icon:SetVertexColor(Theme.accent[1], Theme.accent[2], Theme.accent[3], 1)
-        GameTooltip:SetOwner(self, 'ANCHOR_TOP')
-        GameTooltip:SetText(tooltip, 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    button:SetScript('OnLeave', function()
-        icon:SetVertexColor(Theme.textSecondary[1], Theme.textSecondary[2], Theme.textSecondary[3], 1)
-        GameTooltip:Hide()
-    end)
+    local button = NRSKNUI.GUI:CreateIconButton(parent, texture, size)
+    NRSKNUI.GUI:SetTooltip(button, tooltip)
     button:SetScript('OnClick', onClick)
     return button
 end
@@ -148,7 +130,14 @@ local function OpenQuestMenu(bar, button)
     })
 end
 
----@param window Frame
+---@param bar Button
+local function PaintBar(bar)
+    bar:SetBackgroundColor(Theme.bgDark[1], Theme.bgDark[2], Theme.bgDark[3], 0.8)
+    bar:SetBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], Theme.border[4])
+    bar.fill:SetVertexColor(Theme.accent[1], Theme.accent[2], Theme.accent[3], FILL_ALPHA)
+end
+
+---@param window QuestTrackerWindow
 ---@param index number
 ---@return Button
 local function AcquireBar(window, index)
@@ -168,14 +157,12 @@ local function AcquireBar(window, index)
     bar:SetScript('OnClick', OpenQuestMenu)
     bar:NCCreateBackdrop()
     bar:NCAddBorders(1)
-    bar:SetBackgroundColor(Theme.bgDark[1], Theme.bgDark[2], Theme.bgDark[3], 0.8)
-    bar:SetBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], Theme.border[4])
 
     local fill = bar:CreateTexture(nil, 'ARTWORK')
     fill:NCSetInside(bar, 1, 1)
     fill:SetTexture(NRSKNUI:GetStatusbar(nil, 'NorskenUI'))
-    fill:SetVertexColor(Theme.accent[1], Theme.accent[2], Theme.accent[3], FILL_ALPHA)
     bar.fill = fill
+    PaintBar(bar)
 
     local highlight = bar:CreateTexture(nil, 'HIGHLIGHT')
     highlight:NCSetInside(bar, 1, 1)
@@ -209,19 +196,28 @@ local function GetParentFrame()
     return QuestTracker.db.CharacterTabOnly and PaperDollFrame or CharacterFrame
 end
 
+---@param window QuestTrackerWindow
+local function PaintWindow(window)
+    window:SetBackgroundColor(Theme.bgMedium[1], Theme.bgMedium[2], Theme.bgMedium[3], 0.95)
+    window:SetBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], Theme.border[4])
+    window.title:SetTextColor(Theme.accent[1], Theme.accent[2], Theme.accent[3], 1)
+    window.empty:SetTextColor(Theme.textSecondary[1], Theme.textSecondary[2], Theme.textSecondary[3], 1)
+    for _, bar in ipairs(window.bars) do
+        PaintBar(bar)
+    end
+end
+
 function QuestTracker:CreateWindow()
     if self.window then
         return self.window
     end
 
     -- a child of the Character Frame, so it opens and closes with it without any Show/Hide from us
-    local window = CreateFrame('Frame', WINDOW_NAME, GetParentFrame())
+    local window = CreateFrame('Frame', WINDOW_NAME, GetParentFrame()) ---@type QuestTrackerWindow
     window:EnableMouse(true)
     window:NCDisablePixelSnap()
     window:NCCreateBackdrop()
     window:NCAddBorders(1)
-    window:SetBackgroundColor(Theme.bgMedium[1], Theme.bgMedium[2], Theme.bgMedium[3], 0.95)
-    window:SetBorderColor(Theme.border[1], Theme.border[2], Theme.border[3], Theme.border[4])
 
     -- anchored into the Character Frame's protected family, its OnShow can run inside ShowUIPanel's secure stack
     window:NCSetScheduledUpdate(function() NRSKNUI:RunWhenSafe(LayoutWindow) end)
@@ -235,9 +231,9 @@ function QuestTracker:CreateWindow()
     title:NCSetHeight(TITLE_HEIGHT)
     title:SetJustifyH('LEFT')
     title:SetJustifyV('MIDDLE')
-    title:SetTextColor(Theme.accent[1], Theme.accent[2], Theme.accent[3], 1)
     StyleText(title, 'medium')
     title:SetText(L['Quest Tracker'])
+    window.title = title
 
     local characters = CreateTitleButton(window, MEDIA .. 'eye.png', EYE_SIZE, L['Characters'], OpenCharactersMenu)
     characters:NCSetPoint('RIGHT', window, 'TOPRIGHT', -PADDING + 1, -PADDING - TITLE_HEIGHT / 2)
@@ -247,13 +243,14 @@ function QuestTracker:CreateWindow()
 
     local empty = window:CreateFontString(nil, 'OVERLAY')
     empty:NCSetPoint('LEFT', window, 'TOPLEFT', PADDING + TEXT_INSET, -BARS_Y - BAR_HEIGHT / 2)
-    empty:SetTextColor(Theme.textSecondary[1], Theme.textSecondary[2], Theme.textSecondary[3], 1)
     StyleText(empty, 'small')
     empty:SetText(L['No quests tracked yet.'])
     window.empty = empty
 
     window.bars = {}
     self.window = window
+    PaintWindow(window)
+    NRSKNUI.GUI.RegisterCallback(window, 'ThemeChanged', function() PaintWindow(window) end)
     return window
 end
 
