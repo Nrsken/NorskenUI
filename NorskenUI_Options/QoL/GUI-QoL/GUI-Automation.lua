@@ -172,7 +172,7 @@ local function BuildGroupFinderSettingsTab(page, db)
     invitesFromRow:Checkbox(L['From Self'], {
         width = 1 / 3,
         value = db.AutoAcceptInvitesSelf,
-        tooltip = L['Your own characters on other accounts.'],
+        tooltip = L['Your own characters on other accounts, once each has logged in with NorskenUI.'],
         conditions = { 'autoAcceptInvites' },
         callback = function(checked)
             db.AutoAcceptInvitesSelf = checked

@@ -7,7 +7,7 @@
 ## Author: Norsken
 ## SavedVariables: NorskenUIDB
 ## Dependencies: NorskenCore
-## X-NorskenCore-Minimum: 1
+## X-NorskenCore-Minimum: 3
 ## OptionalDeps: RaiderIO
 ## IconTexture: Interface\AddOns\NorskenUI\Media\Logo\LogoUI.png
 ## X-Curse-Project-ID: 1460316

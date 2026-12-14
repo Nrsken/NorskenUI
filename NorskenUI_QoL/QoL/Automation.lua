@@ -38,7 +38,6 @@ local IsGuildMember = IsGuildMember
 local AcceptGroup = AcceptGroup
 
 local GetAccountInfoByGUID = C_BattleNet.GetAccountInfoByGUID
-local IsGUIDRelatedToLocalAccount = C_AccountInfo.IsGUIDRelatedToLocalAccount
 local IsFriend = C_FriendList.IsFriend
 
 -- Quest APIs
@@ -328,7 +327,7 @@ function Automation:PARTY_INVITE_REQUEST(_, _, isTank, isHealer, isDamage, _, _,
     local isFriend = GetAccountInfoByGUID(inviterGUID) or IsFriend(inviterGUID)
     local fromFriend = self.db.AutoAcceptInvitesFriends and isFriend
     local fromGuild = self.db.AutoAcceptInvitesGuild and IsGuildMember(inviterGUID)
-    local fromSelf = self.db.AutoAcceptInvitesSelf and IsGUIDRelatedToLocalAccount(inviterGUID)
+    local fromSelf = self.db.AutoAcceptInvitesSelf and NRSKNUI:GetCharacters()[inviterGUID]
     if not fromFriend and not fromGuild and not fromSelf then return end
 
     AcceptGroup()
