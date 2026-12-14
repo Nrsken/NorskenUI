@@ -318,7 +318,7 @@ function Automation:MERCHANT_SHOW()
     end
 end
 
-function Automation:PARTY_INVITE_REQUEST(_, _, isTank, isHealer, isDamage, _, _, inviterGUID, questSessionActive)
+function Automation:PARTY_INVITE_REQUEST(_, _, isTank, isHealer, isDamage, _, _, _, inviterGUID, questSessionActive)
     if NRSKNUI:IsFullyRestricted() then return end
     if self:IsOverrideActive() then return end
 
