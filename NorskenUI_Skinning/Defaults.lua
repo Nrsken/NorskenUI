@@ -30,8 +30,13 @@ Skinning.Defaults = {
             FontStyling = true,
             QuestTextSize = 12,
             QuestTitleSize = 13,
-            ColorMode = "theme",
+            ColorMode = 'theme',
             CustomColor = { 0, 1, 0.17, 1 },
+            -- Blizzard's own, OBJECTIVE_TRACKER_BLOCK_HEADER_COLOR read in game and 0.8 grey
+            QuestTitleColorMode = 'custom',
+            QuestTitleCustomColor = { 0.749, 0.612, 0, 1 },
+            ObjectiveColorMode = 'custom',
+            ObjectiveCustomColor = { 0.8, 0.8, 0.8, 1 },
         },
         -- Where toasts start, off keeps Blizzard's spot and stack
         Toasts = {
@@ -78,11 +83,13 @@ Skinning.Defaults = {
         Frames = {
             Ace3 = true,
             Baganator = true,
+            Banners = true,
             BigWigsKeystones = true,
             BigWigsPopups = true,
             BigWigsQueueTimer = true,
             BugSack = true,
             CharacterFrame = true,
+            Collections = true,
             GameMenu = true,
             GossipFrame = true,
             GroupFinder = true,
@@ -1138,6 +1145,11 @@ BlizzardMessages.Defaults = {
         HideShadow = true,
         Families = {},
         Overrides = {},
+        GoldText = {
+            Enabled = false,
+            ColorMode = 'theme',
+            CustomColor = { 0, 1, 0.17, 1 },
+        },
         Specials = {
             ['**'] = { FontFace = NRSKNUI.GLOBAL_MEDIA, Outline = NRSKNUI.GLOBAL_MEDIA },
             ZoneText = {

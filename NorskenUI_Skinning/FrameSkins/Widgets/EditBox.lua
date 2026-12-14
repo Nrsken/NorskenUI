@@ -4,37 +4,39 @@ local NRSKNUI = _G.NorskenUI
 local Skinning = NRSKNUI:GetModule('Skinning')
 
 local hooksecurefunc = hooksecurefunc
-local ipairs = ipairs
 local issecretvalue = issecretvalue
+local ipairs = ipairs
+local abs = math.abs
+local max = math.max
+local min = math.min
+local error = error
 local Mixin = Mixin
-local math_abs = math.abs
-local math_max = math.max
-local math_min = math.min
 
----@class SkinnedEditBoxMixin
-local SkinnedEditBoxMixin = {}
-
--- Input art sits on BACKGROUND/BORDER, sparing the search icon, clear button and Instructions.
-local EDITBOX_ART_LAYERS = { 'BACKGROUND', 'BORDER' }
-local EDITBOX_ART_LAYER_SET = {}
-for _, layer in ipairs(EDITBOX_ART_LAYERS) do EDITBOX_ART_LAYER_SET[layer] = true end
 local MAX_ART_OVERHANG = 20
 local MIN_TEXT_INSET = 4
 local SEARCH_ART_INSET = 4
 
----Edge reads on a frame carrying protected data come back secret, so void the whole rect rather than measure it.
+-- The input art's layers, which spare the search icon, clear button and Instructions
+local EDITBOX_ART_LAYERS = { 'BACKGROUND', 'BORDER' }
+local EDITBOX_ART_LAYER_SET = {}
+for _, layer in ipairs(EDITBOX_ART_LAYERS) do
+    EDITBOX_ART_LAYER_SET[layer] = true
+end
+
+---@class SkinnedEditBoxMixin
+local SkinnedEditBoxMixin = {}
+
+-- Edges on a frame holding protected data read secret, so the whole rect is dropped
 ---@param object Frame|Texture
 ---@return number? left, number? right, number? top, number? bottom
 local function SafeEdges(object)
     local l, r, t, b = object:GetLeft(), object:GetRight(), object:GetTop(), object:GetBottom()
-    if issecretvalue(l) or issecretvalue(r)
-        or issecretvalue(t) or issecretvalue(b) then
-        return
-    end
+    if issecretvalue(l) or issecretvalue(r) or issecretvalue(t) or issecretvalue(b) then return end
+
     return l, r, t, b
 end
 
----Measure the union of an EditBox's art regions as offsets from its own edges, overhang varies per template.
+-- The art's union as offsets from the box's edges, each template overhangs differently
 ---@param editBox EditBox
 ---@return number? left, number? right, number? top, number? bottom
 local function MeasureInputArt(editBox)
@@ -47,10 +49,10 @@ local function MeasureInputArt(editBox)
         local l, r, t, b = SafeEdges(object)
         if not (l and r and t and b) or r <= l or t <= b then return end
 
-        left = left and math_min(left, l) or l
-        right = right and math_max(right, r) or r
-        top = top and math_max(top, t) or t
-        bottom = bottom and math_min(bottom, b) or b
+        left = left and min(left, l) or l
+        right = right and max(right, r) or r
+        top = top and max(top, t) or t
+        bottom = bottom and min(bottom, b) or b
     end
 
     for _, region in ipairs({ editBox:GetRegions() }) do
@@ -59,24 +61,26 @@ local function MeasureInputArt(editBox)
         end
     end
 
-    -- NineSlice inputs carry their art on a child frame, so the frame's rect is the reference.
-    if editBox.NineSlice then Union(editBox.NineSlice) end
+    -- NineSlice inputs carry their art on a child frame
+    if editBox.NineSlice then
+        Union(editBox.NineSlice)
+    end
 
     if not left then return end
 
-    return math_max(-MAX_ART_OVERHANG, left - boxLeft),
-        math_min(MAX_ART_OVERHANG, right - boxRight),
-        math_min(MAX_ART_OVERHANG, top - boxTop),
-        math_max(-MAX_ART_OVERHANG, bottom - boxBottom)
+    return max(-MAX_ART_OVERHANG, left - boxLeft),
+        min(MAX_ART_OVERHANG, right - boxRight),
+        min(MAX_ART_OVERHANG, top - boxTop),
+        max(-MAX_ART_OVERHANG, bottom - boxBottom)
 end
 
----A single line of text centres on the frame rect, but the box is drawn on the art rect.
+-- One line of text centers on the frame rect, but the box is drawn on the art rect
 ---@param editBox EditBox
 ---@param top number Art top as an offset from the frame's own top
 ---@param bottom number Art bottom as an offset from the frame's own bottom
 local function CenterTextInArt(editBox, top, bottom)
     local offset = top + bottom
-    if math_abs(offset) < 1 then return end
+    if abs(offset) < 1 then return end
 
     local l, r, t, b = editBox:GetTextInsets()
     if offset > 0 then
@@ -86,8 +90,8 @@ local function CenterTextInArt(editBox, top, bottom)
     end
 end
 
----Raise the side insets to the floor. AceGUI re-asserts its own from seven call sites, so this
----has to re-run on every write rather than land once.
+-- Side insets never go under the floor
+-- AceGUI sets its own from seven call sites, so this runs on every write
 ---@param editBox EditBox
 local function ApplyTextInsetFloor(editBox)
     if editBox.NUISettingInsets then return end
@@ -96,15 +100,13 @@ local function ApplyTextInsetFloor(editBox)
     if left >= MIN_TEXT_INSET and right >= MIN_TEXT_INSET then return end
 
     editBox.NUISettingInsets = true
-    editBox:SetTextInsets(math_max(left, MIN_TEXT_INSET), math_max(right, MIN_TEXT_INSET), top, bottom)
+    editBox:SetTextInsets(max(left, MIN_TEXT_INSET), max(right, MIN_TEXT_INSET), top, bottom)
     editBox.NUISettingInsets = nil
 end
 
----Focus drives the border accent, so it repaints on every color update as well.
+---Focus drives the border accent, so this repaints it too
 function SkinnedEditBoxMixin:NUIUpdateSkinColors()
     local backdrop = self.NUIBackdrop
-    if not backdrop then return end
-
     backdrop:NUIUpdateSkinColors()
 
     local disabled = not self:IsEnabled()
@@ -126,37 +128,30 @@ function SkinnedEditBoxMixin:NUIOnEditFocusLost()
     self:NUIUpdateSkinColors()
 end
 
----Wrapper so SetEnabled's boolean argument isn't forwarded as a colour argument
----@param editBox EditBox & SkinnedEditBoxMixin
-local function UpdateEditBoxState(editBox)
-    editBox:NUIUpdateSkinColors()
-end
-
----Fit the backdrop, and the search furniture anchored off the frame rect, to the input art.
----@param editBox NUISkinnedEditBox
+-- Fits the backdrop, the search icon and the clear button to the input art
+---@param editBox EditBox
 ---@return boolean fitted false when the frame has no rect yet
 local function FitBackdropToArt(editBox)
+    ---@cast editBox NUISkinnedEditBox
     if editBox.NUIArtFitted then return true end
-
-    local backdrop = editBox.NUIBackdrop
-    if not backdrop then return false end
 
     local left, right, top, bottom = MeasureInputArt(editBox)
     if not left then return false end
 
     editBox.NUIArtFitted = true
 
+    local backdrop = editBox.NUIBackdrop
     backdrop:ClearAllPoints()
     backdrop:SetPoint('TOPLEFT', editBox, 'TOPLEFT', left, top)
     backdrop:SetPoint('BOTTOMRIGHT', editBox, 'BOTTOMRIGHT', right, bottom)
 
-    -- The art rarely matches the frame rect, so callers aligning or matching the box need it.
+    -- The art rarely matches the frame rect, so callers lining up with the box read these
     editBox.NUIArtLeft, editBox.NUIArtRight = left, right
     editBox.NUIArtTop, editBox.NUIArtBottom = top, bottom
 
     CenterTextInArt(editBox, top, bottom)
 
-    -- SearchBoxTemplate hangs both off the frame rect, which is wider than the art.
+    -- SearchBoxTemplate hangs both off the frame rect, which is wider than the art
     if editBox.searchIcon then
         editBox.searchIcon:ClearAllPoints()
         editBox.searchIcon:NCSetPoint('LEFT', backdrop, 'LEFT', SEARCH_ART_INSET, 0)
@@ -166,26 +161,58 @@ local function FitBackdropToArt(editBox)
         editBox.clearButton:NCSetPoint('RIGHT', backdrop, 'RIGHT', -SEARCH_ART_INSET, 0)
     end
 
+    local waiting = editBox.NUIOnFitted
+    if waiting then
+        editBox.NUIOnFitted = nil
+        for _, fn in ipairs(waiting) do
+            fn(editBox)
+        end
+    end
+
     return true
 end
 
----Skin an EditBox/SearchBox: backdrop fitted to the input art, accent border while focused.
+---Run fn once the box's input art is measured, right away when it already is
+---@param editBox NUISkinnedEditBox Through HandleEditBox first
+---@param fn fun(editBox: NUISkinnedEditBox)
+function Skinning:WhenEditBoxFitted(editBox, fn)
+    if not editBox.NUISkinned then
+        error('WhenEditBoxFitted: the edit box needs HandleEditBox first', 2)
+    end
+
+    if FitBackdropToArt(editBox) then
+        fn(editBox)
+        return
+    end
+
+    local waiting = editBox.NUIOnFitted
+    if not waiting then
+        waiting = {}
+        editBox.NUIOnFitted = waiting
+    end
+    waiting[#waiting + 1] = fn
+end
+
+---Skin an edit box, its backdrop fitted to the input art with an accent border on focus
 ---@param editBox EditBox?
 function Skinning:HandleEditBox(editBox)
     if not editBox or editBox.NUISkinned then return end
     editBox.NUISkinned = true
 
-    -- Placeholder text wraps by default, which spills out of a single-line box.
-    if editBox.Instructions then editBox.Instructions:SetWordWrap(false) end
+    -- Placeholder text wraps by default, spilling out of a one-line box
+    if editBox.Instructions then
+        editBox.Instructions:SetWordWrap(false)
+    end
 
     editBox:NCStripTextures('Layer', EDITBOX_ART_LAYERS)
-    if editBox.NineSlice then editBox.NineSlice:NCStripTextures() end
+    if editBox.NineSlice then
+        editBox.NineSlice:NCStripTextures()
+    end
 
-    local backdrop = self:CreatePanelBackdrop(editBox, nil, true, true)
-    if not backdrop then return end
+    self:CreatePanelBackdrop(editBox, nil, true, true)
 
-    -- A window the UI panel system positions carries no anchors of its own, so nothing under it has
-    -- a rect to measure until it is first shown. Retry the fit then rather than losing it.
+    -- A window the UI panel system places has no rect until its first show
+    -- so the fit is tried again then
     ---@cast editBox NUISkinnedEditBox
     if not FitBackdropToArt(editBox) then
         editBox:HookScript('OnShow', FitBackdropToArt)
@@ -200,11 +227,15 @@ function Skinning:HandleEditBox(editBox)
     editBox:HookScript('OnEditFocusGained', editBox.NUIOnEditFocusGained)
     editBox:HookScript('OnEditFocusLost', editBox.NUIOnEditFocusLost)
 
-    hooksecurefunc(editBox, 'Enable', UpdateEditBoxState)
-    hooksecurefunc(editBox, 'Disable', UpdateEditBoxState)
-    hooksecurefunc(editBox, 'SetEnabled', UpdateEditBoxState)
+    hooksecurefunc(editBox, 'Enable', editBox.NUIUpdateSkinColors)
+    hooksecurefunc(editBox, 'Disable', editBox.NUIUpdateSkinColors)
+    hooksecurefunc(editBox, 'SetEnabled', editBox.NUIUpdateSkinColors)
 
     editBox:NUIUpdateSkinColors()
 
     self:RegisterSkinned(editBox)
 end
+
+-- Exports --
+
+Skinning.FitEditBoxArt = FitBackdropToArt

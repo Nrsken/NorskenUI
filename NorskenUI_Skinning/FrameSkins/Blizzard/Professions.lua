@@ -16,7 +16,6 @@ local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 
 local CHECK_INSET = 6
 local PARCHMENT_ALPHA = 0.35
-local RESET_BUTTON_SIZE = 14
 local SEARCH_ROW_INSET = 8
 local RANK_BUTTON_SIZE = 18
 local RANK_BUTTON_GAP = 4
@@ -314,26 +313,19 @@ local function SkinRecipeList(S, list)
     S:HandleTrimScrollBar(list.ScrollBar)
     S:HookScrollBoxChildren(list.ScrollBox, SkinRecipeRow)
 
-    -- WowStyle1FilterDropdownTemplate has no Arrow, so it dresses as a plain button.
     local filter = list.FilterDropdown
     if not filter then return end
 
-    S:HandleButton(filter)
-    S:HandleCloseButton(filter.ResetButton, filter, 8, 8, RESET_BUTTON_SIZE)
+    S:HandleFilterDropdown(filter)
 
     local box = list.SearchBox
     if not box then return end
 
-    local function SquareSearchRow()
-        if not box.NUIArtTop then return end
-
+    S:WhenEditBoxFitted(box, function()
         filter:ClearAllPoints()
         filter:NCSetPoint('TOPRIGHT', list, 'TOPRIGHT', -SEARCH_ROW_INSET, -SEARCH_ROW_INSET + box.NUIArtTop)
         filter:NCSetHeight(box:GetHeight() + box.NUIArtTop - box.NUIArtBottom)
-    end
-
-    SquareSearchRow()
-    box:HookScript('OnShow', SquareSearchRow)
+    end)
 end
 
 -- Rank bar --
@@ -717,7 +709,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_Professions', 'Professions', function(S)
     local ProfessionsFrame = _G.ProfessionsFrame
-    if not ProfessionsFrame then return end
 
     S:HandlePortraitFrame(ProfessionsFrame)
     S:HandleTabRow(ProfessionsFrame.TabSystem, ProfessionsFrame, true)
@@ -912,7 +903,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_ProfessionsBook', 'Professions', function(S)
     local frame = _G.ProfessionsBookFrame
-    if not frame then return end
 
     for _, name in ipairs({ 'ProfessionsBookPage1', 'ProfessionsBookPage2' }) do
         local page = _G[name]

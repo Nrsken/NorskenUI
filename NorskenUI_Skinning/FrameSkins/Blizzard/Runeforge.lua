@@ -23,8 +23,8 @@ local function SkinPowerList(list)
 end
 
 Skinning:RegisterSkin('Blizzard_RuneforgeUI', 'Runeforge', function(S)
-    local RuneforgeFrame = _G.RuneforgeFrame --[[@as NUIRuneforgeFrame]]
-    if not RuneforgeFrame then return end
+    ---@type NUIRuneforgeFrame
+    local RuneforgeFrame = _G.RuneforgeFrame
 
     -- The runecarving art is the frame, so it keeps its backdrop and only the controls change.
     S:HandleOutlineFont(RuneforgeFrame.Title)

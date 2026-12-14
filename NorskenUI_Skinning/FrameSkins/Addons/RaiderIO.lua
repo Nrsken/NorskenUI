@@ -11,6 +11,8 @@ local hooksecurefunc = hooksecurefunc
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
+local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
+
 -- Skin and repositions the RaiderIO button that exports info about the group members --
 
 local BUTTON_SIZE = 20
@@ -124,9 +126,12 @@ local function SkinGuildWeekly()
     RaiderIOFrame:ClearAllPoints()
     local ChallengesFrame = _G.ChallengesFrame
     RaiderIOFrame:NCSetPoint(PANEL_POINT, ChallengesFrame, PANEL_RELATIVE_POINT, PANEL_X, PANEL_Y)
-    RaiderIOFrame:SetFrameStrata('TOOLTIP')
+    -- Over the window, but under the new season notice's DIALOG
+    RaiderIOFrame:SetFrameStrata('HIGH')
 
     RaiderIOFrame.Title:SetFontStyle(Skinning.db, TITLE_SIZE)
+    -- Their own 1, 0.85, 0 is off Blizzard's gold, so Gold Text wouldn't know it
+    RaiderIOFrame.Title:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
     RaiderIOFrame.Title:ClearAllPoints()
     RaiderIOFrame.Title:NCSetPoint('TOPLEFT', RaiderIOFrame, 'TOPLEFT', PANEL_INSET, -PANEL_INSET)
 

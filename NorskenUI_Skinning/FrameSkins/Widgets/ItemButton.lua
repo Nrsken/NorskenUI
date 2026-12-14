@@ -13,6 +13,13 @@ local Mixin = Mixin
 local TRANSPARENT_TEXTURE = 'Interface\\PaperDollInfoFrame\\UI-GearManager-LeaveItem-Transparent'
 local AZERITE_ICON_ATLAS = 'AzeriteIconFrame'
 
+-- Each template names it its own way, ItemIcon is the mount equipment slot
+---@param button NUIItemButton
+---@return Texture?
+local function GetIcon(button)
+    return button.icon or button.Icon or button.ItemIcon
+end
+
 ---@class SkinnedItemButtonMixin
 local SkinnedItemButtonMixin = {}
 
@@ -43,7 +50,7 @@ end
 ---Square the icon inside the border, before any strip of the button's regions
 function SkinnedItemButtonMixin:NUIPrepareIcon()
     ---@cast self NUIItemButton & SkinnedItemButtonMixin
-    local icon = self.icon or self.Icon
+    local icon = GetIcon(self)
     if icon then
         icon:NCSetInside(self.NUIArtFrame)
         icon:NCSetZoom()
@@ -88,7 +95,7 @@ function Skinning:HandleItemButton(button)
     button.NUIArtFrame = button
     button:NUIPrepareIcon()
 
-    local icon = button.icon or button.Icon
+    local icon = GetIcon(button)
     local normal = button.GetNormalTexture and button:GetNormalTexture()
     if normal then normal:SetAlpha(0) end
 
@@ -105,6 +112,7 @@ function Skinning:HandleItemButton(button)
         button.IconBorder, button.IconOverlay, button.IconOverlay2,
         button.searchOverlay, button.SearchOverlay, button.ignoreTexture,
         button.UpgradeIcon, button.NewItemTexture, button.LevelLinkLockTexture,
+        button.BlackCover, button.LockIcon,
     }) do keep[region] = true end
 
     for _, region in ipairs({ button:GetRegions() }) do

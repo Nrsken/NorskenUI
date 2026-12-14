@@ -3,13 +3,14 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 
+local SpellSearchPreviewResultMixin = SpellSearchPreviewResultMixin
 local hooksecurefunc = hooksecurefunc
 
 local LIST_GAP = 2
 
 local resultMixinHooked
 
----Both row templates are buttons sharing the _search-rowbg art, which the panel behind them replaces.
+-- Both row templates share the search row art, which the panel behind them replaces
 ---@param row SearchPreviewEntry
 local function StripRowArt(row)
     if row.NUISkinned then return end
@@ -19,32 +20,29 @@ local function StripRowArt(row)
     row:SetPushedTexture(NRSKNUI.ClearTexture)
 end
 
----A search result, rebound to fresh data on every keystroke.
----@param row SearchPreviewEntry
+-- A search result, bound to new data on every keystroke
+---@param row SearchPreviewResult
 local function SkinResultRow(row)
     StripRowArt(row)
 
-    -- IconFrame is a ring atlas drawn over the icon, HandleIcon's own border replaces it.
-    if row.IconFrame then row.IconFrame:Hide() end
+    -- A ring drawn over the icon, our border takes its place
+    row.IconFrame:Hide()
 
     Skinning:HandleIcon(row.Icon, true)
     Skinning:HandleOutlineFont(row.Name)
 end
 
----The fallback rows, shown only when a search has no results at all.
+-- The suggestions shown only when a search finds nothing
 ---@param container SearchPreviewContainer
 local function SkinSuggestedRows(container)
-    local pool = container.suggestedResultButtonsPool
-    if not pool then return end
-
-    for row in pool:EnumerateActive() do
-        ---@cast row SearchPreviewEntry
+    for row in container.suggestedResultButtonsPool:EnumerateActive() do
+        ---@cast row SearchPreviewSuggestion
         StripRowArt(row)
         Skinning:HandleOutlineFont(row.Text)
     end
 end
 
----Skin one search autocomplete dropdown, the match list under a search box.
+---Skin a search autocomplete dropdown, the match list under a search box
 ---@param container SearchPreviewContainer? The owning frame's SearchPreviewContainer
 ---@param searchBox NUISkinnedEditBox? Line the list up under this box, HandleEditBox it first
 function Skinning:HandleSearchPreview(container, searchBox)
@@ -53,13 +51,15 @@ function Skinning:HandleSearchPreview(container, searchBox)
 
     container:NCStripTextures('Keyed')
     self:CreatePanelBackdrop(container)
-    self:HandleOutlineFont(container.OverflowCount and container.OverflowCount.Text)
+    self:HandleOutlineFont(container.OverflowCount.Text)
 
     if searchBox then
-        local top = (searchBox.NUIArtBottom or 0) - LIST_GAP
-        container:ClearAllPoints()
-        container:NCSetPoint('TOPLEFT', searchBox, 'BOTTOMLEFT', searchBox.NUIArtLeft or 0, top)
-        container:NCSetPoint('TOPRIGHT', searchBox, 'BOTTOMRIGHT', searchBox.NUIArtRight or 0, top)
+        self:WhenEditBoxFitted(searchBox, function()
+            local top = searchBox.NUIArtBottom - LIST_GAP
+            container:ClearAllPoints()
+            container:NCSetPoint('TOPLEFT', searchBox, 'BOTTOMLEFT', searchBox.NUIArtLeft, top)
+            container:NCSetPoint('TOPRIGHT', searchBox, 'BOTTOMRIGHT', searchBox.NUIArtRight, top)
+        end)
     end
 
     SkinSuggestedRows(container)

@@ -4,41 +4,21 @@ local NRSKNUI = _G.NorskenUI
 local Skinning = NRSKNUI:GetModule('Skinning')
 local L = NRSKNUI.Libs.AL
 
-local PaperDollFrame_UpdateSidebarTabs = PaperDollFrame_UpdateSidebarTabs
-local PaperDollItemSlotButton_Update = PaperDollItemSlotButton_Update
-local PaperDollFrame_UpdateStats = PaperDollFrame_UpdateStats
 local hooksecurefunc = hooksecurefunc
-local ipairs, pairs = ipairs, pairs
 local CreateColor = CreateColor
 local CreateFrame = CreateFrame
-local Mixin = Mixin
-local unpack = unpack
+local ipairs = ipairs
 local select = select
-local next = next
+local unpack = unpack
+local Mixin = Mixin
 local _G = _G
 
-local SLOT_NAMES = {
-    'Head', 'Neck', 'Shoulder', 'Back', 'Chest', 'Shirt', 'Tabard',
-    'Wrist', 'Hands', 'Waist', 'Legs', 'Feet', 'Finger0', 'Finger1', 'Trinket0',
-    'Trinket1', 'MainHand', 'SecondaryHand',
-}
-
-local FLYOUT_POS = {
-    [0xFFFFFFFF] = true, -- PLACEINBAGS
-    [0xFFFFFFFE] = true, -- IGNORESLOT
-    [0xFFFFFFFD] = true, -- UNIGNORESLOT
-}
-
--- FileID of the '+ New Set' (Character-Plus) icon, this row never gets an icon border.
-local NEW_SET_ICON = 514607
-
-local AMOUNT_BUTTON_GAP = 2
-local LONG_ARROW_TEXTURE = NRSKNUI.Media.GUITextures .. 'right-arrow.png'
-local LONG_ARROW_SIZE = 32
-
-local OLD_ARROW_ATLASES = { ['Options_ListExpand_Right'] = true, ['Options_ListExpand_Right_Expanded'] = true, }
-local ARROW_INSET = 6
 local CHECK_INSET = 4
+
+-- List rows --
+
+local OLD_ARROW_ATLASES = { Options_ListExpand_Right = true, Options_ListExpand_Right_Expanded = true }
+local ARROW_INSET = 6
 
 ---@param texture Texture
 ---@param atlas string?
@@ -51,7 +31,6 @@ local function UpdateCollapseArrow(texture, atlas)
     ---@cast texture NUICollapseArrow
     if not texture.NUIAnchored then
         texture.NUIAnchored = true
-
         texture:ClearAllPoints()
         texture:NCSetPoint('RIGHT', header, 'RIGHT', -ARROW_INSET, 0)
     end
@@ -69,8 +48,7 @@ local function UpdateToggleCollapseButton(button)
     button:NUISetCollapsed(header:IsCollapsed())
 end
 
----Header-row treatment shared by the Reputation and Token lists. Safe on non-header rows.
----Both branches guard on the fields that mark a header.
+-- The reputation and currency lists' headers, any other row passes through untouched
 ---@param row NUIListRow
 local function SkinHeaderRow(row)
     if row.Right and row.HighlightRight then
@@ -79,7 +57,6 @@ local function SkinHeaderRow(row)
 
         UpdateCollapseArrow(row.Right)
         UpdateCollapseArrow(row.HighlightRight)
-
         hooksecurefunc(row.Right, 'SetAtlas', UpdateCollapseArrow)
         hooksecurefunc(row.HighlightRight, 'SetAtlas', UpdateCollapseArrow)
     end
@@ -91,105 +68,17 @@ local function SkinHeaderRow(row)
     end
 end
 
----@param row NUIListRow
-local function SkinTitleRow(row)
-    if row.NUISkinned then return end
-    row.NUISkinned = true
+-- Title search --
 
-    row:DisableDrawLayer('BACKGROUND')
-end
+local HINT_COLOR = { 0.6, 0.6, 0.6, 0.7 }
 
----@param row NUIListRow
-local function SkinEquipSetRow(row)
-    if not row.icon then return end
-
-    if not row.NUISkinned then
-        row.NUISkinned = true
-        local db = Skinning.db
-
-        for _, key in ipairs({ 'BgTop', 'BgMiddle', 'BgBottom' }) do
-            local tex = row[key]
-            if tex then
-                tex:SetTexture(nil)
-                tex:SetAlpha(0)
-            end
-        end
-
-        -- Build the icon border once and keep it on the row. Rows are pooled and
-        -- recycled between gear sets and the '+ New Set' button, so its visibility
-        -- is toggled per update below instead of baked in at skin time.
-        local frame = CreateFrame('Frame', nil, row)
-        frame:NCSetPoint('TOPLEFT', row.icon, 'TOPLEFT', 0, 0)
-        frame:NCSetPoint('BOTTOMRIGHT', row.icon, 'BOTTOMRIGHT', 0, 0)
-        frame:NCAddBorders()
-        frame:SetBorderLayer('ARTWORK', 7)
-        frame:SetBorderParent(row.icon:GetParent())
-        row.NUIIconBorder = frame
-
-        for i = 1, row:GetNumRegions() do
-            local region = select(i, row:GetRegions())
-            if region and region:GetObjectType() == 'FontString' then
-                region:SetFontStyle(db, db.FontMediumSize)
-            end
-        end
-
-        row.icon:NCSetZoom()
-
-        if row.HighlightBar then
-            row.HighlightBar:SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
-            row.HighlightBar:SetDrawLayer('BACKGROUND')
-        end
-        if row.SelectedBar then
-            row.SelectedBar:SetColorTexture(unpack(NRSKNUI.Colors.selectedColor))
-            row.SelectedBar:SetDrawLayer('BACKGROUND')
-        end
-    end
-
-    -- Border on the spec icons, but never on the new set '+' icon.
-    row.NUIIconBorder:SetBorderShown(row.icon:GetTexture() ~= NEW_SET_ICON)
-end
-
----@param row NUIListRow
-local function SkinReputationRow(row)
-    if row.NUISkinned then return end
-    row.NUISkinned = true
-
-    SkinHeaderRow(row)
-    local content = row.Content or row
-    if content.Background then content.Background:SetAlpha(0) end
-    local bar = content.ReputationBar
-    if bar and bar.SetStatusBarTexture then
-        Skinning:HandleStatusBar(bar, true)
-    end
-end
-
----@param row NUIListRow
-local function SkinTokenRow(row)
-    if row.NUISkinned then return end
-    row.NUISkinned = true
-
-    SkinHeaderRow(row)
-    local content = row.Content or row
-    if content.Background then content.Background:SetAlpha(0) end
-    local icon = content.CurrencyIcon or content.Icon or content.icon
-    if icon then Skinning:HandleIcon(icon) end
-end
-
----@param row NUIListRow
-local function SkinTransferLogRow(row)
-    if row.NUISkinned then return end
-    row.NUISkinned = true
-
-    if row.CurrencyIcon then Skinning:HandleIcon(row.CurrencyIcon) end
-end
-
--- Current search text, lowercased. Shared between the edit box handler and the data provider filter hook below.
+-- Lowercased, read by the edit box and the data provider filter alike
 local titleSearchText = ''
+
 local function FilterTitleProvider()
     if titleSearchText == '' then return end
 
-    local scrollBox = PaperDollFrame.TitleManagerPane.ScrollBox
-    local dataProvider = scrollBox and scrollBox:GetDataProvider()
+    local dataProvider = _G.PaperDollFrame.TitleManagerPane.ScrollBox:GetDataProvider()
     if not dataProvider then return end
 
     dataProvider:RemoveAllByPredicate(function(elementData)
@@ -198,27 +87,22 @@ local function FilterTitleProvider()
     end)
 end
 
--- Title search feature.
-local function TitleSearch(S)
-    local scrollBox = PaperDollFrame.TitleManagerPane.ScrollBox
-    if not scrollBox then return end
-
+local function TitleSearch()
+    local scrollBox = _G.PaperDollFrame.TitleManagerPane.ScrollBox
     local scrollParent = scrollBox:GetParent()
-
     scrollBox:NCSetPoint('TOPLEFT', scrollParent, 'TOPLEFT', 4, -24)
     scrollBox:NCSetPoint('BOTTOMRIGHT', scrollParent, 'BOTTOMRIGHT', 4, 1)
 
-    local color = Skinning.db.General.WidgetBackgroundColor
+    local db = Skinning.db
+    local background = db.General.WidgetBackgroundColor
+    local r, g, b, a = Skinning:GetAccentColor()
 
     local frame = CreateFrame('Frame', nil, scrollParent)
     frame:NCSetSize(scrollBox:GetWidth(), 24)
     frame:NCSetPoint('TOPLEFT', scrollParent, 'TOPLEFT', 4, 0)
     frame:NCCreateBackdrop()
     frame:NCAddBorders(1)
-    frame:SetBackgroundColor(color[1], color[2], color[3], color[4])
-
-    local db = Skinning.db
-    local r, g, b, a = Skinning:GetAccentColor()
+    frame:SetBackgroundColor(background[1], background[2], background[3], background[4])
 
     local editBox = CreateFrame('EditBox', nil, frame)
     editBox:SetPoint('TOPLEFT', frame, 'TOPLEFT', 6, -4)
@@ -226,82 +110,90 @@ local function TitleSearch(S)
     editBox:SetFontStyle(db, db.FontEditBoxSize)
     editBox:SetTextColor(r, g, b, a)
     editBox:SetAutoFocus(false)
-    frame.editBox = editBox
 
-    -- Placeholder shown whenever the box is empty.
+    -- Shown whenever the box is empty
     local hint = editBox:CreateFontString(nil, 'ARTWORK')
     hint:SetFontStyle(db, db.FontEditBoxSize)
-    hint:SetTextColor(0.6, 0.6, 0.6, 0.7)
+    hint:SetTextColor(unpack(HINT_COLOR))
     hint:SetPoint('LEFT', editBox, 'LEFT', 0, 0)
     hint:SetText(L['Search Titles...'])
 
-    -- Small helper to reset the search.
     local function ClearSearch()
         editBox:ClearFocus()
         editBox:SetText('')
         titleSearchText = ''
-        hint:SetShown(true)
-        PaperDollTitlesPane_Update()
+        hint:Show()
+        _G.PaperDollTitlesPane_Update()
     end
 
     editBox:SetScript('OnEscapePressed', ClearSearch)
-    editBox:SetScript('OnEditFocusGained', function(self) editBox:SetTextColor(r, g, b, a) end)
-    editBox:SetScript('OnEditFocusLost', function(self) editBox:SetTextColor(0.6, 0.6, 0.6, 0.7) end)
+    editBox:SetScript('OnEditFocusGained', function()
+        editBox:SetTextColor(r, g, b, a)
+    end)
+    editBox:SetScript('OnEditFocusLost', function()
+        editBox:SetTextColor(unpack(HINT_COLOR))
+    end)
     editBox:SetScript('OnTextChanged', function(self)
-        local text = self:GetText() or ''
+        local text = self:GetText()
         hint:SetShown(text == '')
         titleSearchText = text:lower()
-        -- Re-run Blizzard's populate, our hook re-applies the filter afterwards.
-        PaperDollTitlesPane_UpdateScrollBox()
+
+        -- Blizzard fills the list again, our hook filters it after
+        _G.PaperDollTitlesPane_UpdateScrollBox()
     end)
 
     hooksecurefunc('PaperDollTitlesPane_UpdateScrollBox', FilterTitleProvider)
     hooksecurefunc('PlayerTitleButton_OnClick', ClearSearch)
 end
 
-local function SkinShell(S)
-    -- Handle the main portrait frame
-    S:HandlePortraitFrame(CharacterFrame)
+-- Paper doll --
 
-    -- Handle textures on the right side of the characterframe.
-    -- For example, backdrop for the item level, Attributes and Enhancements rows.
-    local insetRight = CharacterFrame.InsetRight or _G.CharacterFrameInsetRight
-    if insetRight then
-        insetRight:NCStripTextures('Keyed')
-        if insetRight.NineSlice then insetRight.NineSlice:NCStripTextures('Keyed') end
-        if insetRight.Bg then insetRight.Bg:SetAlpha(0) end
-    end
+local SLOT_NAMES = {
+    'Head', 'Neck', 'Shoulder', 'Back', 'Chest', 'Shirt', 'Tabard',
+    'Wrist', 'Hands', 'Waist', 'Legs', 'Feet', 'Finger0', 'Finger1', 'Trinket0',
+    'Trinket1', 'MainHand', 'SecondaryHand',
+}
+
+local flyoutOpenButton
+
+---@param S SkinningModule
+local function SkinShell(S)
+    local character = _G.CharacterFrame
+    S:HandlePortraitFrame(character)
+
+    -- The inset behind the item level, Attributes and Enhancements rows
+    local insetRight = character.InsetRight
+    insetRight:NCStripTextures('Keyed')
+    insetRight.NineSlice:NCStripTextures('Keyed')
+    insetRight.Bg:SetAlpha(0)
 end
 
--- Skin the item slots and their popout buttons for the equipment manager.
+-- Item slots and the popout buttons the equipment manager opens from
+---@param S SkinningModule
 local function SkinSlots(S)
     for _, name in ipairs(SLOT_NAMES) do
         local slot = _G['Character' .. name .. 'Slot']
-        local pb = slot.popoutButton
+        local popout = slot.popoutButton
 
         if slot.verticalFlyout then
-            S:HandleArrowButton(pb, 'down')
-            pb.NUIClosedDir, pb.NUIOpenDir = 'down', 'up'
-            pb:NCSetPoint('TOP', slot, 'BOTTOM', 0, 3)
+            S:HandleArrowButton(popout, 'down')
+            popout.NUIClosedDir, popout.NUIOpenDir = 'down', 'up'
+            popout:NCSetPoint('TOP', slot, 'BOTTOM', 0, 3)
         else
-            S:HandleArrowButton(pb, 'right')
-            pb.NUIClosedDir, pb.NUIOpenDir = 'right', 'left'
-            pb:NCSetPoint('LEFT', slot, 'RIGHT', -3, 0)
+            S:HandleArrowButton(popout, 'right')
+            popout.NUIClosedDir, popout.NUIOpenDir = 'right', 'left'
+            popout:NCSetPoint('LEFT', slot, 'RIGHT', -3, 0)
         end
 
-        if slot then S:HandleItemButton(slot) end
+        S:HandleItemButton(slot)
     end
 end
 
--- Hooks for the flyout arrows, so that they can be re-positioned and re-skinned when the flyout opens/closes.
-local flyoutOpenButton
+-- The open slot's popout arrow turns while its flyout shows
 local function HookFlyoutArrows()
     local flyout = _G.EquipmentFlyoutFrame
-    if not flyout or flyout.NUIArrowHooked then return end
-    flyout.NUIArrowHooked = true
-
-    flyout:HookScript('OnShow', function(f)
-        flyoutOpenButton = f.button and f.button.popoutButton
+    flyout:HookScript('OnShow', function(self)
+        flyoutOpenButton = self.button and self.button.popoutButton
         if flyoutOpenButton then
             flyoutOpenButton:NUISetArrowDirection(flyoutOpenButton.NUIOpenDir, true)
         end
@@ -314,28 +206,26 @@ local function HookFlyoutArrows()
     end)
 end
 
+---@param S SkinningModule
 local function SkinModelScene(S)
-    local scene = CharacterModelScene
-    if not scene then return end
-
+    local scene = _G.CharacterModelScene
     scene:NCStripTextures('Keyed')
 
-    -- Hide the model scene backdrop that has the racial specific texture.
+    -- The race's own backdrop behind the model
     for _, corner in ipairs({ 'TopLeft', 'TopRight', 'BotLeft', 'BotRight' }) do
-        local bg = _G['CharacterModelFrameBackground' .. corner]
-        if bg then bg:SetAlpha(0) end
+        _G['CharacterModelFrameBackground' .. corner]:SetAlpha(0)
     end
-    local overlay = _G.CharacterModelFrameBackgroundOverlay
-    if overlay then overlay:Hide() end
+    _G.CharacterModelFrameBackgroundOverlay:Hide()
 
-    local controlFrame = scene.ControlFrame
-    S:HandleControlButtons(controlFrame)
+    S:HandleControlButtons(scene.ControlFrame)
 end
+
+-- Stats --
 
 local GRAD_BRIGHT = CreateColor(0.6, 0.6, 0.6, 0.25)
 local GRAD_FADE = CreateColor(0.6, 0.6, 0.6, 0)
 
----Center-out horizontal gradient
+-- Fades out from the middle both ways
 ---@param frame NUIStatFrame
 local function AddStatGradients(frame)
     local height = frame:GetHeight()
@@ -356,58 +246,52 @@ local function AddStatGradients(frame)
 end
 
 local function UpdateStatFrames()
-    local pane = CharacterStatsPane --[[@as NUIStatsPane]]
-    if not pane or not pane.statsFramePool then return end
-
+    ---@type NUIStatsPane
+    local pane = _G.CharacterStatsPane
     for frame in pane.statsFramePool:EnumerateActive() do
         if not frame.NUILeftGrad then
             frame.Background:SetAlpha(0)
             AddStatGradients(frame)
         end
+
         local shown = frame.Background:IsShown()
         frame.NUILeftGrad:SetShown(shown)
         frame.NUIRightGrad:SetShown(shown)
     end
 end
 
+---@param S SkinningModule
 local function SkinStatsPane(S)
-    local pane = CharacterStatsPane
-    if not pane then return end
-
+    local pane = _G.CharacterStatsPane
     pane:NCStripTextures('Keyed')
 
     for _, key in ipairs({ 'ItemLevelCategory', 'AttributesCategory', 'EnhancementsCategory' }) do
         local category = pane[key]
-        if category then
-            category:NCStripTextures('Keyed')
-            -- Slim centered header plate, repositioning our own backdrop is fine
-            local backdrop = S:CreatePanelBackdrop(category, nil, nil, true)
-            if backdrop then
-                backdrop:ClearAllPoints()
-                backdrop:NCSetPoint('CENTER')
-                backdrop:NCSetSize(150, 18)
-            end
-            local title = category.Title
-            if title then
-                S:RegisterSkinned(title)
-            end
-        end
+        category:NCStripTextures('Keyed')
+        S:RegisterSkinned(category.Title)
+
+        -- Slim centered header plate
+        local backdrop = S:CreatePanelBackdrop(category, nil, nil, true)
+        backdrop:ClearAllPoints()
+        backdrop:NCSetPoint('CENTER')
+        backdrop:NCSetSize(150, 18)
     end
 
+    ---@type NUIStatFrame
     local ilvl = pane.ItemLevelFrame
-    if ilvl then
-        if ilvl.Background then ilvl.Background:SetAlpha(0) end
-        AddStatGradients(ilvl --[[@as NUIStatFrame]])
-    end
+    ilvl.Background:SetAlpha(0)
+    AddStatGradients(ilvl)
 
-    if PaperDollFrame_UpdateStats then
-        hooksecurefunc('PaperDollFrame_UpdateStats', UpdateStatFrames)
-    end
+    hooksecurefunc('PaperDollFrame_UpdateStats', UpdateStatFrames)
     UpdateStatFrames()
 end
 
----Re-assert the 0.16-0.86 crop Blizzard keeps re-setting on the first tab's
----texture sheet. The 0.16001 sentinel stops the hook from recursing.
+-- Sidebar --
+
+-- The '+ New Set' icon, which never takes an icon border
+local NEW_SET_ICON = 514607
+
+-- Blizzard keeps setting the full sheet on the first tab, the 0.16001 stops this recursing
 ---@param tex Texture
 ---@param x1 number
 local function ReassertTabTexCoord(tex, x1)
@@ -416,35 +300,30 @@ local function ReassertTabTexCoord(tex, x1)
     end
 end
 
--- Skins the 3 topright buttons, 'Character stats', 'Titles' and 'Equipment Manager'.
-local function SkinSidebarTabs(S)
+-- Character stats, Titles and Equipment Manager in the top right
+local function SkinSidebarTabs()
     local i = 1
     local tab = _G['PaperDollSidebarTab' .. i]
     while tab do
         if not tab.NUISkinned then
             tab.NUISkinned = true
 
-            local backdrop = S:CreatePanelBackdrop(tab, nil, nil, true)
-            if backdrop then
-                -- Adjust backdrop size slightly so that the borders can be seen.
-                backdrop:ClearAllPoints()
-                backdrop:NCSetPoint('TOPLEFT', tab, 'TOPLEFT', -2, 2)
-                backdrop:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', 2, -2)
-            end
+            -- 2 outside the tab, so its borders show
+            local backdrop = Skinning:CreatePanelBackdrop(tab, nil, nil, true)
+            backdrop:ClearAllPoints()
+            backdrop:NCSetPoint('TOPLEFT', tab, 'TOPLEFT', -2, 2)
+            backdrop:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', 2, -2)
 
-            if tab.Icon then tab.Icon:SetAllPoints(tab) end
-            if tab.Highlight then
-                tab.Highlight:SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
-                tab.Highlight:SetAllPoints(tab)
-            end
-            if tab.Hider then
-                tab.Hider:SetColorTexture(unpack(NRSKNUI.Colors.blackBgColor))
-                tab.Hider:SetAllPoints(tab)
-            end
-            if tab.TabBg then tab.TabBg:SetAlpha(0) end
+            tab.Icon:SetAllPoints(tab)
+            tab.Highlight:SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
+            tab.Highlight:SetAllPoints(tab)
+            tab.Hider:SetColorTexture(unpack(NRSKNUI.Colors.blackBgColor))
+            tab.Hider:SetAllPoints(tab)
+            tab.TabBg:SetAlpha(0)
 
-            if i == 1 then -- the stats icon shares a texture sheet and needs cropping
-                for _, region in pairs({ tab:GetRegions() }) do
+            -- The stats icon shares a texture sheet, so it's cropped
+            if i == 1 then
+                for _, region in ipairs({ tab:GetRegions() }) do
                     if region:IsObjectType('Texture') then
                         region:SetTexCoord(0.16, 0.86, 0.16, 0.86)
                         hooksecurefunc(region, 'SetTexCoord', ReassertTabTexCoord)
@@ -457,19 +336,68 @@ local function SkinSidebarTabs(S)
         tab = _G['PaperDollSidebarTab' .. i]
     end
 
-    _G['PaperDollSidebarTabs']:NCStripTextures('Keyed')
+    _G.PaperDollSidebarTabs:NCStripTextures('Keyed')
 end
 
+---@param S SkinningModule
+---@param pane PaperDollFrame_TitleManagerPane|PaperDollFrame_EquipmentManagerPane
+---@param skinRow fun(row: NUIListRow)
 local function SkinSidebarPane(S, pane, skinRow)
-    if not pane then return end
-    if pane.ScrollBar then S:HandleTrimScrollBar(pane.ScrollBar) end
-    if pane.ScrollBox then S:HookScrollBoxChildren(pane.ScrollBox, skinRow) end
+    S:HandleTrimScrollBar(pane.ScrollBar)
+    S:HookScrollBoxChildren(pane.ScrollBox, skinRow)
 end
 
+---@param row NUIListRow
+local function SkinTitleRow(row)
+    if row.NUISkinned then return end
+    row.NUISkinned = true
+
+    row:DisableDrawLayer('BACKGROUND')
+end
+
+---@param row NUIListRow
+local function SkinEquipSetRow(row)
+    local icon = row.icon
+    if not row.NUISkinned then
+        row.NUISkinned = true
+
+        local db = Skinning.db
+        for _, key in ipairs({ 'BgTop', 'BgMiddle', 'BgBottom' }) do
+            local texture = row[key]
+            texture:SetTexture(nil)
+            texture:SetAlpha(0)
+        end
+
+        -- Rows are pooled between the gear sets and '+ New Set', so the border shows per update
+        local frame = CreateFrame('Frame', nil, row)
+        frame:NCSetPoint('TOPLEFT', icon, 'TOPLEFT', 0, 0)
+        frame:NCSetPoint('BOTTOMRIGHT', icon, 'BOTTOMRIGHT', 0, 0)
+        frame:NCAddBorders()
+        frame:SetBorderLayer('ARTWORK', 7)
+        frame:SetBorderParent(icon:GetParent())
+        row.NUIIconBorder = frame
+
+        for i = 1, row:GetNumRegions() do
+            local region = select(i, row:GetRegions())
+            if region:GetObjectType() == 'FontString' then
+                region:SetFontStyle(db, db.FontMediumSize)
+            end
+        end
+
+        icon:NCSetZoom()
+
+        row.HighlightBar:SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
+        row.HighlightBar:SetDrawLayer('BACKGROUND')
+        row.SelectedBar:SetColorTexture(unpack(NRSKNUI.Colors.selectedColor))
+        row.SelectedBar:SetDrawLayer('BACKGROUND')
+    end
+
+    row.NUIIconBorder:SetBorderShown(icon:GetTexture() ~= NEW_SET_ICON)
+end
+
+---@param S SkinningModule
 local function SkinGearManagerPopup(S)
     local popup = _G.GearManagerPopupFrame
-    if not popup then return end
-
     popup:HookScript('OnShow', function(frame)
         ---@cast frame NUIGearManagerPopup
         if frame.NUISkinned then return end
@@ -480,221 +408,219 @@ local function SkinGearManagerPopup(S)
         S:HandleCloseButton(frame.CloseButton, frame)
 
         local borderBox = frame.BorderBox
-        if borderBox then
-            borderBox:NCStripTextures('Keyed')
-            S:HandleEditBox(borderBox.IconSelectorEditBox)
-            S:HandleButton(borderBox.OkayButton)
-            S:HandleButton(borderBox.CancelButton)
-        end
-        if frame.IconSelector then
-            S:HandleTrimScrollBar(frame.IconSelector.ScrollBar)
-        end
+        borderBox:NCStripTextures('Keyed')
+        S:HandleEditBox(borderBox.IconSelectorEditBox)
+        S:HandleButton(borderBox.OkayButton)
+        S:HandleButton(borderBox.CancelButton)
+        S:HandleTrimScrollBar(frame.IconSelector.ScrollBar)
     end)
 end
 
-local function SkinEquipmentManager(S)
-    local PaperDollFrameEquipSet = _G.PaperDollFrameEquipSet
-    local PaperDollFrameSaveSet = _G.PaperDollFrameSaveSet
+-- Reputation --
 
-    S:HandleButton(PaperDollFrameEquipSet)
-    S:HandleButton(PaperDollFrameSaveSet)
-    SkinGearManagerPopup(S)
-end
+---@param row NUIListRow
+local function SkinReputationRow(row)
+    if row.NUISkinned then return end
+    row.NUISkinned = true
 
-local function SkinReputation(S)
-    local rep = _G.ReputationFrame
-    if not rep then return end
+    SkinHeaderRow(row)
 
-    rep:NCStripTextures('Keyed')
-    if rep.ScrollBar then S:HandleTrimScrollBar(rep.ScrollBar) end
-    if rep.ScrollBox then S:HookScrollBoxChildren(rep.ScrollBox, SkinReputationRow) end
-    if rep.filterDropdown then S:HandleDropdownButton(rep.filterDropdown) end
-
-    local detail = _G.ReputationFrame.ReputationDetailFrame
-    if detail then
-        detail:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(detail)
-        S:HandleCloseButton(detail.CloseButton, detail)
-        S:HandleCheckBox(detail.AtWarCheckbox, CHECK_INSET)
-        S:HandleCheckBox(detail.MakeInactiveCheckbox, CHECK_INSET)
-        S:HandleCheckBox(detail.WatchFactionCheckbox, CHECK_INSET)
-        S:HandleButton(detail.ViewRenownButton)
-        S:HandleTrimScrollBar(detail.ScrollingDescriptionScrollBar)
+    -- Entries and sub headers carry a bar, top headers don't
+    if row.Content then
+        Skinning:HandleStatusBar(row.Content.ReputationBar, true)
     end
 end
 
-local function UpdateItemButtons(S)
-    local flyout = _G.EquipmentFlyoutFrame --[[@as NUIEquipmentFlyout]]
-    local flyoutButtonFrame = flyout.buttonFrame
+---@param S SkinningModule
+local function SkinReputation(S)
+    local rep = _G.ReputationFrame
+    rep:NCStripTextures('Keyed')
+    S:HandleTrimScrollBar(rep.ScrollBar)
+    S:HookScrollBoxChildren(rep.ScrollBox, SkinReputationRow)
+    S:HandleDropdownButton(rep.filterDropdown)
 
-    flyoutButtonFrame:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(flyoutButtonFrame)
+    local detail = rep.ReputationDetailFrame
+    detail:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(detail)
+    S:HandleCloseButton(detail.CloseButton, detail)
+    S:HandleCheckBox(detail.AtWarCheckbox, CHECK_INSET)
+    S:HandleCheckBox(detail.MakeInactiveCheckbox, CHECK_INSET)
+    S:HandleCheckBox(detail.WatchFactionCheckbox, CHECK_INSET)
+    S:HandleButton(detail.ViewRenownButton)
+    S:HandleTrimScrollBar(detail.ScrollingDescriptionScrollBar)
+end
 
-    local w, h = flyoutButtonFrame:GetSize()
-    flyoutButtonFrame:NCSetSize(w + 3, h)
+-- Equipment flyout --
 
-    local flyoutButtons = flyout.buttons
+local FLYOUT_POS = {
+    [0xFFFFFFFF] = true, -- PLACEINBAGS
+    [0xFFFFFFFE] = true, -- IGNORESLOT
+    [0xFFFFFFFD] = true, -- UNIGNORESLOT
+}
 
-    for _, button in next, flyoutButtons do
-        S:HandleItemButton(button)
+local function UpdateItemButtons()
+    ---@type NUIEquipmentFlyout
+    local flyout = _G.EquipmentFlyoutFrame
+    local buttonFrame = flyout.buttonFrame
+    buttonFrame:NCStripTextures('Keyed')
+    Skinning:CreatePanelBackdrop(buttonFrame)
 
-        -- Pooled buttons reused as a special action slot inherit no quality color,
-        -- so re-assert the default border in case they last showed a quality item.
+    local width, height = buttonFrame:GetSize()
+    buttonFrame:NCSetSize(width + 3, height)
+
+    for _, button in ipairs(flyout.buttons) do
+        Skinning:HandleItemButton(button)
+
+        -- A pooled button reused as an action slot keeps the quality color it last showed
         if FLYOUT_POS[button.location] then
             button:NUIResetQualityColor()
         end
     end
 end
 
-local function EquipmentUpdateNavigation(S)
-    local flyoutNavigationFrame = _G.EquipmentFlyoutFrame.NavigationFrame
-    if not flyoutNavigationFrame then return end
-
-    local flyoutButtons = _G.EquipmentFlyoutFrameButtons
-
-    flyoutNavigationFrame:ClearAllPoints()
-    flyoutNavigationFrame:NCSetPoint('TOPLEFT', flyoutButtons, 'BOTTOMLEFT', 0, 0)
-    flyoutNavigationFrame:NCSetPoint('TOPRIGHT', flyoutButtons, 'BOTTOMRIGHT', 0, 0)
-
-    flyoutNavigationFrame:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(flyoutNavigationFrame)
+local function UpdateFlyoutNavigation()
+    local navigation = _G.EquipmentFlyoutFrame.NavigationFrame
+    local buttons = _G.EquipmentFlyoutFrameButtons
+    navigation:ClearAllPoints()
+    navigation:NCSetPoint('TOPLEFT', buttons, 'BOTTOMLEFT', 0, 0)
+    navigation:NCSetPoint('TOPRIGHT', buttons, 'BOTTOMRIGHT', 0, 0)
+    navigation:NCStripTextures('Keyed')
+    Skinning:CreatePanelBackdrop(navigation)
 end
 
+---@param S SkinningModule
 local function SkinEquipmentFlyout(S)
     local flyout = _G.EquipmentFlyoutFrame
-    if not flyout then return end
+    local buttons = _G.EquipmentFlyoutFrameButtons
+    _G.EquipmentFlyoutFrameHighlight:NCStripTextures('Keyed')
+    buttons.bg1:SetAlpha(0)
+    buttons:DisableDrawLayer('ARTWORK')
 
-    local equipmentFlyoutHighlight = _G.EquipmentFlyoutFrameHighlight
-    local equipmentFlyoutFrame = _G.EquipmentFlyoutFrameButtons
-    local equipmentFlyoutBg = _G.EquipmentFlyoutFrameButtons.bg1
-    local prevButton = _G.EquipmentFlyoutFrame.NavigationFrame.PrevButton
-    local nextButton = _G.EquipmentFlyoutFrame.NavigationFrame.NextButton
+    S:HandleNextPrevButton(flyout.NavigationFrame.PrevButton, 'left')
+    S:HandleNextPrevButton(flyout.NavigationFrame.NextButton, 'right')
 
-    equipmentFlyoutHighlight:NCStripTextures('Keyed')
-    equipmentFlyoutBg:SetAlpha(0)
-    equipmentFlyoutFrame:DisableDrawLayer('ARTWORK')
-
-    S:HandleNextPrevButton(prevButton)
-    S:HandleNextPrevButton(nextButton)
-
-    hooksecurefunc('EquipmentFlyout_SetBackgroundTexture', function() EquipmentUpdateNavigation(S) end)
-    hooksecurefunc('EquipmentFlyout_UpdateItems', function() UpdateItemButtons(S) end)
+    hooksecurefunc('EquipmentFlyout_SetBackgroundTexture', UpdateFlyoutNavigation)
+    hooksecurefunc('EquipmentFlyout_UpdateItems', UpdateItemButtons)
 end
 
+-- Skin --
+
 Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'CharacterFrame', function(S)
-    if not _G.CharacterFrame then return end
+    local paperDoll = _G.PaperDollFrame
 
     SkinShell(S)
-    S:HandleTabRow('CharacterFrameTab', CharacterFrame, true)
+    S:HandleTabRow('CharacterFrameTab', _G.CharacterFrame, true)
     SkinSlots(S)
     HookFlyoutArrows()
     SkinModelScene(S)
     SkinStatsPane(S)
-    SkinSidebarTabs(S)
-    TitleSearch(S)
+    TitleSearch()
 
     -- Tabs are created lazily
-    if PaperDollFrame_UpdateSidebarTabs then
-        hooksecurefunc('PaperDollFrame_UpdateSidebarTabs', function()
-            SkinSidebarTabs(S)
-        end)
-    end
+    SkinSidebarTabs()
+    hooksecurefunc('PaperDollFrame_UpdateSidebarTabs', SkinSidebarTabs)
 
-    SkinSidebarPane(S, PaperDollFrame and PaperDollFrame.TitleManagerPane, SkinTitleRow)
-    SkinSidebarPane(S, PaperDollFrame and PaperDollFrame.EquipmentManagerPane, SkinEquipSetRow)
-    SkinEquipmentManager(S)
+    SkinSidebarPane(S, paperDoll.TitleManagerPane, SkinTitleRow)
+    SkinSidebarPane(S, paperDoll.EquipmentManagerPane, SkinEquipSetRow)
+    S:HandleButton(_G.PaperDollFrameEquipSet)
+    S:HandleButton(_G.PaperDollFrameSaveSet)
+    SkinGearManagerPopup(S)
     SkinReputation(S)
     SkinEquipmentFlyout(S)
 
-    -- Blizzard re-sets the slot highlight on every update
-    if PaperDollItemSlotButton_Update then
-        hooksecurefunc('PaperDollItemSlotButton_Update', function(slot)
-            local highlight = slot:GetHighlightTexture()
-            if highlight then
-                highlight:SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
-            end
-        end)
-    end
+    -- Blizzard sets the slot highlight again on every update
+    hooksecurefunc('PaperDollItemSlotButton_Update', function(slot)
+        slot:GetHighlightTexture():SetColorTexture(unpack(NRSKNUI.Colors.highlightColor))
+    end)
 end)
 
--- The currency tab lives in the LoadOnDemand Blizzard_TokenUI addon
+-- Currency --
+
+local AMOUNT_BUTTON_GAP = 2
+local LONG_ARROW_TEXTURE = NRSKNUI.Media.GUITextures .. 'right-arrow.png'
+local LONG_ARROW_SIZE = 32
+
+---@param row NUIListRow
+local function SkinTokenRow(row)
+    if row.NUISkinned then return end
+    row.NUISkinned = true
+
+    SkinHeaderRow(row)
+
+    -- Only entries carry a currency icon, headers have no content frame
+    if row.Content then
+        Skinning:HandleIcon(row.Content.CurrencyIcon)
+    end
+end
+
+---@param row NUIListRow
+local function SkinTransferLogRow(row)
+    if row.NUISkinned then return end
+    row.NUISkinned = true
+
+    Skinning:HandleIcon(row.CurrencyIcon)
+end
+
+-- Blizzard_TokenUI loads on demand
 Skinning:RegisterSkin('Blizzard_TokenUI', 'CharacterFrame', function(S)
     local token = _G.TokenFrame
-    if not token then return end
-
-    if token.ScrollBar then S:HandleTrimScrollBar(token.ScrollBar) end
-    if token.ScrollBox then S:HookScrollBoxChildren(token.ScrollBox, SkinTokenRow) end
-    if token.filterDropdown then S:HandleDropdownButton(token.filterDropdown) end
+    S:HandleTrimScrollBar(token.ScrollBar)
+    S:HookScrollBoxChildren(token.ScrollBox, SkinTokenRow)
+    S:HandleDropdownButton(token.filterDropdown)
 
     local logToggle = token.CurrencyTransferLogToggleButton
-    if logToggle then
-        if logToggle.NormalTexture then logToggle.NormalTexture:SetDesaturated(true) end
-        if logToggle.PushedTexture then logToggle.PushedTexture:SetDesaturated(true) end
-    end
+    logToggle.NormalTexture:SetDesaturated(true)
+    logToggle.PushedTexture:SetDesaturated(true)
 
-    -- Skins the popup window when you click on a currency.
+    -- The options a currency opens
     local popup = _G.TokenFramePopup
-    if popup then
-        popup:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(popup)
-        S:HandleCheckBox(popup.InactiveCheckbox, CHECK_INSET)
-        S:HandleCheckBox(popup.BackpackCheckbox, CHECK_INSET)
-        S:HandleButton(popup.CurrencyTransferToggleButton)
-        S:HandleCloseButton(popup['$parent.CloseButton'], popup)
-    end
+    popup:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(popup)
+    S:HandleCheckBox(popup.InactiveCheckbox, CHECK_INSET)
+    S:HandleCheckBox(popup.BackpackCheckbox, CHECK_INSET)
+    S:HandleButton(popup.CurrencyTransferToggleButton)
+    S:HandleCloseButton(popup['$parent.CloseButton'], popup)
 
-    -- Skins the warbound transfer log window.
+    -- Warband transfer log
     local log = _G.CurrencyTransferLog
-    if log then
-        S:HandlePortraitFrame(log)
-        if log.ScrollBar then S:HandleTrimScrollBar(log.ScrollBar) end
-        if log.ScrollBox then S:HookScrollBoxChildren(log.ScrollBox, SkinTransferLogRow) end
-    end
+    S:HandlePortraitFrame(log)
+    S:HandleTrimScrollBar(log.ScrollBar)
+    S:HookScrollBoxChildren(log.ScrollBox, SkinTransferLogRow)
 
-    -- Skins the warbound currency transfer window.
+    -- Warband currency transfer
     local menu = _G.CurrencyTransferMenu
-    if menu then
-        menu:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(menu)
-        S:HandleCloseButton(menu.CloseButton, menu)
+    local content = menu.Content
+    menu:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(menu)
+    S:HandleCloseButton(menu.CloseButton, menu)
+    S:HandleButton(content.ConfirmButton)
+    S:HandleButton(content.CancelButton)
+    S:HandleIcon(content.SourceBalancePreview.BalanceInfo.CurrencyIcon)
+    S:HandleIcon(content.PlayerBalancePreview.BalanceInfo.CurrencyIcon)
 
-        local content = menu.Content
-        if content then
-            if content.SourceSelector then
-                S:HandleDropdownButton(content.SourceSelector.Dropdown)
+    local dropdown = content.SourceSelector.Dropdown
+    local arrow = dropdown.LongArrow
+    S:HandleDropdownButton(dropdown)
+    arrow:SetTexture(LONG_ARROW_TEXTURE)
+    arrow:SetTexCoord(0, 1, 0, 1)
+    arrow:NCSetSize(LONG_ARROW_SIZE, LONG_ARROW_SIZE)
+    arrow:NCDisablePixelSnap()
+    Mixin(arrow, Skinning.AccentTintMixin)
+    ---@cast arrow Texture & SkinnedAccentTintMixin
+    S:RegisterSkinned(arrow)
+    arrow:NUIUpdateSkinColors()
 
-                local arrow = content.SourceSelector.Dropdown.LongArrow
-                arrow:SetTexture(LONG_ARROW_TEXTURE)
-                arrow:SetTexCoord(0, 1, 0, 1)
-                arrow:NCSetSize(LONG_ARROW_SIZE, LONG_ARROW_SIZE)
-                arrow:NCDisablePixelSnap()
+    local amount = content.AmountSelector
+    ---@type NUISkinnedEditBox
+    local box = amount.InputBox
+    local button = amount.MaxQuantityButton
+    S:HandleButton(button)
+    S:HandleEditBox(box)
 
-                Mixin(arrow, Skinning.AccentTintMixin)
-                ---@cast arrow Texture & SkinnedAccentTintMixin
-                S:RegisterSkinned(arrow)
-                arrow:NUIUpdateSkinColors()
-            end
-            if content.AmountSelector then
-                local amount = content.AmountSelector
-                local box = amount.InputBox
-                local button = amount.MaxQuantityButton
-
-                S:HandleButton(button)
-                S:HandleEditBox(box)
-
-                local top, bottom = box.NUIArtTop or 0, box.NUIArtBottom or 0
-                button:NCSetHeight(box:GetHeight() + top - bottom)
-                button:ClearAllPoints()
-                button:NCSetPoint('RIGHT', box, 'LEFT', (box.NUIArtLeft or 0) - AMOUNT_BUTTON_GAP, (top + bottom) / 2)
-            end
-            S:HandleButton(content.ConfirmButton)
-            S:HandleButton(content.CancelButton)
-            if content.SourceBalancePreview then
-                S:HandleIcon(content.SourceBalancePreview.BalanceInfo.CurrencyIcon)
-            end
-            if content.PlayerBalancePreview then
-                S:HandleIcon(content.PlayerBalancePreview.BalanceInfo.CurrencyIcon)
-            end
-        end
-    end
+    S:WhenEditBoxFitted(box, function()
+        local top, bottom = box.NUIArtTop, box.NUIArtBottom
+        button:NCSetHeight(box:GetHeight() + top - bottom)
+        button:ClearAllPoints()
+        button:NCSetPoint('RIGHT', box, 'LEFT', box.NUIArtLeft - AMOUNT_BUTTON_GAP, (top + bottom) / 2)
+    end)
 end)

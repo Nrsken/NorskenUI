@@ -196,7 +196,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_PlayerSpells', 'PlayerSpells', function(S)
     local PlayerSpellsFrame = _G.PlayerSpellsFrame
-    if not PlayerSpellsFrame then return end
 
     S:HandlePortraitFrame(PlayerSpellsFrame)
 

@@ -2,6 +2,10 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local PANEL_BORDER_INSET = Skinning.PANEL_BORDER_INSET
+local ICON_BORDER = Skinning.ICON_BORDER
+---@class BlizzardMessagesModule
+local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
 local L = NRSKNUI.Libs.AL
 
 local GetInventoryItemQuality = GetInventoryItemQuality
@@ -14,6 +18,7 @@ local CreateFrame = CreateFrame
 local AlertFrame = AlertFrame
 local gmatch = string.gmatch
 local UIParent = UIParent
+local floor = math.floor
 local wipe = table.wipe
 local ipairs = ipairs
 local select = select
@@ -24,6 +29,7 @@ local _G = _G
 
 local GetItemInfo = C_Item.GetItemInfo
 
+local HIGHLIGHT_FONT_COLOR = HIGHLIGHT_FONT_COLOR
 local INVSLOT_FIRST_EQUIPPED = INVSLOT_FIRST_EQUIPPED
 local INVSLOT_LAST_EQUIPPED = INVSLOT_LAST_EQUIPPED
 local ItemQuality = Enum.ItemQuality
@@ -31,42 +37,54 @@ local ItemQuality = Enum.ItemQuality
 -- Child frames holding art, the rest (reward icons, shields, portraits) keep theirs
 local ART_FRAMES = { 'lootItem', 'Icon', 'glowFrame' }
 
+-- Item toasts draw as one card, the icon on the left and the text in a column beside it
+local CARD_ICON_SIZE = 44
+local CARD_INSET = 8
+-- Blizzard's text column on the loot toasts
+local CARD_TEXT_WIDTH = 167
+local CARD_LABEL_HEIGHT = 14
+-- Blizzard's count sat 4 in and 6 up on a 52 icon
+local CARD_COUNT_INSET = 2
+local CARD_NAME_HEIGHT = CARD_ICON_SIZE - CARD_LABEL_HEIGHT
+local CARD_ICON_INSET = PANEL_BORDER_INSET + CARD_INSET + ICON_BORDER
+local CARD_TEXT_GAP = ICON_BORDER + CARD_INSET
+local CARD_WIDTH = CARD_ICON_INSET + CARD_ICON_SIZE + CARD_TEXT_GAP + CARD_TEXT_WIDTH + CARD_INSET + PANEL_BORDER_INSET
+local CARD_HEIGHT = CARD_ICON_INSET * 2 + CARD_ICON_SIZE
+
+---@class ToastCard Our own layout, the icon and text at fixed spots in one panel size
+---@field label string|fun(frame: table): FontString
+---@field name string
+---@field iconFrame? string The frame the icon sits in, which moves to the icon spot instead
+---@field nameOverlays? string[] Texts Blizzard fades in over the name
+---@field corner? string Art kept in the top right corner, on the label's line
+
 ---@class ToastInset How far in from each edge of Blizzard's frame the panel sits
 ---@field left number
 ---@field right number
 ---@field top number
 ---@field bottom number
 
----@class ToastSpec
+---@class ToastSpec Either a card or Blizzard's layout in a panel inset when given one
 ---@field icon? string|fun(frame: table): Texture Gets our border
----@field keepCoords? boolean Blizzard crops the icon off a sheet, so no zoom
----@field border? string The quality atlas the icon border takes its color from
----@field quality? Enum.ItemQuality A fixed quality color for the icon border
----@field title? string A label drawn black for Blizzard's banner
----@field keep? string[] Art that stays
+---@field noZoom? boolean Blizzard crops the icon off a sheet
+---@field qualityBorder? string Blizzard's quality border, whose atlas colors ours
+---@field quality? Enum.ItemQuality A fixed quality color for our border
+---@field keepArt? string[]
+---@field bannerText? string A label drawn black for Blizzard's banner
+---@field card? ToastCard
 ---@field inset? ToastInset
 
 ---@type ToastSpec
 local LOOT_WON = {
     icon = 'lootItem.Icon',
-    border = 'lootItem.IconBorder',
-    keep = { 'RollTypeIcon', 'lootItem.SpecIcon', 'lootItem.SpecRing', 'lootItem.IconOverlay', 'lootItem.IconOverlay2' },
-    inset = {
-        left = 12,
-        right = 12,
-        top = 12,
-        bottom = 10
-    },
+    qualityBorder = 'lootItem.IconBorder',
+    keepArt = { 'lootItem.SpecIcon', 'lootItem.SpecRing', 'lootItem.IconOverlay', 'lootItem.IconOverlay2' },
+    card = { label = 'Label', name = 'ItemName', iconFrame = 'lootItem', corner = 'RollTypeIcon' },
 }
 ---@type ToastSpec
 local MONEY = {
     icon = 'Icon',
-    inset = {
-        left = 10,
-        right = 10,
-        top = 10,
-        bottom = 10
-    },
+    card = { label = 'Label', name = 'Amount' },
 }
 
 local qualityByAtlas = {}
@@ -91,15 +109,20 @@ end
 ---@param spec ToastSpec
 local function SkinToast(S, frame, spec)
     local icon = spec.icon and Resolve(frame, spec.icon)
+    local card = spec.card
     if not frame.NUISkinned then
         frame.NUISkinned = true
 
+        local corner = card and card.corner and Resolve(frame, card.corner)
         local kept = {}
         if icon then
             kept[icon] = true
         end
-        if spec.keep then
-            for _, path in ipairs(spec.keep) do
+        if corner then
+            kept[corner] = true
+        end
+        if spec.keepArt then
+            for _, path in ipairs(spec.keepArt) do
                 kept[Resolve(frame, path)] = true
             end
         end
@@ -120,26 +143,73 @@ local function SkinToast(S, frame, spec)
             end
         end
         frame.NUIArt = art
-        frame.NUIPanelInset = spec.inset
+
+        local inset = spec.inset
+        -- Centered, as Blizzard's frame size has nothing to do with its art
+        if card then
+            local width, height = frame:GetSize()
+            local left = floor((width - CARD_WIDTH) / 2)
+            local top = floor((height - CARD_HEIGHT) / 2)
+            inset = {
+                left = left,
+                right = width - left - CARD_WIDTH,
+                top = top,
+                bottom = height - top - CARD_HEIGHT
+            }
+        end
+        frame.NUIPanelInset = inset
 
         local backdrop = S:CreatePanelBackdrop(frame)
-        local inset = spec.inset
         if inset then
             backdrop:ClearAllPoints()
             backdrop:NCSetPoint('TOPLEFT', frame, 'TOPLEFT', inset.left, -inset.top)
             backdrop:NCSetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -inset.right, inset.bottom)
         end
+
+        if card then
+            local moved = card.iconFrame and Resolve(frame, card.iconFrame) or icon
+            moved:ClearAllPoints()
+            moved:NCSetPoint('TOPLEFT', backdrop, 'TOPLEFT', CARD_ICON_INSET, -CARD_ICON_INSET)
+            -- lootItem's icon has a size of its own
+            if moved ~= icon then
+                moved:NCSetSize(CARD_ICON_SIZE, CARD_ICON_SIZE)
+            end
+            -- No setup moves it, as SetIconQuantity only sets its text
+            if moved.Count then
+                moved.Count:ClearAllPoints()
+                moved.Count:NCSetPoint('BOTTOMRIGHT', icon, 'BOTTOMRIGHT', -CARD_COUNT_INSET, CARD_COUNT_INSET)
+            end
+            icon:NCSetSize(CARD_ICON_SIZE, CARD_ICON_SIZE)
+            local label = Resolve(frame, card.label)
+            -- The legendary label is centered
+            label:SetJustifyH('LEFT')
+            -- White, as an accent label clashed with the quality colored name
+            BlizzardMessages:SetOwnTextColor(label, HIGHLIGHT_FONT_COLOR:GetRGB())
+
+            if card.nameOverlays then
+                local name = Resolve(frame, card.name)
+                for _, path in ipairs(card.nameOverlays) do
+                    local overlay = Resolve(frame, path)
+                    overlay:ClearAllPoints()
+                    overlay:SetAllPoints(name)
+                end
+            end
+            if corner then
+                corner:ClearAllPoints()
+                corner:NCSetPoint('RIGHT', backdrop, 'TOPRIGHT', -CARD_ICON_INSET, -CARD_ICON_INSET - CARD_LABEL_HEIGHT / 2)
+            end
+        end
         S:HandleIcon(icon, true, true)
         -- Drawn black and tiny for Blizzard's gold banner, unreadable on our panel
-        if spec.title then
-            Resolve(frame, spec.title):SetFontObject(GameFontNormalSmall)
+        if spec.bannerText then
+            Resolve(frame, spec.bannerText):SetFontObject(GameFontNormalSmall)
         end
     end
 
     -- Read before the art is cleared, the quality border is part of it
     local color
-    if spec.border then
-        color = qualityByAtlas[Resolve(frame, spec.border):GetAtlas()]
+    if spec.qualityBorder then
+        color = qualityByAtlas[Resolve(frame, spec.qualityBorder):GetAtlas()]
     elseif spec.quality then
         color = ColorManager.GetColorDataForItemQuality(spec.quality)
     end
@@ -151,7 +221,20 @@ local function SkinToast(S, frame, spec)
 
     if not icon then return end
 
-    if not icon:GetAtlas() and not spec.keepCoords then
+    -- On every toast, as loot won's setup anchors its label again
+    if card then
+        local label = Resolve(frame, card.label)
+        label:ClearAllPoints()
+        label:NCSetPoint('TOPLEFT', icon, 'TOPRIGHT', CARD_TEXT_GAP, 0)
+        label:NCSetSize(CARD_TEXT_WIDTH, CARD_LABEL_HEIGHT)
+
+        local name = Resolve(frame, card.name)
+        name:ClearAllPoints()
+        name:NCSetPoint('BOTTOMLEFT', icon, 'BOTTOMRIGHT', CARD_TEXT_GAP, 0)
+        name:NCSetSize(CARD_TEXT_WIDTH, CARD_NAME_HEIGHT)
+    end
+
+    if not icon:GetAtlas() and not spec.noZoom then
         icon:NCSetZoom()
     end
 
@@ -168,148 +251,49 @@ end
 ---@type ToastSpec
 local ITEM = {
     icon = 'Icon',
-    border = 'IconBorder',
-    keep = { 'IconOverlay' },
-    inset = {
-        left = 12,
-        right = 12,
-        top = 12,
-        bottom = 8
-    },
+    qualityBorder = 'IconBorder',
+    keepArt = { 'IconOverlay' },
+    card = { label = 'Label', name = 'Name' },
 }
 ---@type ToastSpec
 local ACHIEVEMENT = {
     icon = 'Icon.Texture',
-    title = 'Unlocked',
-    inset = {
-        left = 5,
-        right = 5,
-        top = 5,
-        bottom = 9
-    },
+    bannerText = 'Unlocked',
+    inset = { left = 5, right = 5, top = 5, bottom = 9 },
 }
 ---@type ToastSpec
 local ICON = { icon = 'Icon' }
 
--- Its text starts 25 down, above the icon, so the top is set by the text
+-- The housing toasts' text starts 25 down, above the icon, so the top inset follows the text
 ---@type ToastInset
-local HOUSING_INSET = {
-    left = 30,
-    right = 25,
-    top = 15,
-    bottom = 24
-}
+local HOUSING_INSET = { left = 30, right = 25, top = 15, bottom = 24 }
 
 ---@type table<string, ToastSpec>
 local TOASTS = {
-    -- Achievements
-    AchievementAlertSystem = {
-        icon = 'Icon.Texture',
-        title = 'Unlocked',
-        keep = { 'GuildBanner', 'GuildBorder' },
-        inset = {
-            left = 0,
-            right = 0,
-            top = 14,
-            bottom = 12
-        },
-    },
-    CriteriaAlertSystem = ACHIEVEMENT,
-    MonthlyActivityAlertSystem = ACHIEVEMENT,
-
-    -- Instances, reward circles straddle the top edge as on Blizzard's art
-    DungeonCompletionAlertSystem = {
-        icon = 'dungeonTexture',
-        keep = { 'heroicIcon' },
-        inset = {
-            left = 3,
-            right = 20,
-            top = 7,
-            bottom = 8
-        },
-    },
-    ScenarioAlertSystem = {
-        icon = 'dungeonTexture',
-        keep = { 'BonusStar' },
-        inset = {
-            left = 7,
-            right = 8,
-            top = 5,
-            bottom = 6
-        },
-    },
-    InvasionAlertSystem = {
-        -- Its icon has no key, the second region in ScenarioLegionInvasionAlertFrameTemplate
-        icon = function(frame) return (select(2, frame:GetRegions())) end,
-        keep = { 'BonusStar' },
-        inset = {
-            left = 5,
-            right = 8,
-            top = 5,
-            bottom = 5
-        },
-    },
-    WorldQuestCompleteAlertSystem = {
-        icon = 'QuestTexture',
-        inset = {
-            left = 3,
-            right = 20,
-            top = 5,
-            bottom = 8
-        },
-    },
-
-    -- Guild
-    GuildChallengeAlertSystem = {
-        -- The guild's own colors, cropped off a sheet by SetLargeGuildTabardTextures
-        icon = 'EmblemBackground',
-        keepCoords = true,
-        keep = { 'EmblemIcon' },
-        inset = {
-            left = 4,
-            right = 8,
-            top = 9,
-            bottom = 9
-        },
-    },
-    GuildRenameAlertSystem = {
-        -- The banner hangs off the bottom left as it did off Blizzard's card
-        keep = { 'GuildTabardBackground', 'GuildTabardBorder', 'GuildTabardEmblem' },
-        inset = {
-            left = 0,
-            right = 12,
-            top = 4,
-            bottom = 4
-        },
-    },
-
-    -- Loot
+    -- Loot cards
     LootAlertSystem = LOOT_WON,
     LootUpgradeAlertSystem = {
         icon = 'Icon',
-        border = 'UpgradeQualityBorder',
-        inset = {
-            left = 12,
-            right = 12,
-            top = 12,
-            bottom = 10
+        qualityBorder = 'UpgradeQualityBorder',
+        card = {
+            label = 'TitleText',
+            name = 'BaseQualityItemName',
+            nameOverlays = { 'UpgradeQualityItemName', 'WhiteText', 'WhiteText2' },
         },
     },
     LegendaryItemAlertSystem = {
         icon = 'Icon',
         quality = ItemQuality.Legendary,
-        -- Its icon sits 48 in and 32 down, so this keeps the loot toasts' 10 round it
-        inset = {
-            left = 38,
-            right = 16,
-            top = 22,
-            bottom = 25
+        card = {
+            -- Its label has no key, the tenth region in LegendaryItemAlertFrameTemplate
+            label = function(frame) return (select(10, frame:GetRegions())) end,
+            name = 'ItemName',
         },
     },
     MoneyWonAlertSystem = MONEY,
     HonorAwardedAlertSystem = MONEY,
 
-    -- Collections
+    -- Collection cards
     NewPetAlertSystem = ITEM,
     NewMountAlertSystem = ITEM,
     NewToyAlertSystem = ITEM,
@@ -317,47 +301,83 @@ local TOASTS = {
     NewCosmeticAlertFrameSystem = ITEM,
     NewRuneforgePowerAlertSystem = ITEM,
 
-    -- Housing
+    -- Achievement panels
+    AchievementAlertSystem = {
+        icon = 'Icon.Texture',
+        bannerText = 'Unlocked',
+        keepArt = { 'GuildBanner', 'GuildBorder' },
+        inset = { left = 0, right = 0, top = 14, bottom = 12 },
+    },
+    CriteriaAlertSystem = ACHIEVEMENT,
+    MonthlyActivityAlertSystem = ACHIEVEMENT,
+
+    -- Instance panels, reward circles straddle the top edge as on Blizzard's art
+    DungeonCompletionAlertSystem = {
+        icon = 'dungeonTexture',
+        keepArt = { 'heroicIcon' },
+        inset = { left = 3, right = 20, top = 7, bottom = 8 },
+    },
+    ScenarioAlertSystem = {
+        icon = 'dungeonTexture',
+        keepArt = { 'BonusStar' },
+        inset = { left = 7, right = 8, top = 5, bottom = 6 },
+    },
+    InvasionAlertSystem = {
+        -- Its icon has no key, the second region in ScenarioLegionInvasionAlertFrameTemplate
+        icon = function(frame) return (select(2, frame:GetRegions())) end,
+        keepArt = { 'BonusStar' },
+        inset = { left = 5, right = 8, top = 5, bottom = 5 },
+    },
+    WorldQuestCompleteAlertSystem = {
+        icon = 'QuestTexture',
+        inset = { left = 3, right = 20, top = 5, bottom = 8 },
+    },
+
+    -- Guild panels
+    GuildChallengeAlertSystem = {
+        -- The guild's own colors, cropped off a sheet by SetLargeGuildTabardTextures
+        icon = 'EmblemBackground',
+        noZoom = true,
+        keepArt = { 'EmblemIcon' },
+        inset = { left = 4, right = 8, top = 9, bottom = 9 },
+    },
+    GuildRenameAlertSystem = {
+        -- The banner hangs off the bottom left as it did off Blizzard's card
+        keepArt = { 'GuildTabardBackground', 'GuildTabardBorder', 'GuildTabardEmblem' },
+        inset = { left = 0, right = 12, top = 4, bottom = 4 },
+    },
+
+    -- Housing panels
     HousingItemEarnedAlertFrameSystem = {
         icon = 'Icon',
         inset = HOUSING_INSET,
     },
     InitiativeTaskCompleteAlertFrameSystem = {
-        keep = { 'Banner', 'Checkmark' },
+        keepArt = { 'Banner', 'Checkmark' },
         inset = HOUSING_INSET,
     },
 
-    -- Other
+    -- Other panels
     DigsiteCompleteAlertSystem = {
-        keep = { 'DigsiteTypeTexture' },
-        inset = {
-            left = 3,
-            right = 20,
-            top = 12,
-            bottom = 16
-        },
+        keepArt = { 'DigsiteTypeTexture' },
+        inset = { left = 3, right = 20, top = 12, bottom = 16 },
     },
     NewRecipeLearnedAlertSystem = ICON,
     SkillLineSpecsUnlockedAlertSystem = ICON,
     EntitlementDeliveredAlertSystem = ICON,
     RafRewardDeliveredAlertSystem = ICON,
 
-    -- Garrison
+    -- Garrison panels
     GarrisonBuildingAlertSystem = {
         icon = 'Icon',
-        inset = {
-            left = 10,
-            right = 10,
-            top = 9,
-            bottom = 13
-        },
+        inset = { left = 10, right = 10, top = 9, bottom = 13 },
     },
     GarrisonTalentAlertSystem = ICON,
     GarrisonMissionAlertSystem = {},
     GarrisonShipMissionAlertSystem = {},
-    GarrisonRandomMissionAlertSystem = { keep = { 'MissionType' } },
-    GarrisonFollowerAlertSystem = { keep = { 'DieIcon' } },
-    GarrisonShipFollowerAlertSystem = { keep = { 'Portrait' } },
+    GarrisonRandomMissionAlertSystem = { keepArt = { 'MissionType' } },
+    GarrisonFollowerAlertSystem = { keepArt = { 'DieIcon' } },
+    GarrisonShipFollowerAlertSystem = { keepArt = { 'Portrait' } },
 }
 
 Skinning:RegisterSkin(nil, 'Toasts', function(S)
@@ -386,10 +406,8 @@ end)
 -- Anchor --
 
 local holder
--- Blizzard's own point for AlertFrame, put back when moving is turned off
-local home
+local blizzardPoint
 
--- Our copies of two loot toasts and a money toast, shown while the settings preview
 local previews
 local previewing = false
 
@@ -424,7 +442,7 @@ end
 ---@param spec ToastSpec
 ---@param fill fun(toast: table)
 local function NewPreview(template, spec, fill)
-    -- On the anchor's strata, under the anchors popup, where live toasts sit above it
+    -- On the holder's strata, so previews stay under the anchors popup as live toasts don't
     local toast = CreateFrame('ContainedAlertFrame', nil, holder, template)
     toast:EnableMouse(false)
     fill(toast)
@@ -464,7 +482,7 @@ function Skinning:UpdateToastAnchor()
 
         holder = CreateFrame('Frame', 'NRSKNUI_ToastAnchor', UIParent)
         holder:NCSetSize(250, 20)
-        home = { AlertFrame:GetPoint(1) }
+        blizzardPoint = { AlertFrame:GetPoint(1) }
         -- A post-hook, as replacing Blizzard's AdjustAnchors would taint its alert code
         hooksecurefunc(AlertFrame, 'UpdateAnchors', StackToasts)
         NRSKNUI.Anchors:Register(self, 'Toasts', holder, 'frameSkins', {
@@ -482,7 +500,7 @@ function Skinning:UpdateToastAnchor()
         holder:NCApplyPosition(db)
         AlertFrame:SetAllPoints(holder)
     else
-        AlertFrame:SetPoint(unpack(home))
+        AlertFrame:SetPoint(unpack(blizzardPoint))
     end
 
     previewing = self.previewWanted and db.Enabled

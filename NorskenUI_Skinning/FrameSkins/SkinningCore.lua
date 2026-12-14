@@ -19,6 +19,8 @@ Skinning.skins = {}
 Skinning.addonIndex = {}
 -- Weak-keyed set of skinned widgets implementing NUIUpdateSkinColors()
 Skinning.skinned = setmetatable({}, { __mode = 'k' })
+-- The accent fill under whatever is selected, a tab or a list row
+Skinning.SELECTED_FILL_ALPHA = 0.3
 
 ---Register a skin function, run once its Blizzard addon loads. Safe to call at file scope.
 ---@param addonName string? Blizzard addon that must load first; nil = always-loaded base UI
@@ -116,6 +118,7 @@ local SkinnedBackdropMixin = {}
 
 local WIDGET_GLOW_ATLAS = 'glues-characterSelect-GS-TopHUD-middle-selectedGlow'
 local PRIMARY_TINT_ALPHA = 0.4
+local PANEL_BORDER_INSET = 1
 Skinning.WidgetGlowAtlas = WIDGET_GLOW_ATLAS
 
 ---@param backdrop Frame
@@ -171,7 +174,7 @@ function Skinning:CreatePanelBackdrop(frame, template, skipRegister, isWidget)
     backdrop:SetAllPoints(frame)
     backdrop:SetFrameLevel(LowerLevel(frame))
     backdrop:NCCreateBackdrop()
-    backdrop:NCAddBorders(1)
+    backdrop:NCAddBorders(PANEL_BORDER_INSET)
 
     ---@cast backdrop Frame & PublicBackdropMixin & SkinnedBackdropMixin
     Mixin(backdrop, SkinnedBackdropMixin)
@@ -438,5 +441,6 @@ end
 -- Exports --
 
 Skinning.HIGHLIGHT_INSET = HIGHLIGHT_INSET
+Skinning.PANEL_BORDER_INSET = PANEL_BORDER_INSET
 Skinning.DividerMixin = SkinnedDividerMixin
 Skinning.AccentTintMixin = SkinnedAccentTintMixin

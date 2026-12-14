@@ -299,7 +299,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'QuestFrame', function(S)
     local frame = _G.QuestFrame
-    if not frame then return end
 
     S:HandlePortraitFrame(frame)
 

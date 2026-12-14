@@ -11,6 +11,10 @@ local strmatch = strmatch
 local hooksecurefunc = hooksecurefunc
 local _G = _G
 
+local After = C_Timer.After
+
+local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
+
 local ROW_FILTERED_COLOR = { 0.70, 0.10, 0.10, 0.25 }
 local ROW_APPLIED_COLOR = { 0.10, 0.70, 0.25, 0.22 }
 local ROW_BG_COLOR = { 1, 1, 1, 0.03 }
@@ -232,6 +236,11 @@ local function UpdateSearchEntry(row)
     end
 end
 
+-- Blizzard repaints the shown rows this way too, on its own passes
+local function RecolorSearchEntries(panel)
+    panel.ScrollBox:ForEachFrame(UpdateSearchEntry)
+end
+
 -- Blizzard appends its own "Start a Group" row to the result list from an unnamed template with no
 -- initializer, so it is skinned as the list hands it out; the button is the row's only child.
 ---@param row Frame
@@ -247,60 +256,47 @@ end
 local function SkinSearchPanel(S, panel)
     if not panel then return end
 
-    S:HandleEditBox(panel.SearchBox)
+    local box = panel.SearchBox
+    local filter = panel.FilterButton
+    local refresh = panel.RefreshButton
+    local inset = panel.ResultsInset
+    local rowTop = SEARCH_ROW_GAP + SEARCH_ROW_HEIGHT
 
-    -- WowStyle1FilterDropdownTemplate has no Arrow, so it dresses as a plain button.
-    if panel.FilterButton then
-        S:HandleButton(panel.FilterButton)
-        S:HandleCloseButton(panel.FilterButton.ResetButton, panel.FilterButton, 8, 8, 14)
-    end
-
+    S:HandleEditBox(box)
+    S:HandleFilterDropdown(filter)
     S:HandleButton(panel.BackButton)
     S:HandleButton(panel.BackToGroupButton)
     S:HandleButton(panel.SignUpButton)
 
-    -- Search again button, sized off the box's visible art rather than its frame, which is taller.
-    local box = panel.SearchBox
-    local visibleHeight = SEARCH_ROW_HEIGHT + (box and box.NUIArtTop or 0) - (box and box.NUIArtBottom or 0)
+    SkinIconButton(S, refresh)
+    refresh.Icon:SetAtlas(RESET_ATLAS)
+    refresh.Icon:SetDesaturated(true)
 
-    SkinIconButton(S, panel.RefreshButton, visibleHeight)
-    panel.RefreshButton.Icon:SetAtlas(RESET_ATLAS)
-    panel.RefreshButton.Icon:SetDesaturated(true)
+    inset:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(inset, 'Transparent')
+    NudgeInsetLeft(inset)
 
-    local inset = panel.ResultsInset
-    if inset then
-        inset:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(inset, 'Transparent')
+    filter:NCSetHeight(REFRESH_BUTTON_SIZE)
+    filter:NCSetPoint('TOPRIGHT', inset, 'TOPRIGHT', 0, rowTop + 1)
 
-        NudgeInsetLeft(inset)
-
-        local rowTop = SEARCH_ROW_GAP + SEARCH_ROW_HEIGHT
-
-        if panel.SearchBox then
-            local overhang = panel.SearchBox.NUIArtLeft or 0
-
-            panel.SearchBox:NCSetHeight(SEARCH_ROW_HEIGHT)
-            panel.SearchBox:NCSetPoint('TOPLEFT', inset, 'TOPLEFT', SEARCH_ROW_EDGE_GAP - overhang, rowTop)
-
-            if panel.CategoryName then
-                panel.CategoryName:ClearAllPoints()
-                panel.CategoryName:NCSetPoint('BOTTOMLEFT', panel.SearchBox, 'TOPLEFT', overhang + 2, CATEGORY_NAME_GAP)
-            end
-        end
-
-        if panel.FilterButton then
-            panel.FilterButton:NCSetHeight(REFRESH_BUTTON_SIZE)
-            panel.FilterButton:NCSetPoint('TOPRIGHT', inset, 'TOPRIGHT', 0, rowTop + 1)
-        end
-    end
+    -- Search again takes the box's visible height, its frame is taller than its art
+    S:WhenEditBoxFitted(box, function()
+        local size = SEARCH_ROW_HEIGHT + box.NUIArtTop - box.NUIArtBottom
+        local overhang = box.NUIArtLeft
+        refresh:NCSetSize(size, size)
+        box:NCSetHeight(SEARCH_ROW_HEIGHT)
+        box:NCSetPoint('TOPLEFT', inset, 'TOPLEFT', SEARCH_ROW_EDGE_GAP - overhang, rowTop)
+        panel.CategoryName:ClearAllPoints()
+        panel.CategoryName:NCSetPoint('BOTTOMLEFT', box, 'TOPLEFT', overhang + 2, CATEGORY_NAME_GAP)
+    end)
 
     S:HandleTrimScrollBar(panel.ScrollBar)
     SkinAutoComplete(S, panel.AutoCompleteFrame)
+    S:HandleButton(panel.ScrollBox.StartGroupButton)
+    S:HookScrollBoxChildren(panel.ScrollBox, UpdateStartGroupRow)
 
-    if panel.ScrollBox then
-        S:HandleButton(panel.ScrollBox.StartGroupButton)
-        S:HookScrollBoxChildren(panel.ScrollBox, UpdateStartGroupRow)
-    end
+    panel.NUIUpdateSkinColors = RecolorSearchEntries
+    S:RegisterSkinned(panel)
 end
 
 -- Category selection --
@@ -316,7 +312,19 @@ local function FillCategoryRow(texture, button)
     texture:NCSetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -CATEGORY_ART_INSET, CATEGORY_ART_INSET)
 end
 
--- Blizzard drives SelectedTexture's visibility, so recoloring it is all the selected state needs.
+-- Blizzard shows and hides SelectedTexture, so its color is all the selected state needs
+local function TintCategoryButton(button)
+    if not button.SelectedTexture then return end
+    local r, g, b = Skinning:GetAccentColor()
+    button.SelectedTexture:SetColorTexture(r, g, b, CATEGORY_SELECTED_ALPHA)
+end
+
+local function RecolorCategoryButtons(selection)
+    for _, button in ipairs(selection.CategoryButtons) do
+        TintCategoryButton(button)
+    end
+end
+
 local function UpdateCategoryButton(selection, btnIndex)
     local button = selection.CategoryButtons and selection.CategoryButtons[btnIndex]
     if not button then return end
@@ -352,11 +360,7 @@ local function UpdateCategoryButton(selection, btnIndex)
         label:SetFontObject(button.NUIOutlineFont)
     end
 
-    -- Re-tinted on every pass so an accent change is picked up the next time the list is built.
-    if button.SelectedTexture then
-        local r, g, b = S:GetAccentColor()
-        button.SelectedTexture:SetColorTexture(r, g, b, CATEGORY_SELECTED_ALPHA)
-    end
+    TintCategoryButton(button)
 end
 
 local function SkinCategorySelection(S, selection)
@@ -368,6 +372,9 @@ local function SkinCategorySelection(S, selection)
 
     S:HandleButton(selection.FindGroupButton)
     S:HandleButton(selection.StartGroupButton)
+
+    selection.NUIUpdateSkinColors = RecolorCategoryButtons
+    S:RegisterSkinned(selection)
 end
 
 -- Entry creation --
@@ -972,69 +979,53 @@ local function UpdateDungeonIcons(frame)
 end
 
 Skinning:RegisterSkin('Blizzard_ChallengesUI', 'GroupFinder', function(S)
-    -- Hide background textures.
     local frame = _G.ChallengesFrame
-    if frame then
-        frame:DisableDrawLayer('BACKGROUND')
+    frame:DisableDrawLayer('BACKGROUND')
+    hooksecurefunc(frame, 'Update', UpdateDungeonIcons)
 
-        hooksecurefunc(frame, 'Update', UpdateDungeonIcons)
+    -- One more pass once BigWigs' OnShow hook has built its score strings
+    frame:HookScript('OnShow', function(self)
+        After(0, function() UpdateDungeonIcons(self) end)
+    end)
 
-        -- One more pass once BigWigs' OnShow hook has built its score strings.
-        frame:HookScript('OnShow', function(self)
-            C_Timer.After(0, function() UpdateDungeonIcons(self) end)
-        end)
+    UpdateDungeonIcons(frame)
 
-        UpdateDungeonIcons(frame)
-    end
+    _G.ChallengesFrameInset:NCStripTextures('Keyed')
 
-    -- Hide background inset textures.
-    local inset = _G.ChallengesFrameInset
-    if inset then
-        inset:NCStripTextures('Keyed')
-    end
-
-    local weeklyFrame = frame and frame.WeeklyInfo
-    if weeklyFrame then
-        weeklyFrame:ClearAllPoints()
-        weeklyFrame:SetPoint('TOPLEFT', frame, 'TOPLEFT', 0, 0)
-
-        hooksecurefunc(weeklyFrame, 'SetUp', function(info)
-            SkinAffixes(S, info.Child, WEEKLY_AFFIX_SIZE)
-        end)
-        SkinAffixes(S, weeklyFrame.Child, WEEKLY_AFFIX_SIZE)
-    end
+    local weeklyFrame = frame.WeeklyInfo
+    weeklyFrame:ClearAllPoints()
+    weeklyFrame:SetPoint('TOPLEFT', frame, 'TOPLEFT', 0, 0)
+    hooksecurefunc(weeklyFrame, 'SetUp', function(info)
+        SkinAffixes(S, info.Child, WEEKLY_AFFIX_SIZE)
+    end)
+    SkinAffixes(S, weeklyFrame.Child, WEEKLY_AFFIX_SIZE)
 
     local notice = frame.SeasonChangeNoticeFrame
-    if notice then
-        notice:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(notice, nil, nil, true)
-        S:HandleButton(notice.Leave)
+    notice:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(notice, nil, nil, true)
+    S:HandleButton(notice.Leave)
+    S:HandleOutlineFont(notice.NewSeason)
+    S:HandleOutlineFont(notice.SeasonDescription)
+    S:HandleOutlineFont(notice.SeasonDescription2)
+    S:HandleOutlineFont(notice.SeasonDescription3)
+    -- Its parchment colors are black and dark red, unreadable on our panel
+    notice.NewSeason:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+    notice.SeasonDescription:SetTextColor(1, 1, 1)
+    notice.SeasonDescription2:SetTextColor(1, 1, 1)
+    notice.SeasonDescription3:SetTextColor(1, 1, 1)
 
-        S:HandleOutlineFont(notice.NewSeason)
-        S:HandleOutlineFont(notice.SeasonDescription)
-        S:HandleOutlineFont(notice.SeasonDescription2)
-        S:HandleOutlineFont(notice.SeasonDescription3)
-
-        notice.SeasonDescription:SetTextColor(1, 1, 1)
-        notice.SeasonDescription2:SetTextColor(1, 1, 1)
-    end
-
-    -- Keystone frame with the key input slot.
     local keystone = _G.ChallengesKeystoneFrame
-    if keystone then
-        S:CreatePanelBackdrop(keystone)
-        S:HandleButton(keystone.StartButton)
-        S:HandleCloseButton(keystone.CloseButton, keystone)
-        S:HandleIcon(keystone.KeystoneSlot.Texture, false)
+    S:CreatePanelBackdrop(keystone)
+    S:HandleButton(keystone.StartButton)
+    S:HandleCloseButton(keystone.CloseButton, keystone)
+    S:HandleIcon(keystone.KeystoneSlot.Texture, false)
+    hooksecurefunc(keystone, 'OnKeystoneSlotted', function(self) SkinAffixes(S, self) end)
 
-        hooksecurefunc(keystone, 'OnKeystoneSlotted', function(self) SkinAffixes(S, self) end)
-
-        -- Skin the keystone frame manually, looks better with most art kept intact imo.
-        hooksecurefunc(keystone, 'Reset', function(keyFrame)
-            keyFrame:GetRegions():SetAlpha(0)
-            keyFrame.InstructionBackground:SetAlpha(0)
-            keyFrame.SlotBG:Hide()
-            keyFrame.Divider:Hide()
-        end)
-    end
+    -- Most of the keystone art stays, it reads better than a bare panel
+    hooksecurefunc(keystone, 'Reset', function(keyFrame)
+        keyFrame:GetRegions():SetAlpha(0)
+        keyFrame.InstructionBackground:SetAlpha(0)
+        keyFrame.SlotBG:Hide()
+        keyFrame.Divider:Hide()
+    end)
 end)

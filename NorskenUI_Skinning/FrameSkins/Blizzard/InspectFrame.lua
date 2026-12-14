@@ -55,7 +55,6 @@ local function SkinTabs(S)
 end
 
 Skinning:RegisterSkin('Blizzard_InspectUI', 'InspectFrame', function(S)
-    if not InspectFrame then return end
     local db = Skinning.db
 
     S:HandlePortraitFrame(InspectFrame)

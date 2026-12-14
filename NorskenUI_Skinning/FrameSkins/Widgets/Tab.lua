@@ -12,8 +12,6 @@ local PanelTemplates_SelectTab = PanelTemplates_SelectTab
 local PanelTemplates_DeselectTab = PanelTemplates_DeselectTab
 local PanelTemplates_SetDisabledTabState = PanelTemplates_SetDisabledTabState
 
-local SIDE_TAB_SELECTED_ALPHA = 0.3
-
 local SkinnedTabMixin = {}
 
 ---@param selected boolean
@@ -154,36 +152,55 @@ function Skinning:HandleSideTab(tab, glyph)
     end
 
     if selected then
-        self:HandleAccentFill(selected, SIDE_TAB_SELECTED_ALPHA)
+        self:HandleAccentFill(selected, self.SELECTED_FILL_ALPHA)
     end
 end
 
----Skin a row of tabs, optionally moving the row under the anchor's bottom edge.
----@param source string|NUITabSystem|Frame Global name prefix, or a TabSystemTemplate frame
+-- Hidden tabs only drop out when a relayout chains them again once they show
+---@param prefix string
+---@param anchor Frame
+---@param skipHidden boolean
+local function ChainTabs(prefix, anchor, skipHidden)
+    local prev
+    local i = 1
+    local tab = _G[prefix .. i]
+    while tab do
+        if not skipHidden or tab:IsShown() then
+            tab:ClearAllPoints()
+            if prev then
+                tab:NCSetPoint('TOPLEFT', prev, 'TOPRIGHT', -1, 0)
+            else
+                tab:NCSetPoint('TOPLEFT', anchor, 'BOTTOMLEFT', 0, 1)
+            end
+            prev = tab
+        end
+
+        i = i + 1
+        tab = _G[prefix .. i]
+    end
+end
+
+---Skin a row of tabs, optionally moving the row under the anchor's bottom edge
+---@param source string|NUITabSystem|Frame Global name prefix or a TabSystemTemplate frame
 ---@param anchor Frame? Frame to hang the row under, omit to skin the tabs where Blizzard put them
 ---@param isWidget boolean? Color the tabs from the Widget palette and give them the widget glow
-function Skinning:HandleTabRow(source, anchor, isWidget)
+---@param relayout string? Blizzard function that places the tabs again, chained after
+function Skinning:HandleTabRow(source, anchor, isWidget, relayout)
     if not source then return end
 
     if type(source) == 'string' then
-        local prev
         local i = 1
         local tab = _G[source .. i]
         while tab do
             self:HandleTab(tab, isWidget)
-
-            if anchor then
-                tab:ClearAllPoints()
-                if prev then
-                    tab:NCSetPoint('TOPLEFT', prev, 'TOPRIGHT', -1, 0)
-                else
-                    tab:NCSetPoint('TOPLEFT', anchor, 'BOTTOMLEFT', 0, 1)
-                end
-                prev = tab
-            end
-
             i = i + 1
             tab = _G[source .. i]
+        end
+        if not anchor then return end
+
+        ChainTabs(source, anchor, relayout ~= nil)
+        if relayout then
+            hooksecurefunc(relayout, function() ChainTabs(source, anchor, true) end)
         end
         return
     end

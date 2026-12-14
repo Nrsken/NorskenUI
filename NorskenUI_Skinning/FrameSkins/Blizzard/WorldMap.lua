@@ -2,6 +2,8 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+---@class BlizzardMessagesModule
+local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
@@ -163,6 +165,8 @@ local function SkinQuestRows()
     end
     for header in scroll.campaignHeaderFramePool:EnumerateActive() do
         SkinCampaignHeader(header)
+        -- Its chapter count comes with gold in the text, on every update as headers are pooled
+        BlizzardMessages:ClaimGoldEscapes(header.Progress)
     end
     for header in scroll.campaignHeaderMinimalFramePool:EnumerateActive() do
         SkinMinimalHeader(header)
@@ -264,9 +268,13 @@ local SCHEDULED_EVENT = 4
 ---@param frame table An event list row, its template picked by the entry type
 ---@param node table
 local function SkinEventRow(_, frame, node)
+    local entryType = node:GetData().entryType
+    -- Its location's gold comes from XML, on every acquire as rows are pooled
+    if entryType == SCHEDULED_EVENT then
+        BlizzardMessages:ClaimGoldString(frame.Location)
+    end
     if frame.NUISkinned then return end
 
-    local entryType = node:GetData().entryType
     local plated = PLATED_ENTRIES[entryType]
     if not plated and entryType ~= SCHEDULED_EVENT then return end
     frame.NUISkinned = true

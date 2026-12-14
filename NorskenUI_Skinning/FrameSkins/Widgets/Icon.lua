@@ -6,6 +6,9 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 local CreateFrame = CreateFrame
 local Mixin = Mixin
 
+local ICON_BORDER = 1
+
+---@class SkinnedIconBackdropMixin
 local SkinnedIconBackdropMixin = {}
 
 ---Forward a Blizzard IconBorder's quality color onto our border, r/g/b may be secret so never compare them.
@@ -50,8 +53,8 @@ function Skinning:HandleIcon(icon, createBackdrop, skipZoom, isWidget)
     if createBackdrop and not icon.NUIBackdrop then
         local parent = icon:GetParent()
         local backdrop = CreateFrame('Frame', nil, parent)
-        backdrop:SetPoint('TOPLEFT', icon, -1, 1)
-        backdrop:SetPoint('BOTTOMRIGHT', icon, 1, -1)
+        backdrop:SetPoint('TOPLEFT', icon, -ICON_BORDER, ICON_BORDER)
+        backdrop:SetPoint('BOTTOMRIGHT', icon, ICON_BORDER, -ICON_BORDER)
         backdrop:NCAddBorders()
         backdrop:SetFrameLevel(parent:GetFrameLevel())
         backdrop:SetBorderLayer('ARTWORK', 7)
@@ -78,3 +81,7 @@ function Skinning:HandleIcon(icon, createBackdrop, skipZoom, isWidget)
         icon.NUIBackdrop = backdrop
     end
 end
+
+-- Exports --
+
+Skinning.ICON_BORDER = ICON_BORDER

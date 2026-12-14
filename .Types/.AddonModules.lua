@@ -65,9 +65,14 @@
 ---@class QuestTrackerData
 ---@field quests QuestTrackerQuest[]
 ---@field characters table<string, QuestTrackerCharacter>
+---@class QuestTrackerWindow : Frame
+---@field title FontString
+---@field empty FontString
+---@field bars Button[]
+
 ---@class QuestTrackerModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field data QuestTrackerData
----@field window? Frame
+---@field window? QuestTrackerWindow
 ---@field snapshotQueued? boolean
 ---@field questLogMenu? { Unregister: fun() } handle from Menu.ModifyMenu
 ---@field questButton? Button the track toggle on the quest dialog

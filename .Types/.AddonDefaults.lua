@@ -1980,11 +1980,13 @@
 ---@field [string] any
 ---@field Ace3 boolean
 ---@field Baganator boolean
+---@field Banners boolean
 ---@field BigWigsKeystones boolean
 ---@field BigWigsPopups boolean
 ---@field BigWigsQueueTimer boolean
 ---@field BugSack boolean
 ---@field CharacterFrame boolean
+---@field Collections boolean
 ---@field GameMenu boolean
 ---@field GossipFrame boolean
 ---@field GroupFinder boolean
@@ -2037,7 +2039,11 @@
 ---@field CustomColor table
 ---@field Enabled boolean
 ---@field FontStyling boolean
+---@field ObjectiveColorMode string
+---@field ObjectiveCustomColor table
 ---@field QuestTextSize number
+---@field QuestTitleColorMode string
+---@field QuestTitleCustomColor table
 ---@field QuestTitleSize number
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.Toasts
@@ -3689,6 +3695,7 @@
 ---@field Enabled boolean
 ---@field Families NRSKNUI.DBProfile.globalMedia.blizzardFonts.Families
 ---@field FontFace string
+---@field GoldText NRSKNUI.DBProfile.globalMedia.blizzardFonts.GoldText
 ---@field HideShadow boolean
 ---@field Outline string
 ---@field Overrides NRSKNUI.DBProfile.globalMedia.blizzardFonts.Overrides
@@ -3697,6 +3704,12 @@
 
 ---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Families
 ---@field [string] any
+
+---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.GoldText
+---@field [string] any
+---@field ColorMode string
+---@field CustomColor table
+---@field Enabled boolean
 
 ---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Overrides
 ---@field [string] any

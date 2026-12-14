@@ -9,6 +9,7 @@
     <Script file='Widgets/CloseButton.lua' />
     <Script file='Widgets/CollapseButton.lua' />
     <Script file='Widgets/ControlButtons.lua' />
+    <Script file='Widgets/ControlRow.lua' />
     <Script file='Widgets/Dropdown.lua' />
     <Script file='Widgets/EditBox.lua' />
     <Script file='Widgets/Icon.lua' />
@@ -22,7 +23,9 @@
     <Script file='Widgets/Tab.lua' />
     <Script file='Widgets/Menus.lua' />
 
+    <Script file='Blizzard/Banners.lua' />
     <Script file='Blizzard/CharacterFrame.lua' />
+    <Script file='Blizzard/Collections.lua' />
     <Script file='Blizzard/GameMenu.lua' />
     <Script file='Blizzard/Gossip.lua' />
     <Script file='Blizzard/GroupFinder.lua' />

@@ -10,7 +10,6 @@ local TEXT_LEFT, TEXT_RIGHT, TEXT_TOP = 58, -8, -30
 
 Skinning:RegisterSkin(nil, 'ReadyCheck', function(S)
     local listener = _G.ReadyCheckListenerFrame
-    if not listener then return end
 
     listener:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(listener)

@@ -39,7 +39,6 @@ end
 Skinning:RegisterSkin('Blizzard_GameMenu', 'GameMenu', function(S)
     ---@type NUIGameMenuFrame
     local menu = _G.GameMenuFrame
-    if not menu then return end
 
     menu:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(menu)

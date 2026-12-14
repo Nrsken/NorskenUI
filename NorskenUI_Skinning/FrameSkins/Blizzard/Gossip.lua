@@ -36,7 +36,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'GossipFrame', function(S)
     local frame = _G.GossipFrame
-    if not frame then return end
 
     S:HandlePortraitFrame(frame)
 

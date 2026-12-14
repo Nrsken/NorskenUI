@@ -43,7 +43,7 @@
 ---@field BgBottom Texture?
 ---@field HighlightBar Texture?
 ---@field SelectedBar Texture?
----@field Content Frame|NUIListRow|nil
+---@field Content NUIListRow?
 ---@field ReputationBar StatusBar?
 ---@field CurrencyIcon Texture?
 ---@field Right Texture?
@@ -139,12 +139,13 @@
 ---@class Frame ---@diagnostic disable-line: class-shadows-builtin
 ---@field NUIGlow Texture? The widget glow texture attached by CreatePanelBackdrop
 ---@field NUIHighlight Texture? Set by Skinning:AddHighlight
+---@field NUIHeader NUIPortraitHeader? Set by Skinning:HandlePortraitFrame
 
 ---@class Button ---@diagnostic disable-line: class-shadows-builtin
 ---@field RegisterCallback fun(self: table, event: string, callback: fun(btn: any), owner: table)
 
 ---@class Texture ---@diagnostic disable-line: class-shadows-builtin
----@field NUIBackdrop (Frame & PublicBackdropMixin)? Set by Skinning:HandleIcon when it builds one
+---@field NUIBackdrop (Frame & PublicBackdropMixin & SkinnedIconBackdropMixin)? Set by Skinning:HandleIcon
 
 ---@class _G
 ---@field StaticPopup1Button1 Button
@@ -316,6 +317,7 @@
 ---@class NUIItemButton : Button
 ---@field icon Texture?
 ---@field Icon Texture?
+---@field ItemIcon Texture?
 ---@field IconBorder Texture?
 ---@field IconOverlay Texture?
 ---@field IconOverlay2 Texture?
@@ -325,6 +327,8 @@
 ---@field UpgradeIcon Texture?
 ---@field NewItemTexture Texture?
 ---@field LevelLinkLockTexture Texture?
+---@field BlackCover Texture?
+---@field LockIcon Texture?
 ---@field AzeriteTexture Texture
 ---@field RankFrame Frame|{ Texture: Texture }
 ---@field DisplayAsAzeriteItem function?
@@ -394,15 +398,21 @@
 
 ---@class SearchPreviewEntry : Button
 ---@field NUISkinned boolean?
----@field Text FontString?
----@field Name FontString?
----@field Icon Texture?
----@field IconFrame Texture?
+
+---SpellSearchPreviewResultTemplate
+---@class SearchPreviewResult : SearchPreviewEntry
+---@field Icon Texture
+---@field IconFrame Texture
+---@field Name FontString
+
+---SpellSearchSuggestedResultButtonTemplate
+---@class SearchPreviewSuggestion : SearchPreviewEntry
+---@field Text FontString
 
 ---@class SearchPreviewContainer : Frame
 ---@field NUISkinned boolean?
----@field OverflowCount { Text: FontString? }|nil
----@field suggestedResultButtonsPool table?
+---@field OverflowCount { Text: FontString }
+---@field suggestedResultButtonsPool table Set by SpellSearchPreviewContainerMixin:OnLoad
 
 ---An edit box that has been through HandleEditBox, which measures and records its input art.
 ---@class NUISkinnedEditBox : EditBox
@@ -411,6 +421,7 @@
 ---@field NUIArtTop number?
 ---@field NUIArtBottom number?
 ---@field NUIArtFitted boolean?
+---@field NUIOnFitted (fun(editBox: NUISkinnedEditBox))[]? Waiting in WhenEditBoxFitted for the first fit
 ---@field NUIBackdrop (Frame & PublicBackdropMixin)?
 ---@field searchIcon Texture?
 ---@field clearButton Button?
@@ -501,9 +512,6 @@
 ---@field recraftSlot NUIProfessionsRecraftSlot?
 ---@field Init fun(self: NUIProfessionsSchematicForm)
 
----@class NUIFilterDropdown : Button
----@field ResetButton Button?
-
 ---Category headers and recipe rows share the list's element pool, so every key is optional.
 ---@class NUIProfessionsRecipeRow : Button
 ---@field NUISkinned boolean?
@@ -518,7 +526,7 @@
 ---@field SearchBox NUISkinnedEditBox?
 ---@field ScrollBar Frame?
 ---@field ScrollBox Frame?
----@field FilterDropdown NUIFilterDropdown?
+---@field FilterDropdown WowStyle1FilterDropdownTemplate?
 
 ---@class NUIProfessionsExpansionDropdown : Button
 ---@field Texture Texture?
@@ -1045,3 +1053,20 @@
 ---nil means a flat backdrop, so there is no default for the generator to see.
 ---@class NorskenCore.GlobalMedia.profileBar
 ---@field backgroundTexture string?
+
+---The checker's stubs predate the toy box progress bar of live 12.1.7
+---@class ToyBox
+---@field ProgressTracker StatusBar
+
+---@class WardrobeSetsDetailsItemFrameTemplate
+---@field sourceID number Set by WardrobeSetsCollectionMixin:DisplaySet
+
+---@class WardrobeSlotButtonTemplate
+---@field transmogLocation TransmogLocationMixin Set by WardrobeItemsCollectionMixin:CreateSlotButtons
+
+---The stubs type SlotsFrame as a plain Frame, its parentArray included
+---@class NUIWardrobeSlotsFrame : Frame
+---@field Buttons WardrobeSlotButtonTemplate[]
+
+---@class WardrobeCollectionFrame_ItemsCollectionFrame
+---@field SlotsFrame NUIWardrobeSlotsFrame

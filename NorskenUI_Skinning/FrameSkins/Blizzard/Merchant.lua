@@ -163,7 +163,6 @@ end
 
 Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'MerchantFrame', function(S)
     local frame = _G.MerchantFrame
-    if not frame then return end
 
     S:HandlePortraitFrame(frame)
 
