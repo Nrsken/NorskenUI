@@ -288,6 +288,44 @@ function GroupFinder:GetAccentColors()
     return Theme.accent
 end
 
+-- The widgets keep the panel's color tables, so a repaint fills them in place
+---@param target number[]
+---@param source number[]
+local function CopyColor(target, source)
+    target[1], target[2], target[3], target[4] = source[1], source[2], source[3], source[4] or 1
+end
+
+function GroupFinder:PaintPanel()
+    local panel = self.panel
+    local bgColor, borderColor = self:GetPanelColors()
+    panel:SetBackdropColor(bgColor[1], bgColor[2], bgColor[3], bgColor[4])
+    panel:SetBackdropBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
+    CopyColor(panel.accent, self:GetAccentColors())
+    CopyColor(panel.widgetColor, self:GetWidgetColors())
+end
+
+local function RepaintPanel()
+    local panel = GroupFinder.panel
+    GroupFinder:PaintPanel()
+
+    local accent = panel.accent
+    panel.FiltersTitle:SetTextColor(accent[1], accent[2], accent[3], 1)
+    for _, spec in ipairs(ROLE_STRIP) do
+        panel.roleButtons[spec.key]:UpdateColors()
+    end
+    for _, key in ipairs(FILTER_KEYS) do
+        panel.filterButtons[key]:UpdateColors()
+    end
+    for _, button in ipairs(panel.dungeonButtons) do
+        button:UpdateColors()
+    end
+    panel.SortDropdown:UpdateColors()
+    panel.SortDirection:UpdateColors()
+    panel.SearchButton:UpdateColors()
+    panel.ClearFilters:UpdateColors()
+    panel.Footer:UpdateColors()
+end
+
 ---Width changes reflow the layout rather than rebuilding the widgets.
 function GroupFinder:ApplyPanelWidth()
     local panel = self.panel
@@ -308,27 +346,26 @@ function GroupFinder:CreatePanel()
     panel:SetPoint('BOTTOMLEFT', pve, 'BOTTOMRIGHT', PANEL_GAP, 1)
     panel:SetWidth(self.db.PanelWidth or PANEL_WIDTH)
     panel:SetBackdrop(NRSKNUI.FlatBackdrop)
-
-    local bgColor, borderColor = self:GetPanelColors()
-    panel:SetBackdropColor(bgColor[1], bgColor[2], bgColor[3], bgColor[4])
-    panel:SetBackdropBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
     panel:Hide()
 
     panel.dungeonButtons = {}
     panel.filterButtons = {}
     panel.roleButtons = {}
+    panel.accent = {}
+    panel.widgetColor = {}
 
     self.panel = panel
+    self:PaintPanel()
     self:BuildPanelWidgets()
+    GUI.RegisterCallback(panel, 'ThemeChanged', RepaintPanel)
 
     return panel
 end
 
 function GroupFinder:BuildPanelWidgets()
     local panel = self.panel
-
-    local widgetColor = self:GetWidgetColors()
-    local accent = self:GetAccentColors()
+    local widgetColor = panel.widgetColor
+    local accent = panel.accent
 
     panel.FiltersTitle = panel:CreateFontString(nil, 'OVERLAY')
     GUI:ApplyFont(panel.FiltersTitle, 'normal')
@@ -491,8 +528,6 @@ function GroupFinder:LayoutPanel()
     local contentWidth = (self.db.PanelWidth or PANEL_WIDTH) - (INSET * 2)
     local columnWidth = (contentWidth - COLUMN_GAP) / 2
     local offset = -10 - TITLE_PITCH
-    local widgetColor = self:GetWidgetColors()
-    local accent = self:GetAccentColors()
 
     panel.SearchButton:SetWidth(contentWidth - ICON_BUTTON_WIDTH - COLUMN_GAP)
     panel.SearchButton:ClearAllPoints()
@@ -508,8 +543,8 @@ function GroupFinder:LayoutPanel()
         if not button then
             button = GUI:CreateButton(panel, dungeon.short, {
                 height = TOGGLE_HEIGHT,
-                bgColor = widgetColor,
-                accentColor = accent,
+                bgColor = panel.widgetColor,
+                accentColor = panel.accent,
                 selectionStyle = 'text',
                 callback = function()
                     self:ToggleDungeon(index)
