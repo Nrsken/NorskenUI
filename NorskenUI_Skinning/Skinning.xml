@@ -10,6 +10,7 @@
     <Script file='BlizzObjectiveTracker.lua' />
     <Script file='BlizzardFonts.lua' />
     <Script file='BlizzardSpecialFonts.lua' />
+    <Script file='GoldText.lua' />
     <Script file='Minimap.lua' />
     <Script file='Tooltips.lua' />
     <Script file='ActionBars.lua' />

@@ -117,6 +117,53 @@ local function BuildBlizzardView(page)
     })
 end
 
+local function BuildGoldTextView(page)
+    local goldDB = BlizzardMessages.db.GoldText
+
+    page:SetCondition('goldOn', function() return goldDB.Enabled end)
+    page:SetCondition('goldCustom', function() return goldDB.ColorMode == 'custom' end)
+
+    local card = page:Card(L['Gold Text'])
+    card:Row(rowH):Checkbox(L['Enable'], {
+        width = 1,
+        value = goldDB.Enabled,
+        msgPopup = true,
+        msgText = L['Gold Text'],
+        tooltip = L['Recolors the gold text Blizzard uses for labels and headers, tooltips excepted.'],
+        callback = function(checked)
+            goldDB.Enabled = checked
+            BlizzardMessages:ApplyGoldText()
+            page:Refresh()
+            if not checked then
+                GUI:ReloadPrompt(L['A UI reload is recommended to fully restore the gold text.'])
+            end
+        end,
+    })
+    card:Separator()
+
+    local colorRow = card:Row(rowHL, 0)
+    colorRow:Dropdown(L['Color Mode'], {
+        width = 0.5,
+        options = NRSKNUI.ColorModeOptions,
+        value = goldDB.ColorMode,
+        conditions = { 'goldOn' },
+        callback = function(key)
+            goldDB.ColorMode = key
+            BlizzardMessages:ApplyGoldText()
+            page:Refresh()
+        end,
+    })
+    colorRow:ColorPicker(L['Custom Color'], {
+        width = 0.5,
+        value = goldDB.CustomColor,
+        conditions = { 'goldOn', 'goldCustom' },
+        callback = function(r, g, b, a)
+            goldDB.CustomColor = { r, g, b, a }
+            BlizzardMessages:ApplyGoldText()
+        end,
+    })
+end
+
 local function BuildSpecialView(page, entry)
     local blizzDB = BlizzardMessages.db
     local sdb = blizzDB.Specials[entry.key]
@@ -301,6 +348,7 @@ local GROUPS = {
 local items = {
     { type = 'label', key = 'general', text = L['General'] },
     { key = 'blizzardFonts', text = L['Blizzard UI Font'] },
+    { key = 'goldText', text = L['Gold Text'] },
 }
 for _, group in ipairs(GROUPS) do
     items[#items + 1] = { type = 'label', key = group.key, text = group.text }
@@ -316,7 +364,7 @@ GUI:RegisterPage('blizzardFonts', {
     search = {
         L['Outline'],
         L['Hide Shadows'], L['Tiny Size'], L['Small Size'], L['Medium Size'], L['Large Size'],
-        L['Huge Size'], L['Display Size'], L['Font Size'],
+        L['Huge Size'], L['Display Size'], L['Font Size'], L['Gold Text'],
     },
     sidebar = { items = items },
     build = function(page, _, itemKey)
@@ -325,6 +373,10 @@ GUI:RegisterPage('blizzardFonts', {
 
         if not itemKey or itemKey == 'blizzardFonts' then
             BuildBlizzardView(page)
+            return
+        end
+        if itemKey == 'goldText' then
+            BuildGoldTextView(page)
             return
         end
         for _, entry in ipairs(BlizzardMessages.SpecialFonts) do
@@ -337,7 +389,10 @@ GUI:RegisterPage('blizzardFonts', {
 })
 
 -- the fonts restyle or go back to Blizzard's at once, the special frames with them
-NRSKNUI.ModuleHeader:OnToggle('BlizzardMessages', function()
+NRSKNUI.ModuleHeader:OnToggle('BlizzardMessages', function(enabled)
     BlizzardMessages:ApplyBlizzardFonts(true)
     ApplySettings()
+    if not enabled and BlizzardMessages.db.GoldText.Enabled then
+        GUI:ReloadPrompt(L['A UI reload is recommended to fully restore the gold text.'])
+    end
 end)

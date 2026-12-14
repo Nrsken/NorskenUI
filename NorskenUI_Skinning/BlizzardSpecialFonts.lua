@@ -6,6 +6,8 @@ local L = NRSKNUI.Libs.AL
 function BlizzardMessages:UpdateDB()
     self.db = self.namespace.profile
     self:ApplyGlobalFontVars()
+    -- Before login, so the hook is in before the addons loading after us color anything
+    self:ApplyGoldText()
     -- a profile switch restyles at once, the first pass waits for login
     if IsLoggedIn() then
         self:ApplyBlizzardFonts(true)
@@ -143,6 +145,7 @@ end
 
 function BlizzardMessages:ApplySettings()
     if NRSKNUI:ShouldNotLoadModule() then return end
+    self:ApplyGoldText()
 
     if not self.db.Enabled then
         self:Reset()
