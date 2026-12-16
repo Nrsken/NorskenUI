@@ -253,21 +253,7 @@ local function ResolveFromTooltipData(data, itemLevel)
         }
     end
 
-    -- A track line is authoritative whenever it exists.
-    if trackText then
-        return {
-            track = TrackFromPosition(itemLevel, level, maxLevel),
-            level = level,
-            maxLevel = maxLevel,
-            itemLevel = itemLevel,
-            atMax = level ~= nil and level == maxLevel,
-            difficulty = difficulty,
-            trackText = trackText,
-            source = 'TRACK',
-        }
-    end
-
-    -- PvP gear has champion track, but the tooltip shows the PvP item level. This is authoritative for PvP gear.
+    -- Before the track line, as PvP gear has a Champion one too
     if pvpLevel then
         local pvpT = NRSKNUI.PVP_ITEM_TRACKS
 
@@ -282,6 +268,20 @@ local function ResolveFromTooltipData(data, itemLevel)
                 }
             end
         end
+    end
+
+    -- A track line is authoritative for everything else
+    if trackText then
+        return {
+            track = TrackFromPosition(itemLevel, level, maxLevel),
+            level = level,
+            maxLevel = maxLevel,
+            itemLevel = itemLevel,
+            atMax = level ~= nil and level == maxLevel,
+            difficulty = difficulty,
+            trackText = trackText,
+            source = 'TRACK',
+        }
     end
 
     -- Crafted gear is tagged in the tooltip and banded by item level rather than by a track.
