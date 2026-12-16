@@ -17,3 +17,5 @@
 ## Fixes
 - Fix spellbook page button arrows to point correct
 - Fix skinning for new BugSack changes
+- Show party frames instead of raid frames in arenas
+- Fix conquest and honor gear showing the wrong track letter on the character panel

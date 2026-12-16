@@ -9,6 +9,7 @@ local Pixel = NRSKNUI.Pixel
 local Apply = NRSKNUI.Enum.Apply
 
 local UnregisterStateDriver = UnregisterStateDriver
+local ShouldShowArenaParty = ShouldShowArenaParty
 local format, upper = string.format, string.upper
 local RegisterStateDriver = RegisterStateDriver
 local min, max, ceil, floor = math.min, math.max, math.ceil, math.floor
@@ -257,7 +258,12 @@ function UF:ApplyGroupVisibility(key)
 
     local uDB = UF.GetUnitDB(key)
     if uDB.Enabled then
-        RegisterStateDriver(container, 'visibility', uDB.Group.Visibility)
+        local visibility = uDB.Group.Visibility
+        -- An arena team is a raid group and no macro conditional can tell it apart
+        if ShouldShowArenaParty() and UF.GetUnitDB('party').Enabled then
+            visibility = key == 'party' and 'show' or 'hide'
+        end
+        RegisterStateDriver(container, 'visibility', visibility)
     else
         UnregisterStateDriver(container, 'visibility')
         container:Hide()
@@ -358,11 +364,26 @@ function UF:SpawnGroups()
     end
 end
 
+-- The game can call it an arena only some time after the loading screen
+local arenaParty = false
+function UF:UpdateArenaParty()
+    local shown = ShouldShowArenaParty()
+    if shown == arenaParty then return end
+    arenaParty = shown
+
+    NRSKNUI:RunWhenSafe(function()
+        for key in pairs(UF.groups) do
+            UF:ApplyGroupVisibility(key)
+        end
+    end)
+end
+
 ---Re-derive how many subgroups each auto-counted group shows.
 local rosterPending = false
 function UF:GROUP_ROSTER_UPDATE()
     -- Blizzard's raid UI may only have loaded by the time the player joins a group.
     self:HideBlizzardRaidFrames()
+    self:UpdateArenaParty()
 
     if rosterPending then return end
     rosterPending = true

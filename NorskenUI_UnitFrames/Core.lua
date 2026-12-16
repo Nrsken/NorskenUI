@@ -426,6 +426,8 @@ function UF:OnEnable()
     NRSKNUI.AuraIndicators.RegisterCallback(self, 'Invalidated', function(_, key) self:ReapplyAuraIndicators(key) end)
 
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
+    self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateArenaParty')
+    self:RegisterEvent('UPDATE_ACTIVE_BATTLEFIELD', 'UpdateArenaParty')
 
     if NSAPI then
         NSAPI.RegisterCallback(self, 'NSRT_NICKNAME_UPDATED', function() NRSKNUI:RefreshAllTags() end)
