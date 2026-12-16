@@ -173,6 +173,8 @@ local function SkinQuestRows()
     end
     for header in scroll.covenantCallingsHeaderFramePool:EnumerateActive() do
         Skinning:HandleListCollapse(header.CollapseButton)
+        -- Blizzard sets the text on the button, which a hook on its font string never sees
+        BlizzardMessages:ClaimGoldEscapes(header)
     end
     for button in scroll.titleFramePool:EnumerateActive() do
         SkinTitle(button)

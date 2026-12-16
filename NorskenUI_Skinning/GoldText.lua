@@ -54,7 +54,7 @@ local colorR, colorG, colorB = 0, 0, 0
 local fonts = {} ---@type table<Font, number[]>
 local painted = setmetatable({}, { __mode = 'k' }) ---@type table<FontString, number[]>
 -- The text Blizzard last gave each string with gold written in
-local escaped = setmetatable({}, { __mode = 'k' }) ---@type table<FontString, string>
+local escaped = setmetatable({}, { __mode = 'k' }) ---@type table<FontString|Button, string>
 
 ---@return number[]?
 local function MatchGold(r, g, b)
@@ -245,9 +245,9 @@ local ESCAPE_GOLD = {
     },
 }
 
-local escapeHooked = {} ---@type table<FontString, true>
+local escapeHooked = {} ---@type table<FontString|Button, true>
 
----@param fs FontString
+---@param fs FontString|Button
 ---@param text string?
 local function OnSetText(fs, text)
     if not active or recoloring or not text then return end
@@ -264,7 +264,7 @@ local function OnSetText(fs, text)
 end
 
 ---Recolor gold written into a string's text, now and whenever Blizzard sets it again
----@param fs FontString
+---@param fs FontString|Button A button when Blizzard sets the text through it
 function BlizzardMessages:ClaimGoldEscapes(fs)
     if not active or escaped[fs] then return end
     if not escapeHooked[fs] then
