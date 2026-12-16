@@ -73,6 +73,9 @@ local MAX_ITEM_COST = MAX_ITEM_COST
 local UNCHECK_ALL = UNCHECK_ALL
 local CHECK_ALL = CHECK_ALL
 
+local isListed = false -- This frame already has its item list
+local isStale = false -- Something changed after that list
+local shown = {} ---@type number[]
 local slots = {} ---@type MerchantItemTemplate[]
 local filterButton ---@type DropdownButton?
 local expandButton ---@type MaximizeMinimizeButtonFrameTemplate?
@@ -374,14 +377,12 @@ local BUYBACK_ITEM_Y = -53
 -- Sourced from MerchantFrame_UpdateBuybackInfo
 local BUYBACK_ROW_GAP = 15
 
----@param blocks number blocks of ten across, 1 is Blizzard's own width
----@param buyback boolean? Blizzard's twelve buyback slots spread across that width instead
-local function ApplyLayout(blocks, buyback)
-    local count = buyback and 0 or blocks * MERCHANT_ITEMS_PER_PAGE
-
-    -- Extra blocks of ten sit right of Blizzard's, laid out as MerchantFrame.xml lays its own
-    for slot = #slots + 1, count do
+-- Extra blocks of ten sit right of Blizzard's, laid out as MerchantFrame.xml lays its own
+---@param blocks number
+local function CreateSlots(blocks)
+    for slot = #slots + 1, blocks * MERCHANT_ITEMS_PER_PAGE do
         local item = CreateFrame('Frame', 'NRSKNUI_VendorItem' .. slot, MerchantFrame, 'MerchantItemTemplate')
+        item:Hide()
         local place = (slot - 1) % MERCHANT_ITEMS_PER_PAGE + 1
         if place == 1 then
             item:NCSetPoint('TOPLEFT', slots[slot - MERCHANT_ITEMS_PER_PAGE + 1], 'TOPRIGHT', SLOT_GAP, 0)
@@ -394,6 +395,16 @@ local function ApplyLayout(blocks, buyback)
             NRSKNUI.Skinning:SkinMerchantSlot(item)
         end
         slots[slot] = item
+    end
+end
+
+---@param blocks number blocks of ten across, 1 is Blizzard's own width
+---@param buyback boolean? Blizzard's twelve buyback slots spread across that width instead
+local function ApplyLayout(blocks, buyback)
+    local count = 0
+    if not buyback then
+        count = blocks * MERCHANT_ITEMS_PER_PAGE
+        CreateSlots(blocks)
     end
 
     -- Next and the last buyback move out with the width, as the repair row does
@@ -446,16 +457,40 @@ end
 
 -- Refill --
 
-local shown = {} ---@type number[]
+local pageSize = MERCHANT_ITEMS_PER_PAGE
+
+---@param count number
+---@param blizzardPage number? the page Blizzard's own update just filled its slots from
+local function FillPage(count, blizzardPage)
+    -- Blizzard only closes the split window for its own slots on its own page turns
+    local splitOwner = StackSplitFrame:IsShown() and StackSplitFrame.owner
+    local splitID = splitOwner and splitOwner:GetID()
+
+    local offset = (MerchantFrame.page - 1) * pageSize
+    local blizzardOffset = blizzardPage and (blizzardPage - 1) * MERCHANT_ITEMS_PER_PAGE
+    for slot = 1, count do
+        local index = shown[offset + slot]
+        -- FillSlot would only repeat Blizzard's own fill where it put the same item
+        local isFilled = blizzardOffset and slot <= MERCHANT_ITEMS_PER_PAGE and index == blizzardOffset + slot
+        if not isFilled then
+            FillSlot(slots[slot], index)
+        end
+    end
+
+    if splitOwner and splitOwner:GetID() ~= splitID then
+        StackSplitCancelButton_OnClick()
+    end
+end
 
 ---@param showAll boolean? every item on Blizzard's ten slots, for putting its page back
-function Vendor:Refill(showAll)
+---@param blizzardPage number? the page Blizzard's own update just filled its slots from
+function Vendor:Refill(showAll, blizzardPage)
     local blocks = 1
     if self.db.Expanded and not showAll then
         blocks = self.db.Blocks
     end
     ApplyLayout(blocks)
-    local count = blocks * MERCHANT_ITEMS_PER_PAGE
+    pageSize = blocks * MERCHANT_ITEMS_PER_PAGE
 
     wipe(shown)
     for index = 1, GetMerchantNumItems() do
@@ -470,23 +505,13 @@ function Vendor:Refill(showAll)
 
     -- Hiding late loaders can leave the page past the end
     local frame = MerchantFrame
-    local pages = max(ceil(#shown / count), 1)
+    local pages = max(ceil(#shown / pageSize), 1)
     if frame.page > pages then
         frame.page = pages
     end
+    FillPage(pageSize, blizzardPage)
 
-    -- Blizzard only closes the split window for its own slots on its own page turns
-    local splitOwner = StackSplitFrame:IsShown() and StackSplitFrame.owner
-    local splitID = splitOwner and splitOwner:GetID()
-    local offset = (frame.page - 1) * count
-    for slot = 1, count do
-        FillSlot(slots[slot], shown[offset + slot])
-    end
-    if splitOwner and splitOwner:GetID() ~= splitID then
-        StackSplitCancelButton_OnClick()
-    end
-
-    local paged = #shown > count
+    local paged = #shown > pageSize
     MerchantPageText:SetFormattedText(MERCHANT_PAGE_NUMBER, frame.page, pages)
     MerchantPageText:SetShown(paged)
     MerchantPrevPageButton:SetShown(paged)
@@ -503,14 +528,40 @@ end
 -- Defined with the controls, the update can reach them before MERCHANT_SHOW does
 local CreateControls
 
+---@return boolean
+local function NeedsRefill()
+    if not Vendor:IsEnabled() or (IsDefault(Vendor.db) and not Vendor.db.Expanded) then return false end
+
+    return MerchantFrame:IsShown() and MerchantFrame.selectedTab == 1
+end
+
+-- Blizzard updates once per changed bag, so only a frame's first update builds the list
 local function OnMerchantUpdate()
-    if not Vendor:IsEnabled() or (IsDefault(Vendor.db) and not Vendor.db.Expanded) then return end
-    if not MerchantFrame:IsShown() or MerchantFrame.selectedTab ~= 1 then return end
+    if not NeedsRefill() then return end
 
     if not filterButton then
         CreateControls()
     end
-    Vendor:Refill()
+
+    refillFrame:NCScheduleUpdate()
+    if not isListed then
+        isListed = true
+        Vendor:Refill(false, MerchantFrame.page)
+        return
+    end
+
+    -- Blizzard overwrote its own ten again and a click buys what a slot holds
+    FillPage(MERCHANT_ITEMS_PER_PAGE, MerchantFrame.page)
+    isStale = true
+end
+
+-- Runs after every update, as Blizzard can update once more from its own OnUpdate
+local function OnLateRefill()
+    isListed = false
+    if isStale and NeedsRefill() then
+        Vendor:Refill()
+    end
+    isStale = false
 end
 
 -- Buyback takes the same width as the merchant page, its twelve slots spread across it
@@ -639,9 +690,9 @@ function CreateControls()
         minMax:NCSetPoint('RIGHT', frame.CloseButton, 'LEFT', 0, 0)
     end
 
-    -- One refill per frame however many items load at once
+    -- One refill per frame however many items load or bags change at once
     refillFrame = CreateFrame('Frame')
-    refillFrame:NCSetScheduledUpdate(OnMerchantUpdate)
+    refillFrame:NCSetScheduledUpdate(OnLateRefill)
 end
 
 -- Events --
@@ -661,6 +712,16 @@ function Vendor:MERCHANT_SHOW()
     end
     ShowSavedExpanded()
     self:RegisterEvent('GET_ITEM_INFO_RECEIVED')
+
+    -- Opening updates twice, so both only blank the slots and the late refill fills them once
+    wipe(shown)
+    isListed = true
+    refillFrame:NCScheduleUpdate()
+
+    -- The full width has to be there when Blizzard places the window
+    if self.db.Expanded and not MerchantFrame:IsShown() then
+        ApplyLayout(self.db.Blocks)
+    end
 end
 
 -- Back to Blizzard's ten so no extra slot opens the next vendor holding this one's items
@@ -674,6 +735,7 @@ end
 -- Mounts and pets only know they're collected once their item loads
 -- Blizzard also repaints quality borders by unfiltered index on each load
 function Vendor:GET_ITEM_INFO_RECEIVED()
+    isStale = true
     refillFrame:NCScheduleUpdate()
 end
 
@@ -684,11 +746,18 @@ local hooked = false
 -- Filters and page size both live on the open merchant page, so every part refills it
 ---@param part NorskenCore.Apply
 function Vendor:ApplySettings(part)
-    if not self:IsEnabled() or not MerchantFrame:IsShown() then return end
+    if not self:IsEnabled() then return end
 
-    if filterButton then
-        ShowSavedExpanded()
+    -- The world load reaches this behind the loading screen, as the first merchant froze on it
+    if not filterButton then
+        CreateControls()
     end
+    if self.db.Expanded then
+        CreateSlots(self.db.Blocks)
+    end
+    if not MerchantFrame:IsShown() then return end
+
+    ShowSavedExpanded()
     self:ApplyFilters()
 end
 
