@@ -561,7 +561,7 @@ local function StyleButtonText(button, barKey)
     end
 end
 
----@param button ActionBarButtonTemplate
+---@param button Button
 local function StyleButtonStates(button)
     button:NCStyleButton(ActionBars.db.ButtonStyle)
 end
@@ -601,11 +601,17 @@ local function SetProfessionQualityAlpha(button)
     end
 end
 
-local function CreateButtonBackdrop(button, barKey, index, buttonSize)
+---@param backdrop Frame
+---@param barKey string
+local function ColorBackdrop(backdrop, barKey)
     local barConfig = ActionBars.db.Bars[barKey]
     local backdropColor = NRSKNUI:GetBackdropColor(barConfig)
     local borderColor = NRSKNUI:GetBorderColor(barConfig)
+    backdrop:SetBackgroundColor(backdropColor[1], backdropColor[2], backdropColor[3], backdropColor[4])
+    backdrop:SetBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
+end
 
+local function CreateButtonBackdrop(button, barKey, index, buttonSize)
     local backdrop = CreateFrame('Frame', 'NRSKNUI_' .. barKey .. 'Backdrop' .. index, UIParent)
     backdrop:SetRolesets('actionBars')
     backdrop:NCDisablePixelSnap()
@@ -613,7 +619,6 @@ local function CreateButtonBackdrop(button, barKey, index, buttonSize)
     backdrop:SetFrameStrata('BACKGROUND')
     backdrop:SetFrameLevel(1)
     backdrop:NCCreateBackdrop(0)
-    backdrop:SetBackgroundColor(backdropColor[1], backdropColor[2], backdropColor[3], backdropColor[4])
 
     -- The edges sit a level above the backdrop
     local borderFrame = CreateFrame('Frame', nil, backdrop)
@@ -621,8 +626,8 @@ local function CreateButtonBackdrop(button, barKey, index, buttonSize)
     borderFrame:SetFrameLevel(backdrop:GetFrameLevel() + 1)
 
     backdrop:NCAddBorders()
-    backdrop:SetBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
     backdrop:SetBorderParent(borderFrame)
+    ColorBackdrop(backdrop, barKey)
 
     button:SetParent(backdrop)
     button:ClearAllPoints()
@@ -692,6 +697,35 @@ local function CreateButtonBackdrop(button, barKey, index, buttonSize)
     RefreshZeroCount(button)
 
     return backdrop
+end
+
+-- Vehicle exit button --
+
+-- Crops the bevel drawn into Blizzard's art
+local EXIT_ICON_ZOOM = 0.88
+
+-- In Bar 1's colors, Edit Mode keeps its place
+local function StyleVehicleExitButton()
+    local button = MainMenuBarVehicleLeaveButton
+    if not button._nrsknIcon then
+        -- Under ARTWORK, where the pushed look draws
+        local icon = button:CreateTexture(nil, 'BORDER')
+        icon:SetAllPoints(button)
+        icon:SetTexture(button:GetNormalTexture():GetTexture())
+        icon:NCSetZoom(EXIT_ICON_ZOOM)
+        button:GetNormalTexture():SetAlpha(0)
+        button._nrsknIcon = icon
+
+        button:NCCreateBackdrop(0)
+        button:NCAddBorders(nil, true)
+
+        -- Both put Blizzard's highlight back, a click on a taxi also locks it on
+        hooksecurefunc(button, 'Update', StyleButtonStates)
+        button:HookScript('OnClick', StyleButtonStates)
+    end
+
+    ColorBackdrop(button, 'Bar1')
+    StyleButtonStates(button)
 end
 
 -- Mouseover --
@@ -1186,17 +1220,15 @@ end
 -- Colors and the empty slot setting
 ---@param barKey string
 function ActionBars:UpdateBarBackdropColors(barKey)
-    local barConfig = self.db.Bars[barKey]
-    local backdropColor = NRSKNUI:GetBackdropColor(barConfig)
-    local borderColor = NRSKNUI:GetBorderColor(barConfig)
-
     for _, button in ipairs(skinnedButtons) do
         if button._nrsknBarKey == barKey then
-            local backdrop = button.nrsknui_backdrop
-            backdrop:SetBackgroundColor(backdropColor[1], backdropColor[2], backdropColor[3], backdropColor[4])
-            backdrop:SetBorderColor(borderColor[1], borderColor[2], borderColor[3], borderColor[4])
+            ColorBackdrop(button.nrsknui_backdrop, barKey)
             UpdateBackdropVisibility(button)
         end
+    end
+
+    if barKey == 'Bar1' then
+        StyleVehicleExitButton()
     end
 end
 
