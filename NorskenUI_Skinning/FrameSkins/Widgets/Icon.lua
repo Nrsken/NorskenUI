@@ -82,6 +82,14 @@ function Skinning:HandleIcon(icon, createBackdrop, skipZoom, isWidget)
     end
 end
 
+---Square off an icon Blizzard cuts round
+---@param icon Texture
+function Skinning:RemoveIconMasks(icon)
+    for i = icon:GetNumMaskTextures(), 1, -1 do
+        icon:RemoveMaskTexture(icon:GetMaskTexture(i))
+    end
+end
+
 -- Exports --
 
 Skinning.ICON_BORDER = ICON_BORDER

@@ -171,9 +171,7 @@ local function SkinSpecContents(specFrame)
 
                 local icon = button.Icon
                 if icon then
-                    for i = icon:GetNumMaskTextures(), 1, -1 do
-                        icon:RemoveMaskTexture(icon:GetMaskTexture(i))
-                    end
+                    Skinning:RemoveIconMasks(icon)
 
                     if button.spellID then
                         local texture = GetSpellTexture(button.spellID)

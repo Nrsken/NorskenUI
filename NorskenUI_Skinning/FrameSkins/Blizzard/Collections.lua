@@ -246,10 +246,7 @@ local function SkinListRow(row, plate, selected, icon)
     plate:NCSetInside(backdrop)
     Skinning:AddHighlight(row, plate)
 
-    -- Blizzard draws it over the name, which the fill would wash out
-    Skinning:HandleAccentFill(selected, Skinning.SELECTED_FILL_ALPHA)
-    selected:SetDrawLayer('BACKGROUND', 1)
-    selected:NCSetInside(backdrop)
+    Skinning:HandleSelectedRow(selected, backdrop)
 
     -- Its border sits outside the icon and the row's inside the row, so 4 less evens them
     local size = row:GetHeight() - 4

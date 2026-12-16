@@ -294,6 +294,15 @@ function Skinning:HandleAccentFill(texture, alpha)
     self:RegisterSkinned(texture)
 end
 
+---The accent fill on a selected list row, under its text, which Blizzard's art draws over
+---@param selected Texture
+---@param backdrop Frame The row's panel
+function Skinning:HandleSelectedRow(selected, backdrop)
+    self:HandleAccentFill(selected, self.SELECTED_FILL_ALPHA)
+    selected:SetDrawLayer('BACKGROUND', 1)
+    selected:NCSetInside(backdrop)
+end
+
 ---@class SkinnedAccentTintMixin
 local SkinnedAccentTintMixin = {}
 
