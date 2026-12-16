@@ -53,7 +53,7 @@ local function SkinIconButton(S, button, size)
 end
 
 -- The role atlas and its plate stay Blizzard's, only the tick box and incentive border are ours.
----@param button NUIRoleButton?
+---@param button NUIRoleButton|PVPRoleButtonTemplate?
 local function SkinRoleButton(S, button)
     if not button then return end
 
@@ -122,6 +122,45 @@ local function SkinRewardsPanel(S, scrollFrame)
     if not rewards then return end
 
     SkinRewardItem(S, rewards.MoneyReward)
+end
+
+-- Group buttons --
+
+-- The PvE groups and the PvP categories, one template under two key casings
+---@param button GroupFinderGroupButtonTemplate|PVPQueueFrameButtonTemplate
+---@param icon Texture
+---@param label FontString
+local function SkinGroupButton(S, button, icon, label)
+    -- Spared by the strip, so an atlas icon keeps its art
+    icon.ncNoStrip = true
+    button.CircleMask:Hide()
+    S:HandleButton(button)
+
+    icon:NCSetSize(GROUP_BUTTON_ICON_SIZE, GROUP_BUTTON_ICON_SIZE)
+    icon:ClearAllPoints()
+    icon:NCSetPoint('LEFT', button, 'LEFT', GROUP_BUTTON_ICON_GAP, 0)
+    S:HandleIcon(icon, true)
+
+    -- The label hung off the ring HandleButton strips, so it rides the icon instead
+    label:ClearAllPoints()
+    label:NCSetPoint('LEFT', icon, 'RIGHT', GROUP_BUTTON_TEXT_GAP, 0)
+end
+
+-- HandleButton clears the art Blizzard marks the selection with, so the label carries it
+---@param button Button
+---@param label FontString
+---@param selected boolean
+local function PaintGroupLabel(button, label, selected)
+    -- Disabling swaps the font object, which an explicit text color would mask
+    if not button:IsEnabled() then
+        local dim = Skinning.db.General.DisabledColor[4]
+        label:SetTextColor(dim, dim, dim)
+    elseif selected then
+        local r, g, b = Skinning:GetAccentColor()
+        label:SetTextColor(r, g, b)
+    else
+        label:SetTextColor(1, 1, 1)
+    end
 end
 
 -- Search panel --
@@ -651,6 +690,17 @@ local function SkinDialog(S, frame)
     S:CreatePanelBackdrop(frame)
 end
 
+---@param dialog LFGDungeonReadyDialog|PVPReadyDialog
+---@param closeButton Button
+local function SkinReadyDialog(S, dialog, closeButton)
+    SkinDialog(S, dialog)
+    -- Every proposal swaps in that dungeon's or battleground's art
+    dialog.background:NCStripTextures('ClearHide')
+    S:HandleButton(dialog.enterButton)
+    S:HandleButton(dialog.leaveButton)
+    S:HandleCloseButton(closeButton, dialog)
+end
+
 local function SkinDialogs(S)
     local application = _G.LFGListApplicationDialog
     if application then
@@ -696,15 +746,8 @@ local function SkinDialogs(S)
         S:HandleCloseButton(_G.LFGDungeonReadyStatusCloseButton, status)
     end
 
-    local ready = _G.LFGDungeonReadyDialog
-    if ready then
-        SkinDialog(S, ready)
-        -- Every proposal swaps in that dungeon's art.
-        if ready.background then ready.background:NCStripTextures('ClearHide') end
-        S:HandleButton(ready.enterButton)
-        S:HandleButton(ready.leaveButton)
-        S:HandleCloseButton(_G.LFGDungeonReadyDialogCloseButton, ready)
-    end
+    SkinReadyDialog(S, _G.LFGDungeonReadyDialog, _G.LFGDungeonReadyDialogCloseButton)
+    SkinReadyDialog(S, _G.PVPReadyDialog, _G.PVPReadyDialogCloseButton)
 
     -- Brawl and Solo Shuffle share the PvP ready popup.
     local pvpStatus = _G.ReadyStatus
@@ -716,30 +759,16 @@ end
 
 -- PVEFrame shell --
 
--- HandleButton clears the bg texcoords Blizzard marks the active button with, so the label carries it.
 local selectedGroupIndex
 
 local function UpdateGroupButtonLabels()
     local groupFinder = _G.GroupFinderFrame
     if not groupFinder then return end
 
-    local r, g, b = Skinning:GetAccentColor()
-    local dim = Skinning.db.General.DisabledColor[4]
-
     local index = 1
     local button = groupFinder['groupButton' .. index]
     while button do
-        if button.name then
-            -- SetEnabled swaps the font object, which an explicit text color would mask.
-            if not button:IsEnabled() then
-                button.name:SetTextColor(dim, dim, dim)
-            elseif index == selectedGroupIndex then
-                button.name:SetTextColor(r, g, b)
-            else
-                button.name:SetTextColor(1, 1, 1)
-            end
-        end
-
+        PaintGroupLabel(button, button.name, index == selectedGroupIndex)
         index = index + 1
         button = groupFinder['groupButton' .. index]
     end
@@ -770,27 +799,7 @@ local function SkinShell(S)
     local index = 1
     local button = groupFinder['groupButton' .. index]
     while button do
-        -- HandleButton clears the icon along with the ring and plate, so it has to come back.
-        local icon = button.icon
-        local texture = icon and icon:GetTexture()
-
-        if button.CircleMask then button.CircleMask:Hide() end
-        S:HandleButton(button)
-
-        if icon then
-            icon:SetTexture(texture)
-            icon:SetAlpha(1)
-            icon:NCSetSize(GROUP_BUTTON_ICON_SIZE, GROUP_BUTTON_ICON_SIZE)
-            icon:ClearAllPoints()
-            icon:NCSetPoint('LEFT', button, 'LEFT', GROUP_BUTTON_ICON_GAP, 0)
-            S:HandleIcon(icon, true)
-
-            -- The label hung off the ring HandleButton strips, so it rides the icon instead.
-            if button.name then
-                button.name:ClearAllPoints()
-                button.name:NCSetPoint('LEFT', icon, 'RIGHT', GROUP_BUTTON_TEXT_GAP, 0)
-            end
-        end
+        SkinGroupButton(S, button, button.icon, button.name)
         index = index + 1
         button = groupFinder['groupButton' .. index]
     end
@@ -837,6 +846,24 @@ Skinning:RegisterSkin(nil, 'GroupFinder', function(S)
     -- LFGInvitePopup_Update re-textures its role boxes on every invite, undoing the skin.
     hooksecurefunc('SetCheckButtonIsRadio', ReapplyCheckBox)
 end)
+
+-- Season notices --
+
+-- Its parchment colors are black and dark red, unreadable on our panel
+---@param text FontString
+local function LightenNoticeText(text)
+    Skinning:HandleOutlineFont(text)
+    text:SetTextColor(1, 1, 1)
+end
+
+---@param notice ChallengesFrame_SeasonChangeNoticeFrame|PVPSeasonChangesNoticeTemplate
+local function SkinSeasonNotice(S, notice)
+    notice:NCStripTextures('Keyed')
+    S:CreatePanelBackdrop(notice, nil, nil, true)
+    S:HandleButton(notice.Leave)
+    S:HandleOutlineFont(notice.NewSeason)
+    notice.NewSeason:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+end
 
 -- Mythic+ tab --
 
@@ -1001,18 +1028,10 @@ Skinning:RegisterSkin('Blizzard_ChallengesUI', 'GroupFinder', function(S)
     SkinAffixes(S, weeklyFrame.Child, WEEKLY_AFFIX_SIZE)
 
     local notice = frame.SeasonChangeNoticeFrame
-    notice:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(notice, nil, nil, true)
-    S:HandleButton(notice.Leave)
-    S:HandleOutlineFont(notice.NewSeason)
-    S:HandleOutlineFont(notice.SeasonDescription)
-    S:HandleOutlineFont(notice.SeasonDescription2)
-    S:HandleOutlineFont(notice.SeasonDescription3)
-    -- Its parchment colors are black and dark red, unreadable on our panel
-    notice.NewSeason:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
-    notice.SeasonDescription:SetTextColor(1, 1, 1)
-    notice.SeasonDescription2:SetTextColor(1, 1, 1)
-    notice.SeasonDescription3:SetTextColor(1, 1, 1)
+    SkinSeasonNotice(S, notice)
+    LightenNoticeText(notice.SeasonDescription)
+    LightenNoticeText(notice.SeasonDescription2)
+    LightenNoticeText(notice.SeasonDescription3)
 
     local keystone = _G.ChallengesKeystoneFrame
     S:CreatePanelBackdrop(keystone)
@@ -1028,4 +1047,212 @@ Skinning:RegisterSkin('Blizzard_ChallengesUI', 'GroupFinder', function(S)
         keyFrame.SlotBG:Hide()
         keyFrame.Divider:Hide()
     end)
+end)
+
+-- PvP tab --
+
+local ROLE_CHECK_OFFSET = -4
+local CONQUEST_REWARD_GAP = 4
+local REWARD_BADGE_SIZE = 16
+
+local selectedCategoryIndex
+
+local function UpdateCategoryLabels()
+    for index, button in ipairs(_G.PVPQueueFrame.CategoryButtons) do
+        PaintGroupLabel(button, button.Name, index == selectedCategoryIndex)
+    end
+end
+
+---@param index number
+local function OnCategorySelected(index)
+    selectedCategoryIndex = index
+    UpdateCategoryLabels()
+end
+
+-- Every round icon here, squared and without its ring
+---@param icon Texture
+---@param checkMark Texture? Kept, it marks an earned reward
+local function SkinRoundIcon(S, icon, checkMark)
+    S:RemoveIconMasks(icon)
+
+    icon.ncNoStrip = true
+    if checkMark then
+        checkMark.ncNoStrip = true
+    end
+    icon:GetParent():NCStripTextures()
+
+    S:HandleIcon(icon, true)
+end
+
+-- The fill's atlas is set on every update, by season, week or cap
+---@param bar PVPConquestBarTemplate
+local function PaintConquestBar(bar)
+    bar:SetStatusBarTexture(NRSKNUI.Media.Statusbars.NorskenUI)
+
+    -- The atlas leaves its crop and tiling behind
+    local fill = bar:GetStatusBarTexture()
+    fill:SetTexCoord(0, 1, 0, 1)
+    fill:SetHorizTile(false)
+    bar:SetStatusBarColor(Skinning:GetAccentColor())
+end
+
+---@param panel HonorFrame|ConquestFrame|TrainingGroundsFrame
+---@param joinButton Button
+local function SkinQueuePanel(S, panel, joinButton)
+    panel.Inset:NCStripTextures('Keyed')
+    S:HandleButton(joinButton)
+
+    for _, roleIcon in ipairs(panel.RoleList.RoleIcons) do
+        SkinRoleButton(S, roleIcon)
+        -- Hung past the icon, it's small enough for the box to cover half of it
+        roleIcon.checkButton:NCSetPoint('BOTTOMLEFT', roleIcon, 'BOTTOMLEFT', ROLE_CHECK_OFFSET, 0)
+    end
+
+    local bar = panel.ConquestBar
+    S:HandleStatusBar(bar)
+    hooksecurefunc(bar, 'Update', PaintConquestBar)
+
+    -- Its ring overlapped the bar's end
+    local reward = bar.Reward
+    SkinRoundIcon(S, reward.Icon, reward.CheckMark)
+    reward:ClearAllPoints()
+    reward:NCSetPoint('LEFT', bar, 'RIGHT', CONQUEST_REWARD_GAP, 0)
+end
+
+-- Cleared in place, as the rows and shadows hang off the art
+---@param art Texture
+---@param shadow Frame
+local function ClearPanelArt(art, shadow)
+    art:NCStripTextures('ClearHide')
+    shadow:NCStripTextures()
+end
+
+---@param row Button
+---@param selected Texture Blizzard only shows and hides it
+local function SkinQueueRow(S, row, selected)
+    row:NCStripTextures()
+    local backdrop = S:CreatePanelBackdrop(row, nil, nil, true)
+    S:AddHighlight(row)
+    S:HandleSelectedRow(selected, backdrop)
+end
+
+---@param row PVPCasualStandardButtonTemplate|PVPRatedActivityButtonTemplate
+local function SkinActivityRow(S, row)
+    SkinQueueRow(S, row, row.SelectedTexture)
+
+    local reward = row.Reward
+    SkinRoundIcon(S, reward.Icon)
+
+    -- The bonus badges share the icon's top right corner, only one shows at a time
+    for _, badge in ipairs({ reward.EnlistmentBonus, reward.RoleShortageBonus }) do
+        SkinRoundIcon(S, badge.Icon)
+        badge:NCSetSize(REWARD_BADGE_SIZE, REWARD_BADGE_SIZE)
+        badge:ClearAllPoints()
+        badge:NCSetPoint('CENTER', reward.Icon, 'TOPRIGHT', 0, 0)
+        badge.Icon:ClearAllPoints()
+        badge.Icon:SetAllPoints(badge)
+    end
+end
+
+---@param row PVPInstanceListEntryButtonTemplate
+local function SkinInstanceRow(row)
+    if row.NUISkinned then return end
+    row.NUISkinned = true
+
+    -- Already showing its battleground by the time the list hands the row out
+    row.Icon.ncNoStrip = true
+    SkinQueueRow(Skinning, row, row.SelectedTexture)
+    Skinning:HandleIcon(row.Icon, true)
+end
+
+---@param S SkinningModule
+local function SkinHonorInset(S)
+    local inset = _G.PVPQueueFrame.HonorInset
+    inset:NCStripTextures('Keyed')
+    -- Its atlas is set again on every tab
+    inset.Background:NCStripTextures('ClearHide')
+
+    local reward = inset.RatedPanel.SeasonRewardFrame
+    SkinRoundIcon(S, reward.Icon, reward.CheckMark)
+    S:HandleButton(inset.PlunderstormPanel.PlunderstoreButton)
+end
+
+---@param S SkinningModule
+local function SkinSeasonPopup(S)
+    local popup = _G.PVPQueueFrame.NewSeasonPopup
+    SkinSeasonNotice(S, popup)
+    SkinRoundIcon(S, popup.SeasonRewardFrame.Icon, popup.SeasonRewardFrame.CheckMark)
+    LightenNoticeText(popup.SeasonDescriptionHeader)
+    LightenNoticeText(popup.SeasonRewardText)
+
+    -- Its other lines are made as a season needs them
+    popup:HookScript('OnShow', function(self)
+        for _, text in ipairs(self.SeasonDescriptions) do
+            LightenNoticeText(text)
+        end
+    end)
+end
+
+Skinning:RegisterSkin('Blizzard_PVPUI', 'GroupFinder', function(S)
+    local queue = _G.PVPQueueFrame
+
+    for _, button in ipairs(queue.CategoryButtons) do
+        SkinGroupButton(S, button, button.Icon, button.Name)
+    end
+
+    queue.NUIUpdateSkinColors = UpdateCategoryLabels
+    S:RegisterSkinned(queue)
+
+    UpdateCategoryLabels()
+    hooksecurefunc('PVPQueueFrame_SelectButton', OnCategorySelected)
+    hooksecurefunc('PVPQueueFrame_SetCategoryButtonState', UpdateCategoryLabels)
+
+    -- Quick Match
+    local honor = _G.HonorFrame
+    local bonus = honor.BonusFrame
+    SkinQueuePanel(S, honor, honor.QueueButton)
+    S:HandleDropdownButton(honor.TypeDropdown)
+    ClearPanelArt(bonus.WorldBattlesTexture, bonus.ShadowOverlay)
+    SkinActivityRow(S, bonus.RandomBGButton)
+    SkinActivityRow(S, bonus.RandomEpicBGButton)
+    SkinActivityRow(S, bonus.Arena1Button)
+    SkinActivityRow(S, bonus.BrawlButton)
+    SkinActivityRow(S, bonus.BrawlButton2)
+    S:HookScrollBoxChildren(honor.SpecificScrollBox, SkinInstanceRow)
+    S:HandleTrimScrollBar(honor.SpecificScrollBar)
+
+    -- Rated
+    local conquest = _G.ConquestFrame
+    SkinQueuePanel(S, conquest, conquest.JoinButton)
+    ClearPanelArt(conquest.RatedBGTexture, conquest.ShadowOverlay)
+    SkinActivityRow(S, conquest.RatedSoloShuffle)
+    SkinActivityRow(S, conquest.RatedBGBlitz)
+    SkinActivityRow(S, conquest.Arena2v2)
+    SkinActivityRow(S, conquest.Arena3v3)
+    SkinActivityRow(S, conquest.RatedBG)
+    for _, message in ipairs({ conquest.NoSeason, conquest.Disabled }) do
+        message:NCStripTextures()
+        S:CreatePanelBackdrop(message, nil, nil, true)
+    end
+
+    -- Training Grounds
+    local training = _G.TrainingGroundsFrame
+    local trainingBonus = training.BonusTrainingGroundList
+    local trainingList = training.SpecificTrainingGroundList
+    SkinQueuePanel(S, training, training.QueueButton)
+    S:HandleDropdownButton(training.TypeDropdown)
+    ClearPanelArt(trainingBonus.WorldBattlesTexture, trainingBonus.ShadowOverlay)
+    for _, row in ipairs(trainingBonus.BonusTrainingGroundButtons) do
+        SkinActivityRow(S, row)
+    end
+    S:HookScrollBoxChildren(trainingList.ScrollBox, SkinInstanceRow)
+    S:HandleTrimScrollBar(trainingList.ScrollBar)
+
+    -- Plunderstorm, its art stays as it's drawn for the event
+    local plunderstorm = _G.PlunderstormFrame
+    plunderstorm.Inset:NCStripTextures('Keyed')
+    S:HandleButton(plunderstorm.StartQueue)
+
+    SkinHonorInset(S)
+    SkinSeasonPopup(S)
 end)
