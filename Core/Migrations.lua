@@ -46,6 +46,22 @@ local function RunLoadCombatMigration(db)
     db.global.LoadCombatMoved = true
 end
 
+---@param db NRSKNUI.DBObject
+local function RunLoadSpellsMigration(db)
+    if db.global.LoadSpellsText then return end
+
+    NRSKNUI.LoadConditions:MoveSpellsToText(db.sv)
+    db.global.LoadSpellsText = true
+end
+
+---@param db NRSKNUI.DBObject
+local function RunIconZoomMigration(db)
+    if db.global.IconZoomToggled then return end
+
+    NRSKNUI:UpgradeIconZoom(db.sv)
+    db.global.IconZoomToggled = true
+end
+
 ---Point every Select Frame still on the unit frames' old CDM anchor at NorskenCore's
 ---@param saved table
 function NRSKNUI:RenameCDMAnchor(saved)
@@ -294,5 +310,7 @@ function NRSKNUI:UpgradeSavedProfiles(db)
     RunProfileScopeMigration(db)
     RunLoadEnableMigration(db)
     RunLoadCombatMigration(db)
+    RunLoadSpellsMigration(db)
+    RunIconZoomMigration(db)
     RunCDMAnchorRename(db)
 end

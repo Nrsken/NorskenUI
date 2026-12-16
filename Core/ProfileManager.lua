@@ -1194,7 +1194,7 @@ function ProfileManager:ExportProfile(profileName, includeShared)
 
     -- Create export package with metadata
     local exportData = {
-        _v = 6,           -- Version
+        _v = 7,           -- Version
         _n = profileName, -- Original profile name
         _t = time(),      -- Timestamp
         d = profileData   -- Profile data
@@ -1289,13 +1289,17 @@ function ProfileManager:ImportProfile(importString, targetName, activate, applyS
         return false, decodeError
     end
 
-    -- older strings still carry the load conditions Enable toggle and the Combat pair
+    -- Older strings carry old load conditions or an icon zoom without its Use Global toggle
     local version = exportData._v or 0
     if version < 3 then
         NRSKNUI.LoadConditions:DropEnableToggle(exportData.d)
     end
     if version < 4 then
         NRSKNUI.LoadConditions:MoveCombatToState(exportData.d)
+    end
+    if version < 7 then
+        NRSKNUI.LoadConditions:MoveSpellsToText(exportData.d)
+        NRSKNUI:UpgradeIconZoom(exportData.d)
     end
     local shared = SharedBlock(exportData.d)
     local fontWasOff = version < 6 and shared and shared.globalMedia and shared.globalMedia.profileFont
