@@ -11,10 +11,9 @@
 ---@field Defaults NRSKNUI.DBProfile.UnitFrames
 ---@field db NRSKNUI.DBProfile.UnitFrames
 ---@field SoloUnits string[]
----@field BossUnits string[]
+---@field Chains table<string, UnitFramesChain> boss and arena, by config key
 ---@field GroupUnits string[]
 ---@field Units string[]
----@field MAX_BOSS_FRAMES number
 ---@field GROUP_SIZE number
 ---@field GroupConfigs table<string, boolean>
 ---@field UnitLabels table<string, string>
@@ -31,6 +30,13 @@
 ---@field PreviewTick number Advances while a preview runs, read by tags that rotate a placeholder
 ---@field GUIAttachOptions table[] the shared Attach To dropdown options, set in GUI-UFAuraIndicators.lua
 ---@field GUIGroupSearch string[] search terms for the group section, set in GUI-UFGroups.lua
+
+-- Units drawn as one chain, its first frame carrying the position the rest follow
+---@class UnitFramesChain
+---@field units string[] its unit tokens in order
+---@field previewCount number how many of them the preview shows
+---@field label string the chain's name, for its mover and its settings card
+---@field unitLabel string one frame's name, formatted with its index
 
 ---@class AuctionHouseFilterModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class VendorModule : NorskenCore.ModuleBase, AceEvent-3.0

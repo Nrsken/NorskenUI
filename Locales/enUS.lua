@@ -39,6 +39,7 @@ L['Bars'] = true
 -- NRSKNUI.FontOutlines
 L['Focus'] = true
 L['Boss'] = true
+L['Arena'] = true
 L['Ready Check'] = true
 L['Blizzard'] = true
 

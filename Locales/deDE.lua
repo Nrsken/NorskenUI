@@ -39,6 +39,7 @@ L['Bars'] = "Balken"
 -- NRSKNUI.FontOutlines
 L['Focus'] = "Fokus"
 L['Boss'] = "Boss"
+L['Arena'] = "Arena"
 L['Ready Check'] = "Bereitschaftscheck"
 L['Blizzard'] = "Blizzard"
 

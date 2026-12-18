@@ -98,7 +98,8 @@ end
 ---@param unit string the live unit the frame renders while previewing
 ---@param label string text drawn over the frame while previewing
 function Preview:Register(group, frame, unit, label)
-    local entries = GetGroup(group).entries
+    local state = GetGroup(group)
+    local entries = state.entries
 
     for _, entry in ipairs(entries) do
         if entry.frame == frame then
@@ -107,10 +108,16 @@ function Preview:Register(group, frame, unit, label)
         end
     end
 
-    entries[#entries + 1] = { frame = frame, unit = unit, label = label }
+    local entry = { frame = frame, unit = unit, label = label }
+    entries[#entries + 1] = entry
 
-    -- Position in the group, read by elements that vary their preview per frame.
+    -- Position in the group, read by elements that vary their preview per frame
     frame.nuiPreviewIndex = #entries
+
+    -- A chain turned on while its page previews joins the preview straight away
+    if state.active then
+        ApplyFrame(entry)
+    end
 end
 
 ---@param group string
@@ -578,6 +585,8 @@ end
 UF.previewScoped = true
 -- the General page has no anchor to find the module through, and its Dispel tab previews
 UF.previewPages = 'unitFramesGeneral'
+-- Like the solo units, boss, arena and party don't preview on the home page
+UF.previewSkipsHome = true
 
 ---Show a preview for a page. The page is responsible for calling Release when it closes or switches away.
 ---Raid tiers sit out the everything view and only preview from their own page.
@@ -588,8 +597,10 @@ function UF:ShowPreview(pageId, showAll, group)
     SetAnchorLayout(NRSKNUI.Anchors:IsActive())
 
     if showAll then
-        if not group or group == UF.ShowGroup('boss') then
-            Preview:Request('boss')
+        for key in pairs(UF.Chains) do
+            if not group or group == UF.ShowGroup(key) then
+                Preview:Request(key)
+            end
         end
         for key in pairs(UF.GroupConfigs) do
             if UF.GroupCounts[key] == 1 and (not group or group == UF.ShowGroup(key)) then

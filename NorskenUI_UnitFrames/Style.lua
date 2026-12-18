@@ -28,6 +28,9 @@ function UF:BuildStyle(frame, unit)
     self:ConstructElement('Dispel', frame, base)
     self:ConstructElement('Range', frame, base)
     self:ConstructElement('Power', frame, base)
+    self:ConstructElement('ArenaSpec', frame, base)
+    self:ConstructElement('ArenaTrinket', frame, base)
+    self:ConstructElement('ArenaDR', frame, base)
     -- Group units are deliberately castbar-free.
     if not NO_POWER[base] and not frame.nuiGroupChild then
         self:ConstructElement('Castbar', frame, base)

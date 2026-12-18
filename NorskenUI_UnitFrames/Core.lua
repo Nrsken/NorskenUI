@@ -18,14 +18,15 @@ local Anchors = NRSKNUI.Anchors
 local L = NRSKNUI.Libs.AL
 local Apply = NRSKNUI.Enum.Apply
 
-local upper = string.upper
-local format = string.format
-local pairs = pairs
-local ipairs = ipairs
-local CreateFrame = CreateFrame
-local RegisterUnitWatch = RegisterUnitWatch
-local UnregisterUnitWatch = UnregisterUnitWatch
 local UnregisterStateDriver = UnregisterStateDriver
+local UnregisterUnitWatch = UnregisterUnitWatch
+local RegisterUnitWatch = RegisterUnitWatch
+local CreateFrame = CreateFrame
+local format = string.format
+local upper = string.upper
+local ipairs = ipairs
+local pairs = pairs
+local error = error
 
 UF.Elements = UF.Elements or {} -- name -> { Construct, Configure }, populated by element files.
 
@@ -143,64 +144,68 @@ function UF:ApplyElementStates(frame, unit, uDB)
     end
 end
 
--- Anchor pair and offset sign each growth direction chains a boss frame off its predecessor with.
-local BOSS_GROWTH = {
-    UP    = { from = 'BOTTOMLEFT', to = 'TOPLEFT', x = 0, y = 1 },
-    DOWN  = { from = 'TOPLEFT', to = 'BOTTOMLEFT', x = 0, y = -1 },
-    LEFT  = { from = 'TOPRIGHT', to = 'TOPLEFT', x = -1, y = 0 },
+-- Anchor pair and offset sign a frame chains off its predecessor with, by growth direction
+local CHAIN_GROWTH = {
+    UP = { from = 'BOTTOMLEFT', to = 'TOPLEFT', x = 0, y = 1 },
+    DOWN = { from = 'TOPLEFT', to = 'BOTTOMLEFT', x = 0, y = -1 },
+    LEFT = { from = 'TOPRIGHT', to = 'TOPLEFT', x = -1, y = 0 },
     RIGHT = { from = 'TOPLEFT', to = 'TOPRIGHT', x = 1, y = 0 },
 }
 
--- Corner of boss1 the chain grows away from, and the axis it grows along.
-local BOSS_SPAN = {
-    UP    = { point = 'BOTTOMLEFT', vertical = true },
-    DOWN  = { point = 'TOPLEFT', vertical = true },
-    LEFT  = { point = 'TOPRIGHT', vertical = false },
+-- Corner of the first frame a chain grows away from and the axis it grows along
+local CHAIN_SPAN = {
+    UP = { point = 'BOTTOMLEFT', vertical = true },
+    DOWN = { point = 'TOPLEFT', vertical = true },
+    LEFT = { point = 'TOPRIGHT', vertical = false },
     RIGHT = { point = 'TOPLEFT', vertical = false },
 }
 
----The frame the boss anchor overlay covers. Only boss1 carries the group's position, so it is the one
----that gets dragged, but the overlay should be grabbable across the whole chain. Anchored to boss1 so
----it tracks a live drag rather than snapping into place at the end of one.
+local chainSpans = {} ---@type table<string, Frame>
+
+---What a chain's mover covers, the whole chain, so it can be grabbed anywhere
+---@param key string chain key
 ---@return Frame
-function UF:GetBossSpan()
-    if not self.bossSpan then
-        self.bossSpan = CreateFrame('Frame', nil, UIParent)
+function UF:GetChainSpan(key)
+    local span = chainSpans[key]
+    if not span then
+        span = CreateFrame('Frame', nil, UIParent)
+        chainSpans[key] = span
     end
-    return self.bossSpan
+    return span
 end
 
----Size the span to the footprint of every boss frame, whether or not that boss exists right now.
-function UF:UpdateBossSpan()
-    local first = UF.frames.boss1
+---Size the span to the whole chain, whether or not its units exist now
+---@param key string chain key
+function UF:UpdateChainSpan(key)
+    local units = UF.Chains[key].units
+    local first = UF.frames[units[1]]
     if not first then return end
 
-    local uDB = UF.GetUnitDB('boss1')
-    local growth = BOSS_SPAN[uDB.GrowthDirection] or BOSS_SPAN.DOWN
-    local count = #UF.BossUnits
+    local uDB = UF.GetUnitDB(key)
+    local growth = CHAIN_SPAN[uDB.GrowthDirection] or CHAIN_SPAN.DOWN
+    local count = #units
     local size = growth.vertical and uDB.Height or uDB.Width
     local extent = count * size + (count - 1) * (uDB.Spacing or 0)
 
-    local span = self:GetBossSpan()
+    local span = self:GetChainSpan(key)
     span:ClearAllPoints()
     span:SetPoint(growth.point, first, growth.point, 0, 0)
     span:SetSize(growth.vertical and uDB.Width or extent, growth.vertical and extent or uDB.Height)
 end
 
----Position one frame. Every unit reads its own position out of the DB, except boss frames past the
----first, which chain off their predecessor so the whole group moves with the one mover on boss1.
+---Place one frame from the DB. A chain frame past the first follows its predecessor instead
 ---@param frame oUF.UnitFrame
 ---@param unit string
 ---@param uDB table
 function UF:ApplyUnitPosition(frame, unit, uDB)
-    local index = UF.BossIndex(unit)
-    local previous = index and index > 1 and UF.frames['boss' .. (index - 1)]
+    local key, index = UF.ChainIndex(unit)
+    local previous = index and index > 1 and UF.frames[key .. (index - 1)]
     if not previous then
         frame:NCApplyPosition(uDB)
         return
     end
 
-    local growth = BOSS_GROWTH[uDB.GrowthDirection] or BOSS_GROWTH.DOWN
+    local growth = CHAIN_GROWTH[uDB.GrowthDirection] or CHAIN_GROWTH.DOWN
     local spacing = uDB.Spacing or 0
 
     frame:ClearAllPoints()
@@ -217,7 +222,9 @@ function UF:ApplyFrameVisibility(frame, unit, uDB)
 
     self:ApplyElementStates(frame, unit, uDB)
     if not frame.nuiPreviewUnit and not frame.nuiGroupChild then
-        if uDB.Enabled then
+        if uDB.Enabled and frame.nuiApplyVisibility then
+            frame.nuiApplyVisibility(frame)
+        elseif uDB.Enabled then
             RegisterUnitWatch(frame)
         else
             UnregisterUnitWatch(frame)
@@ -319,40 +326,48 @@ function UF:SpawnUnit(unit, opts)
         RegisterUnitWatch(frame)
     end
 
-    -- oUF:Spawn registers the unit watch itself, so disabled units back it out here. A previewing
-    -- frame owns its own visibility until the preview is stopped.
-    if not frame.nuiPreviewUnit and not UF.GetUnitDB(unit).Enabled then
-        UnregisterUnitWatch(frame)
-        frame:Hide()
-    end
+    -- oUF:Spawn registers the unit watch after the style ran, so visibility is settled again
+    self:ApplyFrameVisibility(frame, unit, UF.GetUnitDB(unit))
 
     return frame
 end
 
--- Spawn units and register them with anchors.
+---Spawn a chain only once it's on, as spawning takes Blizzard's own frames for its units
+---@param key string chain key
+function UF:SpawnChain(key)
+    local chain = UF.Chains[key]
+    if UF.frames[chain.units[1]] or not UF.GetUnitDB(key).Enabled then return end
+
+    oUF:SetActiveStyle(self.styleName)
+    -- Each anchors to the one before, so they spawn in order and only the first gets a mover
+    for index, unit in ipairs(chain.units) do
+        local frame = self:SpawnUnit(unit, {
+            skipAnchor = index > 1,
+            displayName = chain.label,
+            overlayFrame = index == 1 and self:GetChainSpan(key) or nil,
+        })
+        if index <= chain.previewCount then
+            UF.Preview:Register(key, frame, 'player', format(chain.unitLabel, index))
+        end
+    end
+    self:UpdateChainSpan(key)
+end
+
+-- Spawn units and register them with anchors
 function UF:SpawnUnits()
     oUF:SetActiveStyle(self.styleName)
 
     for _, unit in ipairs(UF.SoloUnits) do
         local frame = self:SpawnUnit(unit)
-        -- shown as the player while its page is open, so its previews have a frame to draw on
+        -- Shown as the player while its page is open, so its previews have a frame to draw on
         if unit ~= 'player' then
             UF.Preview:Register(unit, frame, 'player', UF.UnitLabels[unit])
         end
     end
 
-    -- Boss frames chain off boss1, so only boss1 gets a mover. They spawn in order because every
-    -- frame anchors to the one before it.
-    for index, unit in ipairs(UF.BossUnits) do
-        local frame = self:SpawnUnit(unit, {
-            skipAnchor = index > 1,
-            displayName = L['Boss Frames'],
-            overlayFrame = index == 1 and self:GetBossSpan() or nil,
-        })
-        UF.Preview:Register('boss', frame, 'player', format('%s %d', L['Boss'], index))
+    for key in pairs(UF.Chains) do
+        self:SpawnChain(key)
     end
-
-    self:UpdateBossSpan()
     self:SpawnGroups()
 end
 
@@ -398,8 +413,10 @@ function UF:OnEnable()
         [L['Focus Target']] = "NUF_FocusTarget",
         [L['Target of Target']] = "NUF_TargetTarget",
     }
-    for index = 1, UF.MAX_BOSS_FRAMES do
-        self.NRSKNUFAnchors[format(L['Boss %d'], index)] = 'NUF_Boss' .. index
+    for _, chain in pairs(UF.Chains) do
+        for index, unit in ipairs(chain.units) do
+            self.NRSKNUFAnchors[format(chain.unitLabel, index)] = GlobalName(unit)
+        end
     end
     if SCMAPI and SCMAPI.RegisterAnchorParents then
         SCMAPI.RegisterAnchorParents("NorskenUI", self.NRSKNUFAnchors)
@@ -439,7 +456,7 @@ function UF:OnEnable()
     self:HideBlizzardRaidFrames()
 end
 
----@alias UF.ElementName 'Health'|'Power'|'Castbar'|'Tags'|'Indicators'|'Auras'|'AuraIndicators'|'Dispel'|'Range'
+---@alias UF.ElementName 'Health'|'Power'|'Castbar'|'Tags'|'Indicators'|'Auras'|'AuraIndicators'|'Dispel'|'Range'|'ArenaSpec'|'ArenaTrinket'|'ArenaDR'
 ---@alias UF.AuraKind 'Buffs'|'Debuffs'|'Defensives'
 
 -- the parts that redraw an element's aura buttons; the rest only place and re-point them
@@ -501,9 +518,17 @@ function UF:ApplySettings(part, configKey, element, key)
                 end
             end
         end
-        -- boss size, spacing and growth all move the chain's footprint
-        if part ~= Apply.Visibility and (not configKey or configKey == 'boss') then
-            self:UpdateBossSpan()
+        for chainKey in pairs(UF.Chains) do
+            if not configKey or configKey == chainKey then
+                -- Turning a chain on spawns it, as does a profile that has it on
+                if part == Apply.Visibility or part == Apply.All then
+                    self:SpawnChain(chainKey)
+                end
+                -- Size, spacing and growth all move the chain's footprint
+                if part ~= Apply.Visibility then
+                    self:UpdateChainSpan(chainKey)
+                end
+            end
         end
     end)
 end

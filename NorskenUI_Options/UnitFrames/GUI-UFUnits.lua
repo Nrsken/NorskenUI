@@ -168,6 +168,10 @@ local function BuildFrameSection(page, uDB, unit)
             uDB.Enabled = checked
             UF:ApplySettings(Apply.Visibility, unit)
             page:Refresh()
+            local chain = UF.Chains[unit]
+            if not checked and chain and UF.frames[chain.units[1]] then
+                NRSKNUI.GUI:ReloadPrompt(L["Blizzard's own frames for these units only come back after a reload."])
+            end
         end,
     })
 
@@ -206,14 +210,15 @@ local function BuildFrameSection(page, uDB, unit)
         onChangeCallback = function() UF:ApplySettings(Apply.Position, unit) end,
     }, 'unitOn')
 
-    if unit ~= 'boss' then return end
+    local chain = UF.Chains[unit]
+    if not chain then return end
 
-    -- Card 4: Boss chain. Position above only moves boss1, the rest follow these two settings.
-    local chainCard = page:Card(L['Boss Frames'], 'unitOn')
+    -- Card 4: the chain. Position above only moves its first frame, the rest follow these two settings
+    local chainCard = page:Card(chain.label, 'unitOn')
     local chainRow = chainCard:Row(rowHL, 0)
     chainRow:Slider(L['Spacing'], {
         width = 0.5,
-        tooltip = L['Gap between each boss frame and the one before it.'],
+        tooltip = L['Gap between each frame and the one before it.'],
         min = 0,
         max = 200,
         step = 1,
@@ -225,7 +230,7 @@ local function BuildFrameSection(page, uDB, unit)
     })
     chainRow:Dropdown(L['Growth Direction'], {
         width = 0.5,
-        tooltip = L['Which way the chain grows away from the first boss frame.'],
+        tooltip = L['Which way the chain grows away from its first frame.'],
         options = GrowthOptions,
         value = uDB.GrowthDirection,
         callback = function(key)
@@ -1063,7 +1068,104 @@ local function BuildIndicatorsSection(page, uDB, unit, selected)
     AddPositionRows(card, iDB, { 'indicatorOn' }, Update)
 end
 
--- Exposed for GUI-UFPages.lua, which assembles the per-unit pages.
+-- The border colors, as the game only tells a running DR from an immune target
+---@param page table
+---@param card table
+---@param aDB table the DR block
+---@param Update fun(part: NorskenCore.Apply)
+local function ArenaDRRows(page, card, aDB, Update)
+    page:SetCondition('ArenaDRColorOn', function() return aDB.Enabled and aDB.ColorBorder end)
+
+    card:Row(rowH):Checkbox(L['Show Immune Icon'], {
+        width = 1,
+        conditions = { 'ArenaDROn' },
+        value = aDB.ShowImmuneIcon,
+        tooltip = L["Blizzard's shield on a DR the target is immune to."],
+        callback = function(checked)
+            aDB.ShowImmuneIcon = checked
+            Update(Apply.Look)
+        end,
+    })
+    card:Row(rowH):Checkbox(L['Color Border by State'], {
+        width = 1,
+        conditions = { 'ArenaDROn' },
+        value = aDB.ColorBorder,
+        tooltip = L['The game only tells a running DR from an immune target, not its stage.'],
+        callback = function(checked)
+            aDB.ColorBorder = checked
+            Update(Apply.Color)
+            page:Refresh()
+        end,
+    })
+    local colorRow = card:Row(rowH)
+    colorRow:ColorPicker(L['Running'], {
+        width = 0.5,
+        conditions = { 'ArenaDRColorOn' },
+        value = aDB.RunningColor,
+        callback = function(r, g, b, a)
+            aDB.RunningColor = { r, g, b, a }
+            Update(Apply.Color)
+        end,
+    })
+    colorRow:ColorPicker(L['Immune'], {
+        width = 0.5,
+        conditions = { 'ArenaDRColorOn' },
+        value = aDB.ImmuneColor,
+        callback = function(r, g, b, a)
+            aDB.ImmuneColor = { r, g, b, a }
+            Update(Apply.Color)
+        end,
+    })
+end
+
+-- The arena spec, trinket and DR share one shape, an icon placed on the frame
+---@param dbKey string
+---@param element UF.ElementName
+---@param label string
+---@param extra? fun(page: table, card: table, aDB: table, Update: function) rows of its own
+---@return fun(page: table, uDB: table, unit: string)
+local function ArenaIconSection(dbKey, element, label, extra)
+    return function(page, uDB, unit)
+        local aDB = uDB[dbKey]
+        local condition = element .. 'On'
+        local function Update(part) UF:ApplySettings(part, unit, element) end
+        page:SetCondition(condition, function() return aDB.Enabled end)
+
+        local card = page:Card(label, 'unitOn')
+        card:Row(rowH):Checkbox(L['Enable'], {
+            width = 1,
+            value = aDB.Enabled,
+            callback = function(checked)
+                aDB.Enabled = checked
+                Update(Apply.Visibility)
+                page:Refresh()
+            end,
+        })
+
+        card:Separator()
+
+        card:Row(rowH):Slider(L['Size'], {
+            width = 1,
+            conditions = { condition },
+            min = 8,
+            max = 64,
+            step = 1,
+            value = aDB.Size,
+            callback = function(val)
+                aDB.Size = val
+                Update(Apply.Layout)
+            end,
+            callbackOnRelease = true,
+        })
+
+        if extra then
+            extra(page, card, aDB, Update)
+        end
+        AddPositionRows(card, aDB, { condition }, Update)
+    end
+end
+
+-- Exposed for GUI-UFPages.lua, which assembles the per-unit pages
 ---@class UF.GUISections
 UF.GUISections = {
     frame = BuildFrameSection,
@@ -1072,6 +1174,9 @@ UF.GUISections = {
     castbar = BuildCastbarSection,
     tags = BuildTagsSection,
     indicators = BuildIndicatorsSection,
+    arenaspec = ArenaIconSection('Spec', 'ArenaSpec', L['Spec']),
+    arenatrinket = ArenaIconSection('Trinket', 'ArenaTrinket', L['Trinket']),
+    arenadr = ArenaIconSection('DR', 'ArenaDR', L['Diminishing Returns'], ArenaDRRows),
 }
 
 ---Sub-tab strips. Their ids are the DB keys the builders index with.

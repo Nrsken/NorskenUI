@@ -21,12 +21,14 @@ local AbbreviateLargeNumbers = AbbreviateLargeNumbers
 local format = string.format
 local select = select
 local issecretvalue = issecretvalue
+local tonumber = tonumber
 
-local WrapString = C_StringUtil.WrapString
+local GetArenaOpponentSpecDisplayInfo = UnitFrameUtil.GetArenaOpponentSpecDisplayInfo
 local TruncateWhenZero = C_StringUtil.TruncateWhenZero
+local WrapString = C_StringUtil.WrapString
 
-local DEAD = DEAD
 local PLAYER_LIST_DELIMITER = PLAYER_LIST_DELIMITER
+local DEAD = DEAD
 
 -- Every value the status tag can return, cycled through while previewing.
 local PREVIEW_STATUSES = { DEAD, L['Ghost'], L['Offline'], L['DND'], L['AFK'], DEAD .. PLAYER_LIST_DELIMITER .. L['AFK'], }
@@ -37,6 +39,7 @@ local POWER_EVENTS_SLOW = 'UNIT_POWER_UPDATE UNIT_MAXPOWER UNIT_DISPLAYPOWER'
 local CONNECTION_EVENTS = 'UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE'
 local NAME_COLOR_EVENTS = 'UNIT_NAME_UPDATE UNIT_FACTION PLAYER_FLAGS_CHANGED ' .. CONNECTION_EVENTS
 local HEALTH_EVENTS = 'UNIT_HEALTH UNIT_MAXHEALTH'
+local ARENA_EVENTS = 'ARENA_PREP_OPPONENT_SPECIALIZATIONS ARENA_OPPONENT_UPDATE PVP_MATCH_STATE_CHANGED'
 
 -- Tag categories for the GUI dropdowns.
 UF.TagOptions = { health = {}, power = {}, name = {}, misc = {}, prefixes = {} }
@@ -235,12 +238,74 @@ UF:RegisterTag('NSRT:nickname', L['NSRT Nickname'], 'name', 'UNIT_NAME_UPDATE', 
 	return returnName
 end)
 
---* Unmodified unit name, smart colored.
-UF:RegisterTag('NUF:name:smartcolor', L['Name (Colored)'], 'name', NAME_COLOR_EVENTS, function(unit)
+---@param unit string
+---@param frame table? oUF Frame
+---@return string|number? markup nil while the unit has no name
+local function SmartName(unit, frame)
 	local name = UnitNameUnmodified(unit)
-	if not name then return '' end
+	if not name then return end
 
-	return Colored(name, SmartColor(unit, _FRAME))
+	return Colored(name, SmartColor(unit, frame))
+end
+
+-- An arena opponent's spec in the warmup, the smart colored name otherwise
+---@param unit string
+---@param frame table? oUF Frame
+---@return string|number? markup nil while a unit outside an arena has no name
+local function ArenaSpecOrName(unit, frame)
+	local index = unit:match('^arena(%d)$')
+	local name = SmartName(unit, frame)
+	-- Next round's opponents exist for a moment in its warmup, so the match state decides
+	if not index or (name and not UF.InArenaWarmup()) then
+		return name
+	end
+
+	local spec = GetArenaOpponentSpecDisplayInfo(tonumber(index)).specName
+	local health = frame and frame.Health
+	if health and health.nuiColorByClass then
+		return spec
+	end
+
+	-- No unit to read a class from before the round, so the spec takes the hostile color
+	return Colored(spec, NRSKNUI.Colors.reaction[2]:GenerateHexColorMarkup())
+end
+
+-- The text with the unit's target after the tag separator, smart colored
+---@param text string|number
+---@param unit string
+---@param frame table? oUF Frame
+---@return string|number
+local function WithTarget(text, unit, frame)
+	local targetUnit = unit .. 'target'
+	local targetName = UnitName(targetUnit)
+	if not targetName then
+		return text
+	end
+
+	return format('%s %s %s', text, UF.TagSeparator, Colored(targetName, SmartColor(targetUnit, frame)))
+end
+
+--* Unmodified unit name, smart colored
+UF:RegisterTag('NUF:name:smartcolor', L['Name (Colored)'], 'name', NAME_COLOR_EVENTS, function(unit)
+	return SmartName(unit, _FRAME) or ''
+end)
+
+-- Rounds change through match states, which carry no unit
+Tags.SharedEvents.PVP_MATCH_STATE_CHANGED = true
+
+--* Unmodified unit name smart colored, an arena opponent's spec in the warmup
+UF:RegisterTag('NUF:name:arenaspec:smartcolor', L['Name or Arena Spec (Colored)'], 'name', NAME_COLOR_EVENTS .. ' ' .. ARENA_EVENTS, function(unit)
+	return ArenaSpecOrName(unit, _FRAME) or ''
+end)
+
+--* An arena opponent's spec in the warmup, its smart colored name and target in the round
+UF:RegisterTag('NUF:name:arenaspec:target:smartcolor', L['Name or Arena Spec + Target (Colored)'], 'name', NAME_COLOR_EVENTS .. ' UNIT_TARGET ' .. ARENA_EVENTS, function(unit)
+	local text = ArenaSpecOrName(unit, _FRAME)
+	if not text then
+		return ''
+	end
+
+	return WithTarget(text, unit, _FRAME)
 end)
 
 --* NSRT Nickname or Unmodified unit name, smart colored
@@ -269,16 +334,12 @@ end)
 
 --* Unmodified unit name with target name appended, separated by a tag separator, smart colored.
 UF:RegisterTag('NUF:name:target:smartcolor', L['Name + Target (Colored)'], 'name', NAME_COLOR_EVENTS .. ' UNIT_TARGET', function(unit)
-	local name = UnitNameUnmodified(unit)
-	if not name then return '' end
+	local name = SmartName(unit, _FRAME)
+	if not name then
+		return ''
+	end
 
-	local coloredName = Colored(name, SmartColor(unit, _FRAME))
-	local targetUnit = unit .. 'target'
-	local targetName = UnitName(targetUnit)
-	if not targetName then return coloredName end
-
-	local coloredTarget = Colored(targetName, SmartColor(targetUnit, _FRAME))
-	return format('%s %s %s', coloredName, UF.TagSeparator, coloredTarget)
+	return WithTarget(name, unit, _FRAME)
 end)
 
 --* Target unit name.

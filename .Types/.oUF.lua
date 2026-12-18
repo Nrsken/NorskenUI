@@ -272,6 +272,13 @@ function nameplates:SetNumAuraContainers(numContainers) end
 ---@field nuiPreviewIndex? number Position in the preview set
 ---@field nuiPreviewLabel? FontString Preview name label
 ---@field nuiIsPreview? boolean Previewing, read by tags that draw a placeholder
+---@field nuiArenaSpec? UnitFramesArenaIcon Arena frames only, the opponent's spec
+---@field nuiArenaTrinket? UnitFramesArenaIcon Arena frames only, the opponent's trinket
+---@field nuiArenaDR? SpellDiminishStatusTrayTemplate Arena frames only, Blizzard's DR tray moved onto ours
+---@field nuiArenaDRPreview? UnitFramesArenaDRPreview Arena frames only, the dummy DR icons of the preview
+---@field nuiApplyVisibility? fun(frame: oUF.UnitFrame) Shows or hides the frame in place of the unit watch, arena frames only
+---@field nuiArenaMissing? boolean Arena frames only, its opponent isn't there and the frame shows the missing look
+---@field nuiMissingAlpha? number The alpha the range fade keeps while the unit is gone, a missing arena opponent mid-match
 --- Activate an element for the given unit frame.
 ---@field EnableElement fun(self: oUF.UnitFrame, name: string, unit?: string)
 --- Deactivate an element for the given unit frame.

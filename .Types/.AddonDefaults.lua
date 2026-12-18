@@ -2503,6 +2503,7 @@
 
 ---@class NRSKNUI.DBProfile.UnitFrames.Units
 ---@field [string] any
+---@field arena NRSKNUI.DBProfile.UnitFrames.Units.arena
 ---@field boss NRSKNUI.DBProfile.UnitFrames.Units.boss
 ---@field focus NRSKNUI.DBProfile.UnitFrames.Units.focus
 ---@field focustarget NRSKNUI.DBProfile.UnitFrames.Units.focustarget
@@ -2515,6 +2516,75 @@
 ---@field raid3 NRSKNUI.DBProfile.UnitFrames.Units.raid3
 ---@field target NRSKNUI.DBProfile.UnitFrames.Units.target
 ---@field targettarget NRSKNUI.DBProfile.UnitFrames.Units.targettarget
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena
+---@field [string] any
+---@field Auras NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras
+---@field Castbar NRSKNUI.DBProfile.UnitFrames.Units.arena.Castbar
+---@field DR NRSKNUI.DBProfile.UnitFrames.Units.arena.DR
+---@field Enabled boolean
+---@field GrowthDirection string
+---@field Height number
+---@field ParentFrame string
+---@field Position NorskenCore.Position
+---@field Power NRSKNUI.DBProfile.UnitFrames.Units.arena.Power
+---@field Spacing number
+---@field Spec NRSKNUI.DBProfile.UnitFrames.Units.arena.Spec
+---@field Tags NRSKNUI.DBProfile.UnitFrames.Units.arena.Tags
+---@field Trinket NRSKNUI.DBProfile.UnitFrames.Units.arena.Trinket
+---@field Width number
+---@field anchorFrameType string
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras
+---@field [string] any
+---@field Buffs NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras.Buffs
+---@field Debuffs NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras.Debuffs
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras.Buffs
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Auras.Debuffs
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Castbar
+---@field [string] any
+---@field Position NorskenCore.Position
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.DR
+---@field [string] any
+---@field ColorBorder boolean
+---@field Enabled boolean
+---@field ImmuneColor table
+---@field Position NorskenCore.Position
+---@field RunningColor table
+---@field ShowImmuneIcon boolean
+---@field Size number
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Power
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Spec
+---@field [string] any
+---@field Enabled boolean
+---@field Position NorskenCore.Position
+---@field Size number
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Tags
+---@field [string] any
+---@field TagOne NRSKNUI.DBProfile.UnitFrames.Units.arena.Tags.TagOne
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Tags.TagOne
+---@field [string] any
+---@field Tag string
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Trinket
+---@field [string] any
+---@field Enabled boolean
+---@field Position NorskenCore.Position
+---@field Size number
 
 ---@class NRSKNUI.DBProfile.UnitFrames.Units.boss
 ---@field [string] any
@@ -3702,6 +3772,7 @@
 ---@field ChatBubbles NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.ChatBubbles
 ---@field CombatFont NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.CombatFont
 ---@field CombatText NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.CombatText
+---@field CooldownNumbers NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.CooldownNumbers
 ---@field ErrorText NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.ErrorText
 ---@field NameFont NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.NameFont
 ---@field Nameplates NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.Nameplates
@@ -3734,6 +3805,11 @@
 ---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.CombatText
 ---@field [string] any
 ---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.CooldownNumbers
+---@field [string] any
+---@field Enabled boolean
+---@field Size number
 
 ---@class NRSKNUI.DBProfile.globalMedia.blizzardFonts.Specials.ErrorText
 ---@field [string] any

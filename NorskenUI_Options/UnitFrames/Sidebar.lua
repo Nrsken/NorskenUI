@@ -24,6 +24,7 @@ GUIFrame:AddSidebarEntry({
         { id = 'unitFrames_pet',          text = L['Pet'] },
         { id = 'unitFrames_pettarget',    text = L['Pet Target'] },
         { id = 'unitFrames_boss',         text = L['Boss'] },
+        { id = 'unitFrames_arena',        text = L['Arena'] },
         { id = 'unitFrames_party',        text = L['Party'] },
         { id = 'unitFrames_raid1',        text = L['Raid 1'] },
         { id = 'unitFrames_raid2',        text = L['Raid 2'] },

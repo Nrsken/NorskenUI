@@ -4,6 +4,7 @@ local NRSKNUI = _G.NorskenUI
 local UF = NRSKNUI:GetModule('UnitFrames')
 
 local CreateFrame = CreateFrame
+local ipairs = ipairs
 
 local Interpolation = Enum.StatusBarInterpolation
 
@@ -91,6 +92,12 @@ UF.Elements.Health = {
         healthBar.nuiHealAbsorb = HealAbsorb
         healthBar.nuiDamageAbsorb = DamageAbsorb
         healthBar.nuiHealingAll = HealingAll
+
+        -- Each starts empty, as a bar with no range yet draws full until its first update
+        for _, bar in ipairs({ healthBackground, HealingAll, HealAbsorb, DamageAbsorb, OverDamageAbsorb }) do
+            bar:SetMinMaxValues(0, 1)
+            bar:SetValue(0)
+        end
 
         -- Mouseover highlight
         local highlightFrame = CreateFrame('Frame', nil, self)
@@ -196,8 +203,11 @@ UF.Elements.Health = {
         local daDB = hDB.DamageAbsorb.UseGlobal and general.DamageAbsorb or hDB.DamageAbsorb
         local hpDB = hDB.HealPrediction.UseGlobal and general.HealPrediction or hDB.HealPrediction
 
+        -- A paused element keeps its bars hidden, oUF shows them again when it resumes
+        local live = not self:IsElementPaused('Health')
+
         healthBar.HealingAll = hpDB.Enabled and HealingAll or nil
-        HealingAll:SetShown(hpDB.Enabled)
+        HealingAll:SetShown(hpDB.Enabled and live)
         HealingAll:SetStatusBarTexture(NRSKNUI:GetStatusbar(hpDB))
         HealingAll:SetStatusBarColor(hpDB.Color[1], hpDB.Color[2], hpDB.Color[3], hpDB.Color[4])
         HealingAll:ClearAllPoints()
@@ -214,13 +224,14 @@ UF.Elements.Health = {
         -- oUF only drives an absorb whose element field is set, so disabling clears it.
         healthBar.HealAbsorb = haDB.Enabled and HealAbsorb or nil
         healthBar.DamageAbsorb = daDB.Enabled and DamageAbsorb or nil
-        HealAbsorb:SetShown(haDB.Enabled)
-        DamageAbsorb:SetShown(daDB.Enabled)
+        HealAbsorb:SetShown(haDB.Enabled and live)
+        DamageAbsorb:SetShown(daDB.Enabled and live)
         OverClip:SetShown(daDB.Enabled)
 
-        -- oUF registers each sub-widget's event on enable only, so a changed set re-enables the element.
+        -- oUF registers sub-widget events on enable only, so a changed set re-enables the element
+        -- A paused one takes the new set on resume, as re-enabling would resume it early
         local subWidgets = (hpDB.Enabled and 1 or 0) + (haDB.Enabled and 2 or 0) + (daDB.Enabled and 4 or 0) + (tlDB.Enabled and 8 or 0)
-        if healthBar.nuiSubWidgets and healthBar.nuiSubWidgets ~= subWidgets and self:IsElementEnabled('Health') then
+        if healthBar.nuiSubWidgets and healthBar.nuiSubWidgets ~= subWidgets and self:IsElementEnabled('Health') and live then
             self:DisableElement('Health')
             self:EnableElement('Health')
         end

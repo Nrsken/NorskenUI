@@ -16,6 +16,9 @@ local SECTIONS = {
     { key = 'health',         text = L['Health'] },
     { key = 'power',          text = L['Power'] },
     { key = 'castbar',        text = L['Castbar'] },
+    { key = 'arenaspec',      text = L['Spec'], arenaOnly = true },
+    { key = 'arenatrinket',   text = L['Trinket'], arenaOnly = true },
+    { key = 'arenadr',        text = L['Diminishing Returns'], arenaOnly = true },
     { key = 'tags',           text = L['Tags'] },
     { key = 'dispel',         text = L['Dispel'] },
     { key = 'indicators',     text = L['Status Icons'] },
@@ -50,8 +53,9 @@ local function SectionItems(unit)
         local skip = UF.NoPower[unit] and (section.key == 'power' or section.key == 'castbar')
         -- Group units are deliberately castbar-free, and only they have a header to configure.
         skip = skip or (isGroup and section.key == 'castbar') or (not isGroup and section.key == 'group')
-        -- Defensives only exist on party and raid frames.
+        -- Defensives only exist on party and raid frames
         skip = skip or (not isGroup and section.key == 'auradefensives')
+        skip = skip or (section.arenaOnly and unit ~= 'arena')
 
         if not skip then
             items[#items + 1] = { key = section.key, text = section.text }
@@ -60,8 +64,9 @@ local function SectionItems(unit)
     return items
 end
 
--- Search terms and their associated section.
-local function SearchTerms()
+-- Search terms and their associated section
+---@param unit string
+local function SearchTerms(unit)
     local terms = {
         { text = L['Frame'],             itemKey = 'frame' },
         { text = L['Width'],             itemKey = 'frame' },
@@ -106,6 +111,12 @@ local function SearchTerms()
         terms[#terms + 1] = { text = term, itemKey = 'group' }
     end
 
+    for _, section in ipairs(SECTIONS) do
+        if section.arenaOnly and unit == 'arena' then
+            terms[#terms + 1] = { text = section.text, itemKey = section.key }
+        end
+    end
+
     return terms
 end
 
@@ -120,7 +131,7 @@ do
         GUI:RegisterPage(UF.GUIPageID(unit), {
             mode = 'tabs',
             noHarvest = true,
-            search = SearchTerms(),
+            search = SearchTerms(unit),
             sidebar = {
                 items = SectionItems(unit),
                 default = 'frame',

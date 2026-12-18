@@ -11,11 +11,22 @@ local pairs = pairs
 local ipairs = ipairs
 local min, max = math.min, math.max
 
-UF.MAX_BOSS_FRAMES = 8
-UF.BossUnits = {}
-for index = 1, UF.MAX_BOSS_FRAMES do
-    UF.BossUnits[index] = 'boss' .. index
+---@param prefix string
+---@param count number
+---@return string[]
+local function NumberedUnits(prefix, count)
+    local units = {}
+    for index = 1, count do
+        units[index] = prefix .. index
+    end
+    return units
 end
+
+-- Arena has the five frames Blizzard's CompactArenaFrame builds and previews a 3v3
+UF.Chains = {
+    boss = { units = NumberedUnits('boss', 8), previewCount = 8, label = L['Boss Frames'], unitLabel = L['Boss %d'] },
+    arena = { units = NumberedUnits('arena', 5), previewCount = 3, label = L['Arena Frames'], unitLabel = L['Arena %d'] },
+}
 
 UF.RaidTiers = { 'raid1', 'raid2', 'raid3' }
 
@@ -42,11 +53,12 @@ for _, unit in ipairs(UF.SoloUnits) do
 end
 
 UF.Units[#UF.Units + 1] = 'boss'
+UF.Units[#UF.Units + 1] = 'arena'
 for _, unit in ipairs(UF.GroupUnits) do
     UF.Units[#UF.Units + 1] = unit
 end
 
-UF.UnitLabels = { player = L['Player'], target = L['Target'], targettarget = L['Target of Target'], focus = L['Focus'], focustarget = L['Focus Target'], pet = L['Pet'], pettarget = L['Pet Target'], boss = L['Boss'], party = L['Party'], raid1 = L['Raid 1'], raid2 = L['Raid 2'], raid3 = L['Raid 3'], }
+UF.UnitLabels = { player = L['Player'], target = L['Target'], targettarget = L['Target of Target'], focus = L['Focus'], focustarget = L['Focus Target'], pet = L['Pet'], pettarget = L['Pet Target'], boss = L['Boss'], arena = L['Arena'], party = L['Party'], raid1 = L['Raid 1'], raid2 = L['Raid 2'], raid3 = L['Raid 3'], }
 UF.NoPower = { targettarget = true, focustarget = true, pettarget = true, }
 UF.GROUP_SIZE = 5
 UF.frames = UF.frames or {}
@@ -204,7 +216,7 @@ end
 ---@return string
 function UF.ShowGroup(unit)
     local key = UF.ConfigKey(unit)
-    if key == 'boss' then
+    if UF.Chains[key] then
         return 'bossArena'
     elseif key == 'party' then
         return 'party'
@@ -290,9 +302,13 @@ function UF:ForEachFrame(fn, configKey)
     end
 end
 
----The 1-based position of a boss unit in the chain, nil for anything else.
+---The chain a unit is in and its 1-based place there, nil for a unit outside every chain
 ---@param unit string
+---@return string? key
 ---@return number? index
-function UF.BossIndex(unit)
-    return tonumber(unit:match('^boss(%d+)$'))
+function UF.ChainIndex(unit)
+    local key, index = unit:match('^(%a+)(%d+)$')
+    if not UF.Chains[key] then return end
+
+    return key, tonumber(index)
 end

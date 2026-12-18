@@ -79,8 +79,7 @@ local function PvPPostUpdate(element, _, status)
     if not status then element:SetAlpha(0) end
 end
 
----oUF's element hands UnitIsUnit straight to SetShown, which errors on the secret it returns on a restricted map
----when the game won't compare the two units; oUF's own unitIsUnit asks first, the same as this.
+---oUF hands UnitIsUnit straight to SetShown, which errors on its secret when the game won't compare the two units
 ---@param frame oUF.UnitFrame
 local function FocusOverride(frame)
     local unit = frame.__unit

@@ -13,6 +13,7 @@ L['Target of Target'] = true
 L['Focus Target'] = true
 L['Pet Target'] = true
 L['Boss Frames'] = true
+L['Arena Frames'] = true
 L['Raid 1'] = true
 L['Raid 2'] = true
 L['Raid 3'] = true
@@ -34,6 +35,8 @@ L['Mana % (Healer, Colored)'] = true
 L['Name (Colored)'] = true
 L['Name + Target'] = true
 L['Name + Target (Colored)'] = true
+L['Name or Arena Spec (Colored)'] = true
+L['Name or Arena Spec + Target (Colored)'] = true
 L['Resting'] = true
 L['Summon'] = true
 L['Resurrect'] = true
@@ -70,3 +73,4 @@ L['Power % (Colored) w/ %'] = true
 
 -- NorskenUI_UnitFrames / Core
 L['Boss %d'] = true
+L['Arena %d'] = true

@@ -179,9 +179,9 @@ function UF.UpdateRangeAlpha(frame, unit)
     local inAlpha = frame.nuiRangeIn or 1
     local outAlpha = frame.nuiRangeOut or 0.6
 
-    -- Player is always in range, dont need to check anything else.
+    -- The player is always in range. A missing unit keeps the faded look it was given
     if not unit or unit == 'player' or not UnitExists(unit) then
-        frame:SetAlpha(inAlpha)
+        frame:SetAlpha(frame.nuiMissingAlpha or inAlpha)
         return
     end
 
@@ -366,6 +366,28 @@ function UF.PostUpdateHealthColor(element, unit)
         local r, g, b = element:GetStatusBarColor()
         local alpha = element.ForegroundAlphaWhenColorByClass or fg[4]
         element:SetStatusBarColor(r, g, b, alpha)
+    else
+        element:SetStatusBarColor(fg[1], fg[2], fg[3], fg[4])
+    end
+end
+
+---The arena warmup power bar, empty as an opponent's power type isn't known before the match
+---@param frame oUF.UnitFrame
+function UF.EmptyPowerPreparation(frame)
+    local power = frame.Power
+    power:SetMinMaxValues(0, 1)
+    power:SetValue(0)
+    power:Show()
+end
+
+---The arena warmup color, oUF's own errors comparing the spec's secret class color
+---@param element oUF.Health
+function UF.ColorHealthPreparation(element)
+    local fg = element.nuiForeground
+    if element.nuiColorByClass then
+        -- The spec is always secret, so class mode takes the hostile reaction color
+        local r, g, b = element.__owner.colors.reaction[2]:GetRGB()
+        element:SetStatusBarColor(r, g, b, element.ForegroundAlphaWhenColorByClass or fg[4])
     else
         element:SetStatusBarColor(fg[1], fg[2], fg[3], fg[4])
     end

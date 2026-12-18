@@ -812,10 +812,64 @@ UF.Defaults = {
             },
             Castbar = {
                 Position = {
-                    AnchorFrom = "TOPLEFT",
-                    AnchorTo = "BOTTOMLEFT",
+                    AnchorFrom = 'TOPLEFT',
+                    AnchorTo = 'BOTTOMLEFT',
                     XOffset = 0,
                     YOffset = -1,
+                },
+            },
+        },
+        arena = {
+            Enabled = true,
+            Auras = {
+                Buffs = { Enabled = false },
+                Debuffs = { Enabled = false },
+            },
+            Spec = {
+                Enabled = true,
+                Size = 50,
+                Position = { AnchorFrom = 'LEFT', AnchorTo = 'RIGHT', XOffset = 1, YOffset = 0 },
+            },
+            Trinket = {
+                Enabled = true,
+                Size = 50,
+                Position = { AnchorFrom = 'RIGHT', AnchorTo = 'LEFT', XOffset = -1, YOffset = 0 },
+            },
+            DR = {
+                Enabled = true,
+                Size = 36,
+                Position = { AnchorFrom = 'RIGHT', AnchorTo = 'LEFT', XOffset = -52, YOffset = 0 },
+                ShowImmuneIcon = true,
+                ColorBorder = true,
+                RunningColor = { 0, 1, 0, 1 },
+                ImmuneColor = { 1, 0, 0, 1 },
+            },
+            Power = {
+                Enabled = false,
+            },
+            Spacing = 26,
+            Width = 220,
+            Height = 50,
+            GrowthDirection = 'UP',
+            anchorFrameType = 'UIPARENT',
+            ParentFrame = 'UIParent',
+            Position = {
+                AnchorFrom = 'LEFT',
+                AnchorTo = 'CENTER',
+                XOffset = 294,
+                YOffset = -28,
+            },
+            Castbar = {
+                Position = {
+                    AnchorFrom = 'TOPLEFT',
+                    AnchorTo = 'BOTTOMLEFT',
+                    XOffset = 0,
+                    YOffset = -1,
+                },
+            },
+            Tags = {
+                TagOne = {
+                    Tag = "[NUF:name:arenaspec:target:smartcolor]",
                 },
             },
         },
