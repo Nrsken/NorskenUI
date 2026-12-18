@@ -1,21 +1,20 @@
-# NorskenUI v12.1.7.4 alpha
+# NorskenUI v12.1.7.5 alpha
 
 ## New
-- Worldmap and Quest log skinning
-- Toasts skinning with custom anchor
-- Loot Roll skinning with custom anchor
-- BigWigs Queue Timer Skinning
-- Baganator Skinning
-- Rarescanner Skinning
-- Menu checkbox skinning
+- Global blizzard gold colored text recoloring
+- Objective tracker quest title and objective colors
+- Global zoom
+- Vehicle button styling
+- Arena frames w/ DR and Trinket tracking
+- Style blizzard standard cooldown text font
+- Custom banner texture
+- Collections frame skinning
 
 ## Changes
-- Drop accent coloring on certain texts
-- Adjust slider skinning to lineup better with start/end
-- Ace3 skinning cleanup
+- Move quest tracker to a private addon for now
+- Show party frames instead of raid frames in arenas
 
 ## Fixes
-- Fix spellbook page button arrows to point correct
-- Fix skinning for new BugSack changes
-- Show party frames instead of raid frames in arenas
 - Fix conquest and honor gear showing the wrong track letter on the character panel
+- Add missing callback handler for theme changes for group finder panel
+- Fix broken auto accept invite
