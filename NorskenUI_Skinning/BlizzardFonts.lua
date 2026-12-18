@@ -106,6 +106,13 @@ BlizzardMessages.SpecialFonts = {
         noOutline = true,
         note = L['Unit names in the world. Requires a relog to fully apply or revert.'],
     },
+    {
+        key = 'CooldownNumbers',
+        label = L['Cooldown Numbers'],
+        objects = { 'SystemFont_Shadow_Large_Outline' },
+        sizeRange = { 8, 32 },
+        note = L["Blizzard's default cooldown number font."],
+    },
 }
 
 ---Assign a family name to a font size, we use this to categorize fonts and apply consistent sizing.
@@ -372,7 +379,6 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
     self:SetFont(_G.SystemFont_Shadow_Small2, true)         -- Campaign: 0/3 Chapters text
     self:SetFont(_G.SystemFont16_Shadow_ThickOutline, true) -- Talent & Profession SpendText
     self:SetFont(_G.SystemFont22_Shadow_ThickOutline, true) -- Talent & Profession HeaderText
-    self:SetFont(_G.SystemFont_Shadow_Large_Outline, false) -- Not sure.
     self:SetFont(_G.SystemFont_Shadow_Med1_Outline, true)
     self:SetFont(_G.SystemFont_Large, false)                -- Spellbook spell labels
     self:SetFont(_G.SystemFont_Shadow_Large, true)          -- Talent tree hero specialization names

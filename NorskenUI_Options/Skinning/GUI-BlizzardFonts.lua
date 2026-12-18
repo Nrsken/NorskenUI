@@ -343,6 +343,7 @@ local GROUPS = {
     { key = 'zones',    text = L['Zone Names'], fonts = { ZoneText = true, SubZoneText = true, PvPZoneText = true } },
     { key = 'messages', text = L['Messages'],   fonts = { ErrorText = true, ActionStatus = true } },
     { key = 'world',    text = L['In World'],   fonts = { ChatBubbles = true, Nameplates = true, CombatText = true, CombatFont = true, NameFont = true } },
+    { key = 'cooldowns', text = L['Cooldowns'], fonts = { CooldownNumbers = true } },
 }
 
 local items = {

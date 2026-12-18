@@ -520,6 +520,7 @@ L['Color Border by State'] = true
 L['The game only tells a running DR from an immune target, not its stage.'] = true
 L['Running'] = true
 L['Immune'] = true
+L['Cooldowns'] = true
 L['Range Fade'] = true
 L['Enable Range Fade'] = true
 L['In Range Alpha'] = true

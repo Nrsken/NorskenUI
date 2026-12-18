@@ -1177,5 +1177,6 @@ BlizzardMessages.Defaults = {
             CombatText = { Enabled = false },
             CombatFont = { Enabled = false }, -- DAMAGE_TEXT_FONT, relog to apply/revert
             NameFont = { Enabled = false },   -- UNIT_NAME_FONT, relog to apply/revert
+            CooldownNumbers = { Enabled = true, Size = 16 },
         },
 }
