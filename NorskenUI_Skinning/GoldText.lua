@@ -242,6 +242,7 @@ local ESCAPE_GOLD = {
     },
     Blizzard_UIPanels_Game = {
         'QuestMapFrame.QuestsFrame.CampaignOverview.Header.Progress',
+        'QuestScrollFrame.Contents.StoryHeader.Progress',
     },
 }
 
@@ -263,6 +264,12 @@ local function OnSetText(fs, text)
     recoloring = false
 end
 
+-- It's handed a format, so the text is read back once it's set
+---@param fs FontString|Button
+local function OnSetFormattedText(fs)
+    OnSetText(fs, fs:GetText())
+end
+
 ---Recolor gold written into a string's text, now and whenever Blizzard sets it again
 ---@param fs FontString|Button A button when Blizzard sets the text through it
 function BlizzardMessages:ClaimGoldEscapes(fs)
@@ -270,6 +277,7 @@ function BlizzardMessages:ClaimGoldEscapes(fs)
     if not escapeHooked[fs] then
         escapeHooked[fs] = true
         hooksecurefunc(fs, 'SetText', OnSetText)
+        hooksecurefunc(fs, 'SetFormattedText', OnSetFormattedText)
     end
     OnSetText(fs, fs:GetText())
 end
