@@ -192,10 +192,14 @@ local function UpdateCooldownDesaturation(button)
                 end
             end
         else
-            -- A normal spell's category can be secret during a GCD, so that one never matches
-            local category = GetActionCooldown(action).activeCategory
-            if issecretvalue(category) or category ~= SKYRIDING_RECOVERY_CATEGORY then
-                duration = GetActionCooldownDuration(action, true)
+            -- A ready button needs no duration object
+            local cooldown = GetActionCooldown(action)
+            if cooldown.isActive then
+                -- A normal spell's category can be secret during a GCD, so that one never matches
+                local category = cooldown.activeCategory
+                if issecretvalue(category) or category ~= SKYRIDING_RECOVERY_CATEGORY then
+                    duration = GetActionCooldownDuration(action, true)
+                end
             end
         end
     end
