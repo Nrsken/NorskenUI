@@ -20,6 +20,7 @@ L['Details Backdrop %d'] = "Details-Hintergrund %d"
 L['Baganator'] = "Baganator"
 L['BugSack'] = "BugSack"
 L['KeystoneLoot'] = "KeystoneLoot"
+L['MMRTracker'] = "MMRTracker"
 L['Professions'] = "Berufe"
 L['RareScanner'] = "RareScanner"
 

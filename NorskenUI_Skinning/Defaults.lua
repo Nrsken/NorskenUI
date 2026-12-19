@@ -98,6 +98,7 @@ Skinning.Defaults = {
             LootRolls = true,
             Menus = true,
             MerchantFrame = true,
+            MMRTracker = true,
             PlayerSpells = true,
             Professions = true,
             QuestFrame = true,

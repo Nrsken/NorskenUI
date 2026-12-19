@@ -1976,6 +1976,7 @@
 ---@field InspectFrame boolean
 ---@field KeystoneLoot boolean
 ---@field LootRolls boolean
+---@field MMRTracker boolean
 ---@field Menus boolean
 ---@field MerchantFrame boolean
 ---@field PlayerSpells boolean

@@ -138,6 +138,10 @@
 ---@field ShowButton fun(self: RareScannerButton)
 ---@field LootBar Frame & { itemFramesPool: RareScannerLootPool }
 
+---An AceGUI widget's frame, pointing back at its widget
+---@class AceGUIFrameHost : Frame
+---@field obj { SetHeight: fun(self: table, height: number) }
+
 ---@class _G
 ---@field RaiderIO RaiderIOAPI?
 ---@field HidingBarAddon HidingBarAddon
@@ -145,6 +149,8 @@
 ---@field BugSack BugSack
 ---@field BugGrabber BugGrabber
 ---@field RARESCANNER_BUTTON RareScannerButton?
+---@field MMRTrackerTabs Frame Holds the bracket tabs, parented to MMRTracker's window
+---@field MMRTrackerHeader Frame The summary above the table, sharing its parent
 ---@field Details DetailsAddon
 ---@field NorskenUI NorskenUI
 ---@field NorskenUF NorskenUF

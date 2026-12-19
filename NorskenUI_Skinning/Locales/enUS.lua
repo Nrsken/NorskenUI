@@ -20,6 +20,7 @@ L['Details Backdrop %d'] = true
 L['Baganator'] = true
 L['BugSack'] = true
 L['KeystoneLoot'] = true
+L['MMRTracker'] = true
 L['Professions'] = true
 L['RareScanner'] = true
 

@@ -494,15 +494,6 @@ Skins.LSM30_Statusbar = SkinSharedMedia
 
 -- Containers --
 
----@class PaneMixin
-local PaneMixin = {}
-
-function PaneMixin:NUIUpdateSkinColors()
-    ---@cast self Frame & PublicBackdropMixin
-    local color = NRSKNUI:GetBorderColor(Skinning.db.General)
-    self:SetBorderColor(color[1], color[2], color[3], color[4])
-end
-
 ---@param frame Frame
 local function StripPaneArt(frame)
     if frame.SetBackdrop then
@@ -511,19 +502,10 @@ local function StripPaneArt(frame)
     frame:NCStripTextures()
 end
 
----Nested panes run several deep and every fill compounds toward opaque, so only the window carries one.
 ---@param frame Frame
 local function SkinPane(frame)
     StripPaneArt(frame)
-
-    local backdrop = Skinning:CreatePanelBackdrop(frame, nil, true)
-    backdrop:SetBackgroundColor(0, 0, 0, 0)
-
-    ---@cast backdrop Frame & PaneMixin
-    Mixin(backdrop, PaneMixin)
-    backdrop:NUIUpdateSkinColors()
-
-    Skinning:RegisterSkinned(backdrop)
+    Skinning:CreatePaneBackdrop(frame)
 end
 
 ---@param frame Frame
@@ -602,7 +584,9 @@ Skins.Frame = function(widget)
 
     for _, child in ipairs({ widget.frame:GetChildren() }) do
         if child:IsObjectType('Button') then
-            if child:GetText() then
+            if child.LeftActive then
+                Skinning:HandleTab(child)
+            elseif child:GetText() then
                 SkinButton(child)
             elseif child.SetBackdrop then
                 child:SetBackdrop(nil)
@@ -946,10 +930,19 @@ end
 ---@param obj table
 local function SkinExisting(obj)
     SkinObject(obj)
+    SkinDecorations(obj.type, obj)
 
     if obj.children then
         for _, child in ipairs(obj.children) do
             SkinExisting(child)
+        end
+    end
+
+    -- Widgets an addon parents to a window by hand never join its children. A widget's own
+    -- parts point back at it through obj too, so those are skipped
+    for _, child in ipairs({ obj.frame:GetChildren() }) do
+        if child.obj and child.obj ~= obj then
+            SkinExisting(child.obj)
         end
     end
 end

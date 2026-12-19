@@ -42,6 +42,7 @@ local ADDON_TOGGLES = {
     { key = 'BigWigsQueueTimer',  label = L['BigWigs Queue Timer'] },
     { key = 'BugSack',            label = L['BugSack'] },
     { key = 'KeystoneLoot',       label = L['KeystoneLoot'] },
+    { key = 'MMRTracker',         label = L['MMRTracker'] },
     { key = 'RaiderIO',           label = L['Raider.IO'] },
     { key = 'RareScanner',        label = L['RareScanner'] },
     { key = 'SimpleAddonManager', label = L['Simple Addon Manager'] },

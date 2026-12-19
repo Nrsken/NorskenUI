@@ -48,6 +48,7 @@
     <Script file='Addons/BigWigsQueueTimer.lua' />
     <Script file='Addons/BugSack.lua' />
     <Script file='Addons/KeystoneLoot.lua' />
+    <Script file='Addons/MMRTracker.lua' />
     <Script file='Addons/RaiderIO.lua' />
     <Script file='Addons/RareScanner.lua' />
     <Script file='Addons/SimpleAddonManager.lua' />

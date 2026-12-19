@@ -232,6 +232,32 @@ function Skinning:CreateStatusBarBackdrop(bar, template)
     return backdrop
 end
 
+---@class SkinnedPaneMixin
+local SkinnedPaneMixin = {}
+
+function SkinnedPaneMixin:NUIUpdateSkinColors()
+    ---@cast self Frame & PublicBackdropMixin
+    local color = NRSKNUI:GetBorderColor(Skinning.db.General)
+    self:SetBorderColor(color[1], color[2], color[3], color[4])
+end
+
+---A border with no fill, for a pane inside a window whose own fill already shows through
+---@param frame Frame
+---@return Frame backdrop
+function Skinning:CreatePaneBackdrop(frame)
+    -- Nested panes run several deep and every fill compounds toward opaque
+    local backdrop = self:CreatePanelBackdrop(frame, nil, true)
+    ---@cast backdrop -nil
+    backdrop:SetBackgroundColor(0, 0, 0, 0)
+
+    ---@cast backdrop Frame & PublicBackdropMixin & SkinnedPaneMixin
+    Mixin(backdrop, SkinnedPaneMixin)
+    backdrop:NUIUpdateSkinColors()
+
+    self:RegisterSkinned(backdrop)
+    return backdrop
+end
+
 -- Highlight overlay --
 
 local HIGHLIGHT_INSET = 2

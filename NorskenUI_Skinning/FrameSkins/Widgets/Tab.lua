@@ -156,11 +156,11 @@ function Skinning:HandleSideTab(tab, glyph)
     end
 end
 
--- Hidden tabs only drop out when a relayout chains them again once they show
----@param prefix string
+---Chain a row of tabs under the anchor's bottom edge, sharing their borders
+---@param prefix string global name of the tabs, numbered from 1
 ---@param anchor Frame
----@param skipHidden boolean
-local function ChainTabs(prefix, anchor, skipHidden)
+---@param skipHidden boolean only when the row is chained again as its tabs show
+function Skinning:ChainTabs(prefix, anchor, skipHidden)
     local prev
     local i = 1
     local tab = _G[prefix .. i]
@@ -198,9 +198,9 @@ function Skinning:HandleTabRow(source, anchor, isWidget, relayout)
         end
         if not anchor then return end
 
-        ChainTabs(source, anchor, relayout ~= nil)
+        self:ChainTabs(source, anchor, relayout ~= nil)
         if relayout then
-            hooksecurefunc(relayout, function() ChainTabs(source, anchor, true) end)
+            hooksecurefunc(relayout, function() self:ChainTabs(source, anchor, true) end)
         end
         return
     end
