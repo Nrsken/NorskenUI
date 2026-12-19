@@ -100,6 +100,8 @@
 ---@field displayActive boolean?
 ---@field hasRerolled boolean?
 ---@field isPreview boolean?
+---@class TitleProgressModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field db NRSKNUI.DBProfile.TitleProgress
 ---@class BlizzObjectiveTrackerModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field db NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
 ---@field skinDB NRSKNUI.DBProfile.Skinning.BlizzardElements the FrameSkins table it sits under, for the shared font face and shadow
@@ -175,6 +177,7 @@
 ---@field SpellAlert SpellAlertModule
 ---@field DungeonCasts DungeonCastsModule
 ---@field RerollKeystone RerollKeystoneModule
+---@field TitleProgress TitleProgressModule
 ---@field BlizzObjectiveTracker BlizzObjectiveTrackerModule
 ---@field BlizzardMouseover BlizzardMouseoverModule
 ---@field BigWigsTimers BigWigsTimersModule
@@ -222,6 +225,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "SpellAlert", silent?: boolean): SpellAlertModule
 ---@overload fun(self: NorskenUI, name: "DungeonCasts", silent?: boolean): DungeonCastsModule
 ---@overload fun(self: NorskenUI, name: "RerollKeystone", silent?: boolean): RerollKeystoneModule
+---@overload fun(self: NorskenUI, name: "TitleProgress", silent?: boolean): TitleProgressModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", silent?: boolean): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardMouseover", silent?: boolean): BlizzardMouseoverModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", silent?: boolean): BigWigsTimersModule
@@ -268,6 +272,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "SpellAlert", ...: string): SpellAlertModule
 ---@overload fun(self: NorskenUI, name: "DungeonCasts", ...: string): DungeonCastsModule
 ---@overload fun(self: NorskenUI, name: "RerollKeystone", ...: string): RerollKeystoneModule
+---@overload fun(self: NorskenUI, name: "TitleProgress", ...: string): TitleProgressModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", ...: string): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardMouseover", ...: string): BlizzardMouseoverModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", ...: string): BigWigsTimersModule

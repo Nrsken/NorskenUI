@@ -63,6 +63,7 @@
 ---@field RerollKeystone NRSKNUI.DBProfile.RerollKeystone
 ---@field Skinning NRSKNUI.DBProfile.Skinning
 ---@field Theme KajiThemeStore
+---@field TitleProgress NRSKNUI.DBProfile.TitleProgress
 ---@field UIScale NRSKNUI.DBProfile.UIScale
 ---@field UnitFrames NRSKNUI.DBProfile.UnitFrames
 ---@field UseElvUI NRSKNUI.DBProfile.UseElvUI
@@ -2352,6 +2353,16 @@
 ---@field Size number
 ---@field StyleText boolean
 ---@field Width number
+
+---@class NRSKNUI.DBProfile.TitleProgress
+---@field [string] any
+---@field CannotProgressColor table
+---@field CompletedColor table
+---@field Enabled boolean
+---@field Gladiator boolean
+---@field Legend boolean
+---@field ProgressingColor table
+---@field Strategist boolean
 
 ---@class NRSKNUI.DBProfile.UIScale
 ---@field [string] any

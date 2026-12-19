@@ -890,6 +890,19 @@ L['Text Size'] = "Textgröße"
 L['Key Text Color'] = "Schlüsseltextfarbe"
 L['Key Text Size'] = "Schlüsseltextgröße"
 
+-- PvP: Title Progress --
+L['Title Progress'] = "Titelfortschritt"
+L['Rated Rows'] = "Gewertete Zeilen"
+L['3v3 Gladiator'] = "3v3-Gladiator"
+L['Solo Shuffle Legend'] = "Solo-Shuffle-Legende"
+L['Blitz Strategist'] = "Blitz-Stratege"
+L['Wins toward Gladiator on the 3v3 row.'] = "Siege für Gladiator in der 3v3-Zeile."
+L['Round wins toward Legend on the Solo Shuffle row.'] = "Rundensiege für Legende in der Solo-Shuffle-Zeile."
+L['Wins toward Strategist on the Battleground Blitz row.'] = "Siege für Stratege in der Schlachtfeldblitz-Zeile."
+L['Cannot Progress'] = "Kein Fortschritt möglich"
+L['Progressing'] = "Im Fortschritt"
+L['Completed'] = "Abgeschlossen"
+
 -- Skinning: Frames --
 L['Frames'] = "Fenster"
 L['Frame Skinning'] = "Fenster-Skins"

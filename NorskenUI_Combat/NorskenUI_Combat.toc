@@ -1,6 +1,6 @@
 ## Interface: 120107
 ## Title: |cffc70000Norsken|r|cffb3b3b3UI Combat|r
-## Notes: Combat, alert, class and dungeon utilities, BigWigs timers and missing buffs
+## Notes: Combat, alert, class, dungeon and PvP utilities, BigWigs timers and missing buffs
 ## Category: |cffe51039Norsken|r |cffb3b3b3Addons|r
 ## Group: NorskenUI
 ## Version: @project-version@
@@ -11,5 +11,6 @@
 Locales\Locales.xml
 Alerts\Alerts.xml
 Dungeons\Dungeons.xml
+PvP\PvP.xml
 BigWigsTimers\BigWigsTimers.xml
 MissingBuffs\MissingBuffs.xml

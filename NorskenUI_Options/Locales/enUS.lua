@@ -892,6 +892,19 @@ L['Text Size'] = true
 L['Key Text Color'] = true
 L['Key Text Size'] = true
 
+-- PvP: Title Progress --
+L['Title Progress'] = true
+L['Rated Rows'] = true
+L['3v3 Gladiator'] = true
+L['Solo Shuffle Legend'] = true
+L['Blitz Strategist'] = true
+L['Wins toward Gladiator on the 3v3 row.'] = true
+L['Round wins toward Legend on the Solo Shuffle row.'] = true
+L['Wins toward Strategist on the Battleground Blitz row.'] = true
+L['Cannot Progress'] = true
+L['Progressing'] = true
+L['Completed'] = true
+
 -- Skinning: Frames --
 L['Frames'] = true
 L['Frame Skinning'] = true

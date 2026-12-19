@@ -30,5 +30,6 @@ Interface\GUI-Displays\GUI-Displays.xml
 Interface\GUI-BlizzardEnhancements\GUI-BlizzardEnhancements.xml
 Combat\GUI-Alerts\GUI-Alerts.xml
 Combat\GUI-Dungeons\GUI-Dungeons.xml
+Combat\GUI-PvP\GUI-PvP.xml
 Combat\GUI-BigWigsTimers\GUI-BigWigsTimers.xml
 Combat\GUI-MissingBuffs\GUI-MissingBuffs.xml
