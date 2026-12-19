@@ -82,6 +82,10 @@ function NRSKNUI:PLAYER_ENTERING_WORLD()
     self:UnregisterEvent('PLAYER_ENTERING_WORLD')
     self.enteredWorld = true
     self:ApplyToAllModules(self.Enum.Apply.All)
+    -- What was built is snapped to the old pixel grid, as the scale often changes late in login
+    self:RegisterMessage('NRSKNUI_PIXEL_SCALE_CHANGED', function()
+        self:ApplyToAllModules(self.Enum.Apply.All)
+    end)
 
     C_Timer.After(1, function() self:SendMessage('NRSKNUI_WORLD_READY') end)
 end
