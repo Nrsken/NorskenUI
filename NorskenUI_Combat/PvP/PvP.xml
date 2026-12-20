@@ -5,4 +5,5 @@
     <Script file='Defaults.lua' />
     <Script file='TitleProgress.lua'/>
     <Script file='QueueTimer.lua'/>
+    <Script file='FriendlyClassIcons.lua'/>
 </Ui>

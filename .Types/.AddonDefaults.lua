@@ -53,6 +53,7 @@
 ---@field CombatCross NRSKNUI.DBProfile.CombatCross
 ---@field CombatTimer NRSKNUI.DBProfile.CombatTimer
 ---@field DungeonCasts NRSKNUI.DBProfile.DungeonCasts
+---@field FriendlyClassIcons NRSKNUI.DBProfile.FriendlyClassIcons
 ---@field HealerMana NRSKNUI.DBProfile.HealerMana
 ---@field InstanceReset NRSKNUI.DBProfile.InstanceReset
 ---@field Minimap NRSKNUI.DBProfile.Minimap
@@ -496,6 +497,26 @@
 ---@field Separator string
 ---@field ShowClassColor boolean
 
+---@class NRSKNUI.DBProfile.FriendlyClassIcons
+---@field [string] any
+---@field BorderColor table
+---@field BorderColorMode string
+---@field Enabled boolean
+---@field HealerColor table
+---@field HealerColorMode string
+---@field HealerIcon boolean
+---@field HealerSize number
+---@field HealersOnly boolean
+---@field HideInBattlegrounds boolean
+---@field HideInWorld boolean
+---@field HighlightColor table
+---@field HighlightColorMode string
+---@field Shape string
+---@field Size number
+---@field SpecIcons boolean
+---@field TargetHighlight string
+---@field XOffset number
+---@field YOffset number
 ---@class NRSKNUI.DBProfile.HealerMana
 ---@field [string] any
 ---@field EnableInRaid boolean

@@ -43,3 +43,25 @@ QueueTimer.Defaults = {
         YOffset = -180,
     },
 }
+
+local FriendlyClassIcons = NRSKNUI:GetModule('FriendlyClassIcons')
+FriendlyClassIcons.Defaults = {
+    Enabled = true,
+    HealerIcon = true,
+    HealersOnly = false,
+    SpecIcons = true,
+    Shape = 'diamond',
+    BorderColorMode = 'class',
+    BorderColor = { 0.62, 0.64, 0.67, 1 },
+    TargetHighlight = 'animated',
+    HighlightColorMode = 'class',
+    HealerColorMode = 'custom',
+    HealerColor = { 0.22, 1, 0, 1 },
+    HighlightColor = { 1, 0.88, 0, 1 },
+    Size = 40,
+    HealerSize = 50,
+    XOffset = 0,
+    YOffset = 0,
+    HideInWorld = true,
+    HideInBattlegrounds = false,
+}

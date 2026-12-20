@@ -917,6 +917,27 @@ L['Under 10 Seconds'] = true
 L['Queued Text'] = true
 L['Each queue with its average wait and time in queue.'] = true
 L['Queue Name'] = true
+
+-- PvP: Friendly Class Icons --
+L['Friendly Class Icons'] = true
+L['Healer Icon'] = true
+L['Healers show the healer icon in place of their class.'] = true
+L['Healers Only'] = true
+L['Spec Icons'] = true
+L["Each player's spec, when their tooltip names it."] = true
+L['Shape'] = true
+L['Round'] = true
+L['Highlight'] = true
+L['Static'] = true
+L['Animated'] = true
+L['Healer Icon Size'] = true
+L['Healer Color'] = true
+L['Target Highlight'] = true
+L['Highlight Color'] = true
+L['Shown In'] = true
+L['Hide in World'] = true
+L['Arenas always show them, dungeons and raids never can.'] = true
+L['Hide in Battlegrounds'] = true
 -- Skinning: Frames --
 L['Frames'] = true
 L['Frame Skinning'] = true

@@ -4,4 +4,5 @@
     <Script file='Sidebar.lua' />
     <Script file='GUI-TitleProgress.lua'/>
     <Script file='GUI-QueueTimer.lua'/>
+    <Script file='GUI-FriendlyClassIcons.lua'/>
 </Ui>
