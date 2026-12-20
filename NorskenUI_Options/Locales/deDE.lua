@@ -936,6 +936,20 @@ L['Shown In'] = "Angezeigt in"
 L['Hide in World'] = "In der Welt ausblenden"
 L['Arenas always show them, dungeons and raids never can.'] = "Arenen zeigen sie immer, Dungeons und Schlachtzüge nie."
 L['Hide in Battlegrounds'] = "In Schlachtfeldern ausblenden"
+
+-- PvP: Healer CC Sound --
+L['Healer CC Sound'] = "Heiler-CC-Sound"
+L['Throttle'] = "Drosselung"
+L['Seconds before the same spell can play the sound again, for CC that keeps reapplying.'] = "Sekunden, bevor derselbe Zauber den Sound erneut abspielen kann, für CC, der sich ständig neu anwendet."
+L['Stuns'] = "Betäubungseffekte"
+L['Incapacitates'] = "Handlungsunfähigkeitseffekte"
+L['Disorients'] = "Desorientierungseffekte"
+L['Silences'] = "Stilleeffekte"
+L['Roots'] = "Bewegungsunfähigkeitseffekte"
+L['Disarms'] = "Entwaffnungseffekte"
+L['Knockbacks'] = "Rückstoßeffekte"
+L['Taunts'] = "Spotteffekte"
+
 -- Skinning: Frames --
 L['Frames'] = "Fenster"
 L['Frame Skinning'] = "Fenster-Skins"

@@ -15,5 +15,6 @@ GUIFrame:AddSidebarEntry({
         { id = 'titleProgress', text = L['Title Progress'], module = 'TitleProgress' },
         { id = 'queueTimer', text = L['Queue Timer'], module = 'QueueTimer' },
         { id = 'friendlyClassIcons', text = L['Friendly Class Icons'], module = 'FriendlyClassIcons' },
+        { id = 'healerCCSound', text = L['Healer CC Sound'], module = 'HealerCCSound' },
     }
 })

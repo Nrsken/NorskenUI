@@ -54,6 +54,7 @@
 ---@field CombatTimer NRSKNUI.DBProfile.CombatTimer
 ---@field DungeonCasts NRSKNUI.DBProfile.DungeonCasts
 ---@field FriendlyClassIcons NRSKNUI.DBProfile.FriendlyClassIcons
+---@field HealerCCSound NRSKNUI.DBProfile.HealerCCSound
 ---@field HealerMana NRSKNUI.DBProfile.HealerMana
 ---@field InstanceReset NRSKNUI.DBProfile.InstanceReset
 ---@field Minimap NRSKNUI.DBProfile.Minimap
@@ -517,6 +518,26 @@
 ---@field TargetHighlight string
 ---@field XOffset number
 ---@field YOffset number
+
+---@class NRSKNUI.DBProfile.HealerCCSound
+---@field [string] any
+---@field Categories NRSKNUI.DBProfile.HealerCCSound.Categories
+---@field Channel string
+---@field Enabled boolean
+---@field Sound string
+---@field Throttle number
+
+---@class NRSKNUI.DBProfile.HealerCCSound.Categories
+---@field [string] any
+---@field disarm boolean
+---@field disorient boolean
+---@field incapacitate boolean
+---@field knockback boolean
+---@field root boolean
+---@field silence boolean
+---@field stun boolean
+---@field taunt boolean
+
 ---@class NRSKNUI.DBProfile.HealerMana
 ---@field [string] any
 ---@field EnableInRaid boolean

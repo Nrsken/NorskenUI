@@ -107,6 +107,8 @@
 ---@class QueueTimerModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field db NRSKNUI.DBProfile.QueueTimer
 ---@field frame Frame?
+---@class HealerCCSoundModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field db NRSKNUI.DBProfile.HealerCCSound
 ---@class BlizzObjectiveTrackerModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field db NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
 ---@field skinDB NRSKNUI.DBProfile.Skinning.BlizzardElements the FrameSkins table it sits under, for the shared font face and shadow
@@ -184,6 +186,7 @@
 ---@field RerollKeystone RerollKeystoneModule
 ---@field TitleProgress TitleProgressModule
 ---@field QueueTimer QueueTimerModule
+---@field HealerCCSound HealerCCSoundModule
 ---@field FriendlyClassIcons FriendlyClassIconsModule
 ---@field BlizzObjectiveTracker BlizzObjectiveTrackerModule
 ---@field BlizzardMouseover BlizzardMouseoverModule
@@ -234,6 +237,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "RerollKeystone", silent?: boolean): RerollKeystoneModule
 ---@overload fun(self: NorskenUI, name: "TitleProgress", silent?: boolean): TitleProgressModule
 ---@overload fun(self: NorskenUI, name: "QueueTimer", silent?: boolean): QueueTimerModule
+---@overload fun(self: NorskenUI, name: "HealerCCSound", silent?: boolean): HealerCCSoundModule
 ---@overload fun(self: NorskenUI, name: "FriendlyClassIcons", silent?: boolean): FriendlyClassIconsModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", silent?: boolean): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardMouseover", silent?: boolean): BlizzardMouseoverModule
@@ -283,6 +287,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "RerollKeystone", ...: string): RerollKeystoneModule
 ---@overload fun(self: NorskenUI, name: "TitleProgress", ...: string): TitleProgressModule
 ---@overload fun(self: NorskenUI, name: "QueueTimer", ...: string): QueueTimerModule
+---@overload fun(self: NorskenUI, name: "HealerCCSound", ...: string): HealerCCSoundModule
 ---@overload fun(self: NorskenUI, name: "FriendlyClassIcons", ...: string): FriendlyClassIconsModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", ...: string): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardMouseover", ...: string): BlizzardMouseoverModule

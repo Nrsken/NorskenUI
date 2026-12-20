@@ -65,3 +65,21 @@ FriendlyClassIcons.Defaults = {
     HideInWorld = true,
     HideInBattlegrounds = false,
 }
+
+local HealerCCSound = NRSKNUI:GetModule('HealerCCSound')
+HealerCCSound.Defaults = {
+    Enabled = true,
+    Sound = '|cffe51039NorskenHealerCC|r',
+    Channel = NRSKNUI.SOUND_CHANNELS[1],
+    Throttle = 2,
+    Categories = {
+        stun = true,
+        incapacitate = true,
+        disorient = true,
+        silence = true,
+        root = false,
+        disarm = false,
+        knockback = false,
+        taunt = false,
+    },
+}

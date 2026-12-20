@@ -938,6 +938,20 @@ L['Shown In'] = true
 L['Hide in World'] = true
 L['Arenas always show them, dungeons and raids never can.'] = true
 L['Hide in Battlegrounds'] = true
+
+-- PvP: Healer CC Sound --
+L['Healer CC Sound'] = true
+L['Throttle'] = true
+L['Seconds before the same spell can play the sound again, for CC that keeps reapplying.'] = true
+L['Stuns'] = true
+L['Incapacitates'] = true
+L['Disorients'] = true
+L['Silences'] = true
+L['Roots'] = true
+L['Disarms'] = true
+L['Knockbacks'] = true
+L['Taunts'] = true
+
 -- Skinning: Frames --
 L['Frames'] = true
 L['Frame Skinning'] = true

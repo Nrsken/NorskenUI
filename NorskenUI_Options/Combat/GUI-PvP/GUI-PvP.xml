@@ -5,4 +5,5 @@
     <Script file='GUI-TitleProgress.lua'/>
     <Script file='GUI-QueueTimer.lua'/>
     <Script file='GUI-FriendlyClassIcons.lua'/>
+    <Script file='GUI-HealerCCSound.lua'/>
 </Ui>
