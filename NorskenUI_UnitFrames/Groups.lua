@@ -91,10 +91,10 @@ end
 ---@param uDB table
 ---@param dir UnitFramesGrowth
 ---@param spacing number
+---@param count number frames per header
 ---@return number width
 ---@return number height
-local function HeaderExtent(uDB, dir, spacing)
-    local count = UF.GROUP_SIZE
+local function HeaderExtent(uDB, dir, spacing, count)
     local extent = count * (dir.x ~= 0 and uDB.Width or uDB.Height) + (count - 1) * spacing
 
     if dir.x ~= 0 then
@@ -155,8 +155,10 @@ end
 ---@param gDB table
 ---@return number
 local function ShownMembers(group, gDB)
-    if group.container.nuiPreviewing or not IsInGroup() then return UF.GROUP_SIZE end
-    local count = min(GetNumGroupMembers(), UF.GROUP_SIZE)
+    if group.container.nuiPreviewing or not IsInGroup() then
+        return group.size
+    end
+    local count = min(GetNumGroupMembers(), group.size)
     if not gDB.ShowPlayer then count = count - 1 end
     return max(count, 1)
 end
@@ -170,7 +172,7 @@ end
 ---@param subgroups number[] the subgroup each shown header draws, in slot order
 local function LayoutPerGroup(group, uDB, gDB, dir, spacing, subgroups)
     local count = #subgroups
-    local headerW, headerH = HeaderExtent(uDB, dir, spacing)
+    local headerW, headerH = HeaderExtent(uDB, dir, spacing, group.size)
     local gdir = GroupDirection(gDB, dir)
     local wrap = dir -- subgroups wrap back along the unit axis, GroupDirection guarantees it crosses gdir
 
@@ -203,7 +205,7 @@ local function LayoutPerGroup(group, uDB, gDB, dir, spacing, subgroups)
                 local members = ShownMembers(group, gDB)
                 local step = (dir.x ~= 0 and Pixel.ToPixelGrid(uDB.Width) or Pixel.ToPixelGrid(uDB.Height)) + spacing
                 -- From the corner, as centring the header on the container lands an odd row on a half pixel
-                local shift = Pixel.CenterOffset(UF.GROUP_SIZE * step, members * step)
+                local shift = Pixel.CenterOffset(group.size * step, members * step)
                 group.centeredFor = members
                 header:SetPoint(corner, container, corner, dir.x * shift, dir.y * shift)
             else
@@ -213,7 +215,7 @@ local function LayoutPerGroup(group, uDB, gDB, dir, spacing, subgroups)
 
             ApplyHeaderAttributes(header, uDB, gDB, dir, spacing)
             SetHeaderAttribute(header, 'maxColumns', 1)
-            SetHeaderAttribute(header, 'unitsPerColumn', UF.GROUP_SIZE)
+            SetHeaderAttribute(header, 'unitsPerColumn', group.size)
             SetHeaderAttribute(header, 'columnSpacing', nil)
             SetHeaderAttribute(header, 'columnAnchorPoint', nil)
             SetHeaderAttribute(header, 'groupFilter', header.nuiGroup and tostring(subgroups[index]) or nil)
@@ -260,8 +262,11 @@ function UF:ApplyGroupVisibility(key)
     if uDB.Enabled then
         local visibility = uDB.Group.Visibility
         -- An arena team is a raid group and no macro conditional can tell it apart
-        if ShouldShowArenaParty() and UF.GetUnitDB('party').Enabled then
-            visibility = key == 'party' and 'show' or 'hide'
+        local inArena = ShouldShowArenaParty()
+        local arenaKey = UF.GetUnitDB('arenaParty').Enabled and 'arenaParty' or UF.GetUnitDB('party').Enabled and 'party'
+        -- Friendly Arena has no macro, the arena alone decides
+        if key == 'arenaParty' or (inArena and arenaKey) then
+            visibility = inArena and key == arenaKey and 'show' or 'hide'
         end
         RegisterStateDriver(container, 'visibility', visibility)
     else
@@ -302,7 +307,7 @@ function UF:SpawnGroup(key)
             'showSolo', shown.showSolo,
             'showPlayer', uDB.Group.ShowPlayer,
             'maxColumns', 1,
-            'unitsPerColumn', UF.GROUP_SIZE,
+            'unitsPerColumn', UF.GroupSizes[key],
             'oUF-initialConfigFunction',
             format('self:SetWidth(%s) self:SetHeight(%s)', Pixel.ToPixelGrid(uDB.Width), Pixel.ToPixelGrid(uDB.Height))
         )
@@ -317,7 +322,7 @@ function UF:SpawnGroup(key)
         headers[index] = header
     end
 
-    local group = { container = container, headers = headers }
+    local group = { container = container, headers = headers, size = UF.GroupSizes[key] }
     UF.groups[key] = group
 
     -- Build every subgroup's frames now.

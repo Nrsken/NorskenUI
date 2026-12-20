@@ -28,6 +28,7 @@ local CreateDuration = C_DurationUtil.CreateDuration
 local GetSpellTexture = C_Spell.GetSpellTexture
 local After = C_Timer.After
 
+local DurationTimeModifier = Enum.DurationTimeModifier
 local QUESTION_MARK_ICON = QUESTION_MARK_ICON
 local MatchState = Enum.PvPMatchState
 
@@ -62,6 +63,7 @@ local TRINKET_QUIET_SECONDS = 1
 ---@field state? Texture a DR dummy's state art
 ---@field immune? Texture the immune DR dummy's shield
 ---@field previewing? boolean
+---@field none? boolean an opponent with no crowd control breaker, greyed for good
 
 -- Dummy DR icons, as Blizzard's tray only fills in a match
 ---@class UnitFramesArenaDRPreview
@@ -140,18 +142,38 @@ end
 
 ---@param frame oUF.UnitFrame
 local function DrawTrinketCooldown(frame)
-    local unit = frame.nrsknUnit
-    if not UnitExists(unit) or GetTime() < trinketQuietUntil then return end
+    -- A team frame's token moves with the roster
+    local unit = frame.__unit
+    if frame.nuiPreviewUnit or not UnitExists(unit) or GetTime() < trinketQuietUntil then return end
 
-    frame.nuiArenaTrinket.cooldown:SetCooldownFromDurationObject(GetArenaCrowdControlDuration(unit))
+    local trinket = frame.nuiArenaTrinket
+    local duration = GetArenaCrowdControlDuration(unit)
+    trinket.cooldown:SetCooldownFromDurationObject(duration)
+    -- Greyed while it's down, IsActive can be secret and SetDesaturated takes one
+    if not trinket.none then
+        trinket.icon:SetDesaturated(duration:IsActive(DurationTimeModifier.RealTime))
+    end
+end
+
+-- A missing breaker stays greyed
+---@param trinket UnitFramesArenaIcon
+local function ShowTrinketReady(trinket)
+    if trinket.none then return end
+
+    trinket.icon:SetDesaturated(false)
 end
 
 ---@param frame oUF.UnitFrame
 local function ClearTrinket(frame)
     local trinket = frame.nuiArenaTrinket
+    trinket.none = nil
     trinket.icon:SetTexture(GetSpellTexture(TRINKET_SPELL))
     trinket.icon:SetDesaturated(false)
     trinket.cooldown:Clear()
+end
+
+local function DrawTeamTrinkets()
+    UF:ForEachFrame(DrawTrinketCooldown, 'arenaParty')
 end
 
 -- DR --
@@ -408,10 +430,13 @@ end
 
 -- Events --
 
+local TEAM_UNITS = { 'player', 'party1', 'party2', 'party3', 'party4' }
+
 -- A new arena or none, so the last one's opponents and trinkets are gone
 local function OnEnteringWorld()
     wipe(seenSlots)
     EachArenaFrame(ClearTrinket)
+    UF:ForEachFrame(ClearTrinket, 'arenaParty')
     EachArenaFrame(DrawSpec)
     NRSKNUI:RunWhenSafe(ApplyAllVisibility)
 end
@@ -440,11 +465,14 @@ end
 
 local function OnCooldownsUpdate()
     EachArenaFrame(DrawTrinketCooldown)
+    DrawTeamTrinkets()
 end
 
 ---@param frame oUF.UnitFrame
 local function ClearTrinketCooldown(frame)
-    frame.nuiArenaTrinket.cooldown:Clear()
+    local trinket = frame.nuiArenaTrinket
+    trinket.cooldown:Clear()
+    ShowTrinketReady(trinket)
 end
 
 -- Solo Shuffle rounds change through match states, with new opponents each round
@@ -454,6 +482,7 @@ local function OnMatchState()
         trinketQuietUntil = GetTime() + TRINKET_QUIET_SECONDS
     elseif state ~= MatchState.Complete then
         EachArenaFrame(ClearTrinketCooldown)
+        UF:ForEachFrame(ClearTrinketCooldown, 'arenaParty')
     end
     EachArenaFrame(QueueLook)
     NRSKNUI:RunWhenSafe(ApplyAllVisibility)
@@ -482,6 +511,10 @@ local function Listen()
     events:RegisterEvent('PVP_MATCH_STATE_CHANGED', OnMatchState)
     for _, unit in ipairs(UF.Chains.arena.units) do
         events:RegisterUnitEvent('ARENA_CROWD_CONTROL_SPELL_UPDATE', unit, OnTrinketSpell)
+    end
+    -- A teammate's token can be any of these, so the whole team redraws
+    for _, unit in ipairs(TEAM_UNITS) do
+        events:RegisterUnitEvent('ARENA_CROWD_CONTROL_SPELL_UPDATE', unit, DrawTeamTrinkets)
     end
 
     hooksecurefunc(SpellDiminishStatusTrayItemMixin, 'SetCategoryInfo', OnTrayItem)
@@ -569,11 +602,16 @@ UF.Elements.ArenaTrinket = {
     ---@param self oUF.UnitFrame
     ---@param unit string
     Construct = function(self, unit)
-        if unit ~= 'arena' or self.nuiArenaTrinket then return end
+        if (unit ~= 'arena' and unit ~= 'arenaParty') or self.nuiArenaTrinket then return end
 
         local trinket = CreateCooldownIcon(self)
         self.nuiArenaTrinket = trinket
         ClearTrinket(self)
+        trinket.cooldown:SetScript('OnCooldownDone', function()
+            ShowTrinketReady(trinket)
+        end)
+        -- A teammate has no Blizzard frame to copy an icon from, so keeps the PvP trinket
+        if unit ~= 'arena' then return end
 
         local member = BlizzardMember(self.__unitIndex)
         if not member then return end
@@ -585,6 +623,7 @@ UF.Elements.ArenaTrinket = {
         hooksecurefunc(blizzard.Icon, 'SetTexture', function(_, texture)
             -- Its question mark means nothing to break crowd control with
             local none = not issecretvalue(texture) and texture == QUESTION_MARK_ICON
+            trinket.none = none
             trinket.icon:SetTexture(none and NO_TRINKET_ICON or texture)
             trinket.icon:SetDesaturated(none)
         end)
@@ -604,6 +643,10 @@ UF.Elements.ArenaTrinket = {
         if not cfg.Enabled then return end
 
         Place(self, trinket.holder, cfg)
+        -- Team frames are built at login, so they listen only once their config is on
+        if uDB.Enabled then
+            Listen()
+        end
     end,
 
     ---@param self oUF.UnitFrame
@@ -618,7 +661,7 @@ UF.Elements.ArenaTrinket = {
         if previewing then
             trinket.previewing = true
             trinket.icon:SetTexture(GetSpellTexture(TRINKET_SPELL))
-            trinket.icon:SetDesaturated(false)
+            trinket.icon:SetDesaturated(true)
             trinket.cooldown:SetCooldownFromDurationObject(PreviewDuration(PREVIEW_TRINKET_SECONDS, 0))
         elseif trinket.previewing then
             trinket.previewing = nil

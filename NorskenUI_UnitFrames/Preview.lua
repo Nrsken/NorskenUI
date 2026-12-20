@@ -581,7 +581,20 @@ local function RestoreTier()
     end)
 end
 
--- The preview differs per unit page and for the everything view, so a scope change restarts it.
+-- Both sides of an arena preview together, so they can be placed against each other
+local ARENA_SIDES = { arena = 'arenaParty', arenaParty = 'arena' }
+
+---@param unit string a page's unit or group config
+local function PreviewUnit(unit)
+    if UF.GroupConfigs[unit] then
+        ShowGroupPreview(unit)
+    -- Boss and the solo frames preview as their own group, the player is always there
+    elseif unit ~= 'player' then
+        Preview:Request(unit)
+    end
+end
+
+-- Each unit page and the everything view preview differently, so a scope change restarts it
 UF.previewScoped = true
 -- the General page has no anchor to find the module through, and its Dispel tab previews
 UF.previewPages = 'unitFramesGeneral'
@@ -612,13 +625,11 @@ function UF:ShowPreview(pageId, showAll, group)
     local unit = pageId and pageId:match('^unitFrames_(.+)$')
     if not unit then return end
 
-    -- boss and the solo frames each preview as their own group; the player is always there
-    if unit ~= 'player' and not UF.GroupConfigs[unit] then
-        Preview:Request(unit)
-    end
-
-    if UF.GroupConfigs[unit] then
-        ShowGroupPreview(unit)
+    PreviewUnit(unit)
+    -- A side that's off has nothing to show in a match
+    local partner = ARENA_SIDES[unit]
+    if partner and UF.GetUnitDB(partner).Enabled then
+        PreviewUnit(partner)
     end
 end
 

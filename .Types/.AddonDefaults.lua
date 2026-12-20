@@ -2586,6 +2586,7 @@
 ---@class NRSKNUI.DBProfile.UnitFrames.Units
 ---@field [string] any
 ---@field arena NRSKNUI.DBProfile.UnitFrames.Units.arena
+---@field arenaParty NRSKNUI.DBProfile.UnitFrames.Units.arenaParty
 ---@field boss NRSKNUI.DBProfile.UnitFrames.Units.boss
 ---@field focus NRSKNUI.DBProfile.UnitFrames.Units.focus
 ---@field focustarget NRSKNUI.DBProfile.UnitFrames.Units.focustarget
@@ -2663,6 +2664,79 @@
 ---@field Tag string
 
 ---@class NRSKNUI.DBProfile.UnitFrames.Units.arena.Trinket
+---@field [string] any
+---@field Enabled boolean
+---@field Position NorskenCore.Position
+---@field Size number
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty
+---@field [string] any
+---@field Auras NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras
+---@field Castbar NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Castbar
+---@field Enabled boolean
+---@field Group NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Group
+---@field Height number
+---@field ParentFrame string
+---@field Position NorskenCore.Position
+---@field Power NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power
+---@field Tags NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Tags
+---@field Trinket NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Trinket
+---@field Width number
+---@field anchorFrameType string
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras
+---@field [string] any
+---@field Buffs NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras.Buffs
+---@field Debuffs NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras.Debuffs
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras.Buffs
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Auras.Debuffs
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Castbar
+---@field [string] any
+---@field Enabled boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Group
+---@field [string] any
+---@field GrowthDirection string
+---@field HorizontalSpacing number
+---@field RoleOrder table
+---@field ShowPlayer boolean
+---@field SortBy string
+---@field SortDirection string
+---@field SortMethod string
+---@field StartFromCenter boolean
+---@field VerticalSpacing number
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power
+---@field [string] any
+---@field Classes NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power.Classes
+---@field Enabled boolean
+---@field Roles NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power.Roles
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power.Classes
+---@field [string] any
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Power.Roles
+---@field [string] any
+---@field DAMAGER boolean
+---@field HEALER boolean
+---@field TANK boolean
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Tags
+---@field [string] any
+---@field TagOne NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Tags.TagOne
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Tags.TagOne
+---@field [string] any
+---@field Tag string
+
+---@class NRSKNUI.DBProfile.UnitFrames.Units.arenaParty.Trinket
 ---@field [string] any
 ---@field Enabled boolean
 ---@field Position NorskenCore.Position

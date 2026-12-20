@@ -235,6 +235,9 @@ local function BuildGroupSection(page, uDB, unit)
         end
     end
 
+    -- Friendly Arena shows in arenas only, so a macro there could never apply
+    if unit == 'arenaParty' then return end
+
     -- Card 3: Visibility
     local visCard = page:Card(L['Visibility'], 'unitOn')
     local visRow = visCard:Row(rowHL, 0)

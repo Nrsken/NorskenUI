@@ -509,8 +509,10 @@ function UF:ApplySettings(part, configKey, element, key)
         end, configKey)
         if def then return end
 
+        -- Party and Friendly Arena both decide which group draws an arena team
+        local arenaTeam = part == Apply.Visibility and (configKey == 'party' or configKey == 'arenaParty')
         for groupKey in pairs(UF.GroupConfigs) do
-            if not configKey or configKey == groupKey then
+            if not configKey or configKey == groupKey or arenaTeam then
                 if part == Apply.Visibility then
                     self:ApplyGroupVisibility(groupKey)
                 else

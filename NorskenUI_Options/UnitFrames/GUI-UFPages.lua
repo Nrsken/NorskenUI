@@ -16,9 +16,9 @@ local SECTIONS = {
     { key = 'health',         text = L['Health'] },
     { key = 'power',          text = L['Power'] },
     { key = 'castbar',        text = L['Castbar'] },
-    { key = 'arenaspec',      text = L['Spec'], arenaOnly = true },
-    { key = 'arenatrinket',   text = L['Trinket'], arenaOnly = true },
-    { key = 'arenadr',        text = L['Diminishing Returns'], arenaOnly = true },
+    { key = 'arenaspec',      text = L['Spec'], units = { arena = true } },
+    { key = 'arenatrinket',   text = L['Trinket'], units = { arena = true, arenaParty = true } },
+    { key = 'arenadr',        text = L['Diminishing Returns'], units = { arena = true } },
     { key = 'tags',           text = L['Tags'] },
     { key = 'dispel',         text = L['Dispel'] },
     { key = 'indicators',     text = L['Status Icons'] },
@@ -55,7 +55,7 @@ local function SectionItems(unit)
         skip = skip or (isGroup and section.key == 'castbar') or (not isGroup and section.key == 'group')
         -- Defensives only exist on party and raid frames
         skip = skip or (not isGroup and section.key == 'auradefensives')
-        skip = skip or (section.arenaOnly and unit ~= 'arena')
+        skip = skip or (section.units and not section.units[unit])
 
         if not skip then
             items[#items + 1] = { key = section.key, text = section.text }
@@ -112,7 +112,7 @@ local function SearchTerms(unit)
     end
 
     for _, section in ipairs(SECTIONS) do
-        if section.arenaOnly and unit == 'arena' then
+        if section.units and section.units[unit] then
             terms[#terms + 1] = { text = section.text, itemKey = section.key }
         end
     end

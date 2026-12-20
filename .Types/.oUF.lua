@@ -773,6 +773,7 @@ function auras:AddSlot(filter, options) end
 ---@class UnitFramesGroup
 ---@field container NUI.UnitFrames.GroupContainer
 ---@field headers oUF.Header[]
+---@field size number frames per header, from UF.GroupSizes
 ---@field shownGroups? string the subgroups the headers currently draw, as a comparable signature; set by LayoutGroup
 
 ---@class UnitFramesGrowth

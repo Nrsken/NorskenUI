@@ -30,7 +30,7 @@ UF.Chains = {
 
 UF.RaidTiers = { 'raid1', 'raid2', 'raid3' }
 
-UF.GroupUnits = { 'party' }
+UF.GroupUnits = { 'party', 'arenaParty' }
 for _, tier in ipairs(UF.RaidTiers) do
     UF.GroupUnits[#UF.GroupUnits + 1] = tier
 end
@@ -41,7 +41,7 @@ for _, unit in ipairs(UF.GroupUnits) do
 end
 
 UF.MAX_RAID_GROUPS = 8
-UF.GroupCounts = { party = 1 }
+UF.GroupCounts = { party = 1, arenaParty = 1 }
 for _, tier in ipairs(UF.RaidTiers) do
     UF.GroupCounts[tier] = UF.MAX_RAID_GROUPS
 end
@@ -58,9 +58,14 @@ for _, unit in ipairs(UF.GroupUnits) do
     UF.Units[#UF.Units + 1] = unit
 end
 
-UF.UnitLabels = { player = L['Player'], target = L['Target'], targettarget = L['Target of Target'], focus = L['Focus'], focustarget = L['Focus Target'], pet = L['Pet'], pettarget = L['Pet Target'], boss = L['Boss'], arena = L['Arena'], party = L['Party'], raid1 = L['Raid 1'], raid2 = L['Raid 2'], raid3 = L['Raid 3'], }
+UF.UnitLabels = { player = L['Player'], target = L['Target'], targettarget = L['Target of Target'], focus = L['Focus'], focustarget = L['Focus Target'], pet = L['Pet'], pettarget = L['Pet Target'], boss = L['Boss'], arena = L['Enemy Arena'], party = L['Party'], arenaParty = L['Friendly Arena'], raid1 = L['Raid 1'], raid2 = L['Raid 2'], raid3 = L['Raid 3'], }
 UF.NoPower = { targettarget = true, focustarget = true, pettarget = true, }
 UF.GROUP_SIZE = 5
+-- An arena team is three at most, as a brawl shows the raid frames instead
+UF.GroupSizes = { party = UF.GROUP_SIZE, arenaParty = 3 }
+for _, tier in ipairs(UF.RaidTiers) do
+    UF.GroupSizes[tier] = UF.GROUP_SIZE
+end
 UF.frames = UF.frames or {}
 UF.groups = UF.groups or {}
 UF.BaseLevels = { Background = 1, Bar = 2, }
@@ -218,7 +223,7 @@ function UF.ShowGroup(unit)
     local key = UF.ConfigKey(unit)
     if UF.Chains[key] then
         return 'bossArena'
-    elseif key == 'party' then
+    elseif key == 'party' or key == 'arenaParty' then
         return 'party'
     end
     return UF.GroupConfigs[key] and 'raid' or 'solo'

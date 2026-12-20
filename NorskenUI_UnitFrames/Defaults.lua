@@ -980,6 +980,55 @@ UF.Defaults = {
                 RaidIcon = { Size = 20 },
             },
         },
+        arenaParty = {
+            Enabled = false,
+            Auras = {
+                Buffs = { Enabled = false },
+                Debuffs = { Enabled = false },
+            },
+            Trinket = {
+                Enabled = true,
+                Size = 50,
+                Position = { AnchorFrom = 'LEFT', AnchorTo = 'RIGHT', XOffset = 1, YOffset = 0 },
+            },
+            Power = {
+                Roles = { TANK = true, HEALER = true, DAMAGER = true },
+                -- None picked means every class
+                Classes = {},
+                Enabled = false,
+            },
+            Width = 220,
+            Height = 50,
+            anchorFrameType = 'UIPARENT',
+            ParentFrame = 'UIParent',
+            -- Mirrors arena's, so each row lines up with an opponent's
+            Position = {
+                AnchorFrom = 'RIGHT',
+                AnchorTo = 'CENTER',
+                XOffset = -294,
+                YOffset = 48,
+            },
+            Group = {
+                GrowthDirection = 'UP',
+                HorizontalSpacing = 1,
+                VerticalSpacing = 26,
+                ShowPlayer = true,
+                StartFromCenter = false,
+                SortBy = 'ROLE',
+                SortMethod = 'INDEX',
+                SortDirection = 'ASC',
+                RoleOrder = { 'TANK', 'HEALER', 'DAMAGER' },
+            },
+            Castbar = {
+                -- Never constructed on group units
+                Enabled = false,
+            },
+            Tags = {
+                TagOne = {
+                    Tag = '[NUF:name:target:smartcolor]',
+                },
+            },
+        },
         raid1 = {
             Dispel = {
                 UseGlobal = true,
