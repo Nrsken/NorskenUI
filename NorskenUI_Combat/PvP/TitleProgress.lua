@@ -5,6 +5,7 @@ local TitleProgress = NRSKNUI:GetModule('TitleProgress')
 function TitleProgress:UpdateDB() self.db = self.namespace.profile end
 
 local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo
+local GetAchievementNumCriteria = GetAchievementNumCriteria
 local GetCurrentArenaSeason = GetCurrentArenaSeason
 local GetPersonalRatedInfo = GetPersonalRatedInfo
 local hooksecurefunc = hooksecurefunc
@@ -42,9 +43,11 @@ local function Update()
     local titles = SEASON_TITLES[GetCurrentArenaSeason()]
     local db = TitleProgress.db
     for title, text in pairs(texts) do
-        if titles and db[title] and TitleProgress:IsEnabled() then
+        local achievementID = titles and db[title] and TitleProgress:IsEnabled() and titles[title]
+        -- The game can have no criteria for it yet, when asking for one errors
+        if achievementID and GetAchievementNumCriteria(achievementID) > 0 then
             -- The only criterion counts wins at Elite rating
-            local _, _, completed, quantity, reqQuantity = GetAchievementCriteriaInfo(titles[title], 1)
+            local _, _, completed, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementID, 1)
             local color = db.ProgressingColor
             if completed then
                 color = db.CompletedColor
