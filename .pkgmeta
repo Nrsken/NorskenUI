@@ -28,6 +28,9 @@ externals:
     Libs/LibDualSpec-1.0:
         url: https://github.com/AdiAddons/LibDualSpec-1.0.git
         branch: master
+    Libs/DRList-1.0:
+        url: https://github.com/wardz/DRList-1.0.git
+        branch: master
 
 ignore:
     - README.md

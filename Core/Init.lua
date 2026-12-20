@@ -60,4 +60,5 @@ NRSKNUI.Libs = {
     LD = _G.LibStub('LibDeflate'),
     LDB = _G.LibStub('LibDataBroker-1.1'),
     LDS = _G.LibStub('LibDualSpec-1.0'),
+    DRL = _G.LibStub('DRList-1.0'),
 }
