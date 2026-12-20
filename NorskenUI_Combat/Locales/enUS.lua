@@ -55,6 +55,10 @@ L['Only Show Cast'] = true
 L['Combat Res'] = true
 L['Max'] = true
 
+-- QueueTimer
+L['Queue Timer'] = true
+L['Expires in %s'] = true
+
 -- MissingBuffs
 L['<1m'] = true
 L['Eating'] = true

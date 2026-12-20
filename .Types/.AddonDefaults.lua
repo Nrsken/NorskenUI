@@ -59,6 +59,7 @@
 ---@field Miscellaneous NRSKNUI.DBProfile.Miscellaneous
 ---@field MissingBuffs NRSKNUI.DBProfile.MissingBuffs
 ---@field MissingItems NRSKNUI.DBProfile.MissingItems
+---@field QueueTimer NRSKNUI.DBProfile.QueueTimer
 ---@field RangeChecker NRSKNUI.DBProfile.RangeChecker
 ---@field RerollKeystone NRSKNUI.DBProfile.RerollKeystone
 ---@field Skinning NRSKNUI.DBProfile.Skinning
@@ -1194,6 +1195,33 @@
 
 ---@class NRSKNUI.DBProfile.MissingItems.Items
 ---@field [string] any
+
+---@class NRSKNUI.DBProfile.QueueTimer : NorskenCore.PositionedSettings
+---@field [string] any
+---@field Countdown boolean
+---@field CountdownSound boolean
+---@field Enabled boolean
+---@field FontFace string
+---@field FontOutline string
+---@field FontShadow NRSKNUI.DBProfile.QueueTimer.FontShadow
+---@field FontSize number
+---@field HurryColor table
+---@field ParentFrame string
+---@field Position NorskenCore.Position
+---@field QueuedText boolean
+---@field SafeColor table
+---@field Strata string
+---@field TextColor table
+---@field TitleColor table
+---@field UrgentColor table
+---@field anchorFrameType string
+
+---@class NRSKNUI.DBProfile.QueueTimer.FontShadow
+---@field [string] any
+---@field Color table
+---@field Enabled boolean
+---@field OffsetX number
+---@field OffsetY number
 
 ---@class NRSKNUI.DBProfile.RangeChecker
 ---@field [string] any

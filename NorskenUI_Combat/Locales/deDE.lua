@@ -53,6 +53,10 @@ L['Only Show Cast'] = "Nur Zauberbalken anzeigen"
 
 -- CombatRes
 L['Combat Res'] = "Kampf-Rez"
+
+-- QueueTimer
+L['Queue Timer'] = "Warteschlangen-Timer"
+L['Expires in %s'] = "Läuft ab in %s"
 L['Max'] = "Max."
 
 -- MissingBuffs

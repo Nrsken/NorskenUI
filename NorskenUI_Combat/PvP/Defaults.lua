@@ -12,3 +12,34 @@ TitleProgress.Defaults = {
     ProgressingColor = Theme.warning,
     CompletedColor = Theme.success,
 }
+
+local QueueTimer = NRSKNUI:GetModule('QueueTimer')
+QueueTimer.Defaults = {
+    Enabled = true,
+    Countdown = true,
+    CountdownSound = true,
+    SafeColor = Theme.success,
+    HurryColor = Theme.warning,
+    UrgentColor = Theme.error,
+    QueuedText = true,
+    TitleColor = { 1, 0.58, 0, 1 },
+    TextColor = { 1, 1, 1, 1 },
+    FontFace = NRSKNUI.GLOBAL_MEDIA,
+    FontSize = 16,
+    FontOutline = NRSKNUI.GLOBAL_MEDIA,
+    FontShadow = {
+        Enabled = false,
+        Color = { 0, 0, 0, 1 },
+        OffsetX = 1,
+        OffsetY = -1,
+    },
+    Strata = 'HIGH',
+    anchorFrameType = 'UIPARENT',
+    ParentFrame = 'UIParent',
+    Position = {
+        AnchorFrom = 'TOP',
+        AnchorTo = 'TOP',
+        XOffset = 0,
+        YOffset = -180,
+    },
+}

@@ -13,5 +13,6 @@ GUIFrame:AddSidebarEntry({
     defaultExpanded = false,
     items = {
         { id = 'titleProgress', text = L['Title Progress'], module = 'TitleProgress' },
+        { id = 'queueTimer', text = L['Queue Timer'], module = 'QueueTimer' },
     }
 })

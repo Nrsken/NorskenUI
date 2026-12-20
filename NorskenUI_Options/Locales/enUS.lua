@@ -905,6 +905,18 @@ L['Cannot Progress'] = true
 L['Progressing'] = true
 L['Completed'] = true
 
+-- PvP: Queue Timer --
+L['Ready Popup'] = true
+L['Countdown'] = true
+L['The time left to accept, in place of the popup title.'] = true
+L['Alarm Sound'] = true
+L['Plays at 20, 10 and 5 seconds left.'] = true
+L['Over 20 Seconds'] = true
+L['Under 20 Seconds'] = true
+L['Under 10 Seconds'] = true
+L['Queued Text'] = true
+L['Each queue with its average wait and time in queue.'] = true
+L['Queue Name'] = true
 -- Skinning: Frames --
 L['Frames'] = true
 L['Frame Skinning'] = true

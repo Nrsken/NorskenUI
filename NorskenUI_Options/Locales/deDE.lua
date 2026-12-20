@@ -903,6 +903,18 @@ L['Cannot Progress'] = "Kein Fortschritt möglich"
 L['Progressing'] = "Im Fortschritt"
 L['Completed'] = "Abgeschlossen"
 
+-- PvP: Queue Timer --
+L['Ready Popup'] = "Bereitschaftsfenster"
+L['Countdown'] = "Countdown"
+L['The time left to accept, in place of the popup title.'] = "Die verbleibende Zeit zum Annehmen, anstelle des Fenstertitels."
+L['Alarm Sound'] = "Alarmton"
+L['Plays at 20, 10 and 5 seconds left.'] = "Ertönt bei 20, 10 und 5 verbleibenden Sekunden."
+L['Over 20 Seconds'] = "Über 20 Sekunden"
+L['Under 20 Seconds'] = "Unter 20 Sekunden"
+L['Under 10 Seconds'] = "Unter 10 Sekunden"
+L['Queued Text'] = "Warteschlangentext"
+L['Each queue with its average wait and time in queue.'] = "Jede Warteschlange mit durchschnittlicher Wartezeit und Zeit in der Warteschlange."
+L['Queue Name'] = "Warteschlangenname"
 -- Skinning: Frames --
 L['Frames'] = "Fenster"
 L['Frame Skinning'] = "Fenster-Skins"
