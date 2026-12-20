@@ -8,7 +8,7 @@ local math_rad = math.rad
 local STEPPER_ARROW_SIZE = 20
 local ARROW_ATLAS = 'CovenantSanctum-Renown-Arrow-Depressed'
 local ARROW_TEXTURE = NRSKNUI.Media.GUITextures .. 'collapse.tga'
-local EDGE_TEXTURE = NRSKNUI.Media.GUITextures .. 'arrow-to-line.png'
+local EDGE_TEXTURE = NRSKNUI.MediaPath .. 'GUITextures\\arrow-to-line.png'
 
 local ARROW_ROTATION = { left = 0, up = math_rad(-90), down = math_rad(90), right = math_rad(180), }
 -- The texture points down where the atlas points left

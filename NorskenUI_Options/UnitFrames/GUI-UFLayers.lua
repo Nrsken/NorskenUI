@@ -150,7 +150,7 @@ local function IconSpec(key)
         Power = { icon = bar, iconColor = RGBA(NRSKNUI.Colors.power[0]) },
         Castbar = { icon = bar, iconColor = RGBA(general.Colors.Castbar) },
         Dispel = {
-            icon = general.Dispel.Style == 'Gradient' and NRSKNUI.Media.Gradient or NRSKNUI.WhiteTexture,
+            icon = general.Dispel.Style == 'Gradient' and UF.DISPEL_GRADIENT or NRSKNUI.WhiteTexture,
             iconColor = RGBA(NRSKNUI.Colors.dispel.Magic),
         },
         Border = { icon = NRSKNUI.WhiteTexture, iconColor = { 0.17, 0.17, 0.19, 1 } },

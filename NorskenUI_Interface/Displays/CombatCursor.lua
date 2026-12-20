@@ -13,18 +13,19 @@ local GetSpellCooldown = C_Spell.GetSpellCooldown
 
 local UIParent = UIParent
 
-local HOLD_DELAY = 0.15 -- For mouse button held visibility modes, without delay normal clicks shows the ring.
+local HOLD_DELAY = 0.15 -- Mouse held modes wait so a plain click doesn't show the ring
+local CIRCLE_MEDIA = NRSKNUI.MediaPath .. 'CursorCircles\\'
 
 ---@class CursorCircleTexture
 ---@field key string
 ---@field path string
 local circleTypes = {
-    { key = 'Circle 1', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\Circle.tga' },
-    { key = 'Circle 2', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\Aura73.tga' },
-    { key = 'Circle 3', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\Aura103.tga' },
-    { key = 'Circle 4', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\nauraThin.png' },
-    { key = 'Circle 5', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\nauraMedium.png' },
-    { key = 'Circle 6', path = 'Interface\\AddOns\\NorskenCore\\Media\\CursorCircles\\nauraThick.png' },
+    { key = 'Circle 1', path = CIRCLE_MEDIA .. 'Circle.tga' },
+    { key = 'Circle 2', path = CIRCLE_MEDIA .. 'Aura73.tga' },
+    { key = 'Circle 3', path = CIRCLE_MEDIA .. 'Aura103.tga' },
+    { key = 'Circle 4', path = CIRCLE_MEDIA .. 'nauraThin.png' },
+    { key = 'Circle 5', path = CIRCLE_MEDIA .. 'nauraMedium.png' },
+    { key = 'Circle 6', path = NRSKNUI.Media.Ring },
 }
 
 ---@class GCDModeOption

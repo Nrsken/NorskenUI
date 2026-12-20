@@ -13,6 +13,9 @@ local IsSpellInSpellBook = C_SpellBook.IsSpellInSpellBook
 
 local AuraFilters = AuraUtil.AuraFilters
 
+-- A top to bottom white fade, tinted in the dispel type's color
+UF.DISPEL_GRADIENT = NRSKNUI.MediaPath .. 'UnitFrames\\white_gradient.tga'
+
 local SOURCE_TOKENS = {
     raid = AuraFilters.RaidPlayerDispellable,
     any = AuraFilters.Dispellable,
@@ -118,7 +121,7 @@ local function StyleHighlight(frame, entry)
 
     local alpha, untyped = cfg.Alpha or 1, cfg.ShowWithoutDispelType == true
     local tint, border, style = dispel.tint, dispel.border, dispel.style
-    tint.Texture = cfg.Style == 'Gradient' and NRSKNUI.Media.Gradient or ''
+    tint.Texture = cfg.Style == 'Gradient' and UF.DISPEL_GRADIENT or ''
     tint.Color[4], tint.DispelUntyped = alpha, untyped
     -- the border is its own setting rather than a style, so it draws over either; size 0 is off
     border.Enabled = (cfg.BorderSize or 0) > 0

@@ -537,7 +537,7 @@ end)
 -- Currency --
 
 local AMOUNT_BUTTON_GAP = 2
-local LONG_ARROW_TEXTURE = NRSKNUI.Media.GUITextures .. 'right-arrow.png'
+local LONG_ARROW_TEXTURE = NRSKNUI.MediaPath .. 'GUITextures\\right-arrow.png'
 local LONG_ARROW_SIZE = 32
 
 ---@param row NUIListRow

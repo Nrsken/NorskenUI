@@ -15,6 +15,7 @@
 ---@field GroupUnits string[]
 ---@field Units string[]
 ---@field GROUP_SIZE number
+---@field DISPEL_GRADIENT string
 ---@field GroupSizes table<string, number> how many frames one header of a group config holds
 ---@field GroupConfigs table<string, boolean>
 ---@field UnitLabels table<string, string>

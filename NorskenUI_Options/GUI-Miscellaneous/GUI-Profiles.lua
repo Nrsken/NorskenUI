@@ -63,7 +63,7 @@ local function ProfileActions(PM, rebuildAll)
 
         return {
             {
-                icon = TEX .. 'profile-reset.png',
+                icon = NRSKNUI.MediaPath .. 'GUITextures\\profile-reset.png',
                 tooltip = L['Reset Profile'],
                 onClick = function()
                     GUI:Prompt({
@@ -76,7 +76,7 @@ local function ProfileActions(PM, rebuildAll)
                 end,
             },
             {
-                icon = TEX .. 'profile-rename.png',
+                icon = NRSKNUI.MediaPath .. 'GUITextures\\profile-rename.png',
                 tooltip = L['Rename Profile'],
                 onClick = function()
                     GUI:Prompt({

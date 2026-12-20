@@ -8,10 +8,10 @@ local CreateFrame = CreateFrame
 local ipairs = ipairs
 local _G = _G
 
-local CREST_BACK_TEXTURE = NRSKNUI.Media.Banners .. 'BannerCrestBack.png'
-local CREST_TEXTURE = NRSKNUI.Media.Banners .. 'BannerCrest.png'
-local LINE_TEXTURE = NRSKNUI.Media.Banners .. 'BannerLine.png'
-local BAR_TEXTURE = NRSKNUI.Media.Banners .. 'BannerBar.png'
+local CREST_BACK_TEXTURE = NRSKNUI.MediaPath .. 'Banners\\BannerCrestBack.png'
+local CREST_TEXTURE = NRSKNUI.MediaPath .. 'Banners\\BannerCrest.png'
+local LINE_TEXTURE = NRSKNUI.MediaPath .. 'Banners\\BannerLine.png'
+local BAR_TEXTURE = NRSKNUI.MediaPath .. 'Banners\\BannerBar.png'
 
 -- Odd, so it centers on a 1px line without landing between pixels
 local CREST_SIZE = 21
