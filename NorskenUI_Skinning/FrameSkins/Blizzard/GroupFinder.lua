@@ -21,6 +21,9 @@ local ROW_BG_COLOR = { 1, 1, 1, 0.03 }
 local ROW_RIGHT_NUDGE = 3
 local CATEGORY_SELECTED_ALPHA = 0.15
 local CATEGORY_ART_INSET = 2
+-- Blizzard's anchor for the first category button, from LFGList.xml
+local CATEGORY_BUTTON_X_OFFSET = -3
+local CATEGORY_BUTTON_Y_OFFSET = -77
 local COVER_DIM_ALPHA = 0.5
 
 local ROLE_CHECK_SIZE = 18
@@ -411,6 +414,13 @@ local function SkinCategorySelection(S, selection)
 
     S:HandleButton(selection.FindGroupButton)
     S:HandleButton(selection.StartGroupButton)
+
+    -- The PvP stub is 339 wide to the PvE one's 338, which centers the buttons on half pixels
+    -- Both stubs hang the list in with SetAllPoints, so the snap follows each move
+    hooksecurefunc(selection:GetParent(), 'SetAllPoints', function()
+        selection.CategoryButtons[1]:NCSetGridPoint('TOP', selection, 'TOP', CATEGORY_BUTTON_X_OFFSET,
+            CATEGORY_BUTTON_Y_OFFSET)
+    end)
 
     selection.NUIUpdateSkinColors = RecolorCategoryButtons
     S:RegisterSkinned(selection)
