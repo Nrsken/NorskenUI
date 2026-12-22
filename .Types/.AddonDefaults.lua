@@ -519,7 +519,7 @@
 ---@field XOffset number
 ---@field YOffset number
 
----@class NRSKNUI.DBProfile.HealerCCSound
+---@class NRSKNUI.DBProfile.HealerCCSound : NorskenCore.AuraSoundEvent
 ---@field [string] any
 ---@field Categories NRSKNUI.DBProfile.HealerCCSound.Categories
 ---@field Channel string

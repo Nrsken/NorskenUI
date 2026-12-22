@@ -2,39 +2,22 @@
 local NRSKNUI = _G.NorskenUI
 ---@class HealerCCSoundModule
 local HealerCCSound = NRSKNUI:GetModule('HealerCCSound')
+local HEALER_UNIT = NRSKNUI.AuraTriggers.HEALER_UNIT
 local DRList = NRSKNUI.Libs.DRL
 function HealerCCSound:UpdateDB() self.db = self.namespace.profile end
 
-local InCombatLockdown = InCombatLockdown
 local IsInInstance = IsInInstance
-local wipe = table.wipe
 local ipairs = ipairs
 local pairs = pairs
 local type = type
 
-local RemoveAuraSound = C_UnitAuras.RemoveAuraSound
-local AddAuraSound = C_UnitAuras.AddAuraSound
-
-local UnitAuraSoundTrigger = Enum.UnitAuraSoundTrigger
-
 -- DRList's retail categories, in the options' order
 HealerCCSound.CATEGORIES = { 'stun', 'incapacitate', 'disorient', 'silence', 'root', 'disarm', 'knockback', 'taunt' }
 
-local ROSTER_EVENTS = { 'GROUP_ROSTER_UPDATE', 'PLAYER_ROLES_ASSIGNED' }
-
-local soundIDs = {} ---@type number[]
-local soundInfo = {} ---@type UnitAuraSoundInfo
-local registeredUnit ---@type string?
+local sounds = NRSKNUI:NewAuraSounds()
+local soundEntry = {} ---@type NorskenCore.AuraSoundEntry
 
 -- Sounds --
-
-local function RemoveSounds()
-    for _, id in ipairs(soundIDs) do
-        RemoveAuraSound(id)
-    end
-    wipe(soundIDs)
-    registeredUnit = nil
-end
 
 -- A spell with a shared DR lists every category it counts for
 ---@param category string|string[]
@@ -52,50 +35,27 @@ end
 
 -- The game plays them itself when a picked CC lands, as the healer's auras can't be read
 local function AddSounds()
-    if InCombatLockdown() then
-        NRSKNUI:RunWhenSafe(AddSounds)
-        return
-    end
-
-    local unit = NRSKNUI:GetPartyHealer()
-    if unit == registeredUnit then return end
-
-    RemoveSounds()
     local db = HealerCCSound.db
-    local path = db.Sound ~= 'None' and NRSKNUI:ResolveMediaPath('sound', db.Sound)
-    if not unit or not path then return end
-
-    soundInfo.unitToken = unit
-    soundInfo.soundFileName = path
-    soundInfo.outputChannel = db.Channel
-    soundInfo.throttleSeconds = db.Throttle
+    soundEntry.Apply = db
+    soundEntry.Throttle = db.Throttle
     for spellID, category in pairs(DRList:GetSpells()) do
         if IsPicked(category, db.Categories) then
-            soundInfo.spellID = spellID
-            local id = AddAuraSound(UnitAuraSoundTrigger.Added, soundInfo)
-            if id then
-                soundIDs[#soundIDs + 1] = id
-            end
+            sounds:Set(spellID, HEALER_UNIT, spellID, soundEntry)
+        else
+            sounds:Remove(spellID)
         end
     end
-    registeredUnit = unit
 end
 
 -- Zone --
 
--- Arena only, so the roster is watched there alone
+-- Arena only, the registry follows the healer from there
 function HealerCCSound:UpdateZone()
     local _, instanceType = IsInInstance()
     if instanceType == 'arena' then
-        for _, event in ipairs(ROSTER_EVENTS) do
-            self:RegisterEvent(event, AddSounds)
-        end
         AddSounds()
     else
-        for _, event in ipairs(ROSTER_EVENTS) do
-            self:UnregisterEvent(event)
-        end
-        RemoveSounds()
+        sounds:Clear()
     end
 end
 
@@ -103,8 +63,6 @@ end
 
 ---@param _ NorskenCore.Apply
 function HealerCCSound:ApplySettings(_)
-    -- The sound, channel, throttle and categories go into each registration
-    RemoveSounds()
     if self:IsEnabled() then
         self:UpdateZone()
     end
@@ -118,5 +76,5 @@ function HealerCCSound:OnEnable()
 end
 
 function HealerCCSound:OnDisable()
-    RemoveSounds()
+    sounds:Clear()
 end
