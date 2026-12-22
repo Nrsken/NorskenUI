@@ -449,8 +449,8 @@ function MissingBuffs:CollectBagItems(entry)
     end
 
     for _, item in ipairs(self.ConsumableItems[entry.itemList --[[@as string]]]) do
-        local itemID = type(item) == 'table' and item.itemID or item
-        local fits = type(item) ~= 'table' or not item.weaponType or item.weaponType == weaponType
+        local itemID = type(item) == 'number' and item or item.itemID
+        local fits = type(item) == 'number' or not item.weaponType or item.weaponType == weaponType
         if fits and GetItemCount(itemID) > 0 then out[#out + 1] = itemID end
     end
     return out
