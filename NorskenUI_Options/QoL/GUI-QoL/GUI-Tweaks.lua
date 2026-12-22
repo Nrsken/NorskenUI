@@ -65,19 +65,12 @@ local function BuildWhisperSoundsTab(page, db)
     for _, sound in ipairs(sounds) do
         local row = soundCard:Row(sound.last and rowHL or rowH, sound.last and 0 or nil)
         row:Dropdown(sound.label, {
-            width = 0.6,
+            width = 1,
             media = 'sound',
             searchable = true,
             conditions = { 'whisperSounds' },
             value = ws[sound.dbKey],
             callback = function(key) ws[sound.dbKey] = key end,
-        })
-        row:Button(L['Test'], {
-            width = 0.4,
-            yOffset = -14,
-            height = 24,
-            conditions = { 'whisperSounds' },
-            callback = function() NRSKNUI:PlaySafeSound(ws[sound.dbKey]) end,
         })
     end
 end
