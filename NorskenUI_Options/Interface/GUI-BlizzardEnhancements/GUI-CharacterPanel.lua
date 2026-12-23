@@ -194,32 +194,29 @@ local function BuildFontsView(page, db)
     })
 end
 
-local items = {
-    { type = 'label', key = 'panel', text = L['Character Panel'] },
-    { key = 'gear',  text = L['Gear'] },
-    { key = 'texts', text = L['Panel Texts'] },
-    { key = 'fonts', text = L['Fonts'] },
-}
-
 GUI:RegisterPage('characterPanel', {
-    mode = 'clean',
+    mode = 'tabs',
     search = {
         L['Show Decimal Item Level'], L['Show Faction Tag'], L['Show Realm & Race'],
         L['Show Item Track Letters'], L['Enable Gem Socket Helper'], L['Enable Enchant Helper'],
     },
-    sidebar = { items = items },
-    build = function(page, _, itemKey)
+    tabs = {
+        { id = 'gear',  text = L['Gear'] },
+        { id = 'texts', text = L['Panel Texts'] },
+        { id = 'fonts', text = L['Fonts'] },
+    },
+    build = function(page, tabId)
         local db = NRSKNUI.CharacterPanel.db
         if not db then return end
 
         page:SetEnabled(function() return db.Enabled end)
 
-        if itemKey == 'texts' then
-            BuildTextsView(page, db)
-        elseif itemKey == 'fonts' then
-            BuildFontsView(page, db)
-        else
+        if tabId == 'gear' then
             BuildGearView(page, db)
+        elseif tabId == 'texts' then
+            BuildTextsView(page, db)
+        elseif tabId == 'fonts' then
+            BuildFontsView(page, db)
         end
     end,
 })
