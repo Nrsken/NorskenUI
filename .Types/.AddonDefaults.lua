@@ -895,8 +895,6 @@
 ---@field Enabled boolean
 ---@field EnterAccept boolean
 ---@field FixBlizzardBugs boolean
----@field HideBossBanner boolean
----@field HideTalkingHead boolean
 ---@field WhisperSounds NRSKNUI.DBProfile.Miscellaneous.Tweaks.WhisperSounds
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.Tweaks.WhisperSounds
@@ -1320,7 +1318,7 @@
 ---@field ActionBars? NRSKNUI.DBProfile.Skinning.ActionBars
 ---@field Battlenet NRSKNUI.DBProfile.Skinning.Battlenet
 ---@field BlizzardElements NRSKNUI.DBProfile.Skinning.BlizzardElements
----@field BlizzardMouseover NRSKNUI.DBProfile.Skinning.BlizzardMouseover
+---@field BlizzardHide NRSKNUI.DBProfile.Skinning.BlizzardHide
 ---@field BlizzardRM NRSKNUI.DBProfile.Skinning.BlizzardRM
 ---@field Chatv2 NRSKNUI.DBProfile.Skinning.Chatv2
 ---@field DetailsBackdrop NRSKNUI.DBProfile.Skinning.DetailsBackdrop
@@ -2109,22 +2107,12 @@
 ---@field Spacing number
 ---@field anchorFrameType string
 
----@class NRSKNUI.DBProfile.Skinning.BlizzardMouseover
----@field [string] any
----@field Alpha number
----@field Enabled boolean
----@field FadeInDuration number
----@field FadeOutDuration number
----@field mouseoverElements NRSKNUI.DBProfile.Skinning.BlizzardMouseover.mouseoverElements
-
----@class NRSKNUI.DBProfile.Skinning.BlizzardMouseover.mouseoverElements
----@field [string] any
----@field Bags NRSKNUI.DBProfile.Skinning.BlizzardMouseover.mouseoverElements.Bags
-
----@class NRSKNUI.DBProfile.Skinning.BlizzardMouseover.mouseoverElements.Bags
+---@class NRSKNUI.DBProfile.Skinning.BlizzardHide
 ---@field [string] any
 ---@field Enabled boolean
----@field Hide boolean
+---@field HideBags boolean
+---@field HideBossBanner boolean
+---@field HideTalkingHead boolean
 
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardRM
 ---@field [string] any

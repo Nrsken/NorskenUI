@@ -14,7 +14,7 @@ GUIFrame:AddSidebarEntry({
     items = {
         { id = 'actionBars',        text = L['Action Bars'], module = 'ActionBars' },
         { id = 'blizzardFonts',     text = L['Blizzard Fonts'], module = 'BlizzardMessages' },
-        { id = 'blizzardMouseover', text = L['Blizzard Mouseover'], elvUIDisabled = true, module = 'BlizzardMouseover' },
+        { id = 'blizzardHide',      text = L['Blizzard Hide'], elvUIDisabled = true, module = 'BlizzardHide' },
         { id = 'chat',              text = L['Chat'], module = 'Chatv2' },
         { id = 'detailsBackdrop',   text = L['Details Backdrop'], module = 'DetailsBackdrop' },
         { id = 'frameSkins',        text = L['Frames'],             elvUIDisabled = true, module = 'Skinning' },

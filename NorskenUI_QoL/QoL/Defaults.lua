@@ -44,8 +44,6 @@ local Tweaks = NRSKNUI:GetModule('Tweaks')
 Tweaks.dbKey = 'Miscellaneous.Tweaks'
 Tweaks.Defaults = {
     Enabled = true,
-    HideTalkingHead = true,
-    HideBossBanner = true,
     EnterAccept = false,
     FixBlizzardBugs = true,
 

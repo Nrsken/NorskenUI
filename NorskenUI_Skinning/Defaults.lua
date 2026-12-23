@@ -311,20 +311,12 @@ Skinning.Defaults = {
             FadeOutDuration = 0.2,
         },
     },
-    -- Blizzard Element Mouseover
-    BlizzardMouseover = {
-        -- General Settings
+    -- Blizzard Hide
+    BlizzardHide = {
         Enabled = true,
-        Alpha = 0.0,
-        FadeInDuration = 0.2,
-        FadeOutDuration = 1,
-        -- Elements
-        mouseoverElements = {
-            Bags = {
-                Enabled = true,
-                Hide = false,
-            },
-        },
+        HideBags = true,
+        HideTalkingHead = true,
+        HideBossBanner = true,
     },
 
     -- UI Widgets Skinning (M+ timer, power bars, etc.)

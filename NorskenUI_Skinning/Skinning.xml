@@ -5,7 +5,6 @@
     <Script file='Defaults.lua' />
     <Script file='Migrations.lua' />
     <Include file="FrameSkins\FrameSkins.xml" />
-    <Include file="BlizzardMouseover\BlizzardMouseover.xml" />
 
     <Script file='BlizzObjectiveTracker.lua' />
     <Script file='BlizzardFonts.lua' />
@@ -18,4 +17,5 @@
     <Script file='ChatMessageHandler.lua' />
     <Script file='Chatv2.lua' />
     <Script file='DetailsBackdrop.lua' />
+    <Script file='BlizzardHide.lua' />
 </Ui>

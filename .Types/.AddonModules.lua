@@ -44,7 +44,7 @@
 ---@class VendorModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TalentsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class AutomationModule : NorskenCore.ModuleBase, AceEvent-3.0
----@class TweaksModule : NorskenCore.ModuleBase, AceEvent-3.0, AceHook-3.0
+---@class TweaksModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class XPBarModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class CopyAnythingModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class RecuperateModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -114,7 +114,8 @@
 ---@class BlizzObjectiveTrackerModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@field db NRSKNUI.DBProfile.Skinning.BlizzardElements.ObjectiveTracker
 ---@field skinDB NRSKNUI.DBProfile.Skinning.BlizzardElements the FrameSkins table it sits under, for the shared font face and shadow
----@class BlizzardMouseoverModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class BlizzardHideModule : NorskenCore.ModuleBase, AceHook-3.0
+---@field db NRSKNUI.DBProfile.Skinning.BlizzardHide
 ---@class BigWigsTimersModule : NorskenCore.ModuleBase, AceEvent-3.0, AceTimer-3.0, AceHook-3.0
 ---@field db NRSKNUI.DBProfile.BigWigsTimers
 ---@field bars table<string, BigWigsTimers.Bar>
@@ -191,7 +192,7 @@
 ---@field HealerCCSound HealerCCSoundModule
 ---@field FriendlyClassIcons FriendlyClassIconsModule
 ---@field BlizzObjectiveTracker BlizzObjectiveTrackerModule
----@field BlizzardMouseover BlizzardMouseoverModule
+---@field BlizzardHide BlizzardHideModule
 ---@field BigWigsTimers BigWigsTimersModule
 ---@field CooldownStrings CooldownStringsModule
 ---@field AuraMatrix AuraMatrixModule
@@ -242,7 +243,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "HealerCCSound", silent?: boolean): HealerCCSoundModule
 ---@overload fun(self: NorskenUI, name: "FriendlyClassIcons", silent?: boolean): FriendlyClassIconsModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", silent?: boolean): BlizzObjectiveTrackerModule
----@overload fun(self: NorskenUI, name: "BlizzardMouseover", silent?: boolean): BlizzardMouseoverModule
+---@overload fun(self: NorskenUI, name: "BlizzardHide", silent?: boolean): BlizzardHideModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", silent?: boolean): BigWigsTimersModule
 ---@overload fun(self: NorskenUI, name: "CooldownStrings", silent?: boolean): CooldownStringsModule
 ---@overload fun(self: NorskenUI, name: "AuraMatrix", silent?: boolean): AuraMatrixModule
@@ -292,7 +293,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "HealerCCSound", ...: string): HealerCCSoundModule
 ---@overload fun(self: NorskenUI, name: "FriendlyClassIcons", ...: string): FriendlyClassIconsModule
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", ...: string): BlizzObjectiveTrackerModule
----@overload fun(self: NorskenUI, name: "BlizzardMouseover", ...: string): BlizzardMouseoverModule
+---@overload fun(self: NorskenUI, name: "BlizzardHide", ...: string): BlizzardHideModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", ...: string): BigWigsTimersModule
 ---@overload fun(self: NorskenUI, name: "CooldownStrings", ...: string): CooldownStringsModule
 ---@overload fun(self: NorskenUI, name: "AuraMatrix", ...: string): AuraMatrixModule

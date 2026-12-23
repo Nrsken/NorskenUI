@@ -40,35 +40,6 @@ function Tweaks:SetEnterAccept()
     end
 end
 
--- Hide Talking Head Frame
-function Tweaks:SetupTalkingHeadHider()
-    if not self.db.HideTalkingHead or self._talkingHeadHooked then return end
-
-    local talkingHead = _G.TalkingHeadFrame
-    if not talkingHead then return end
-    self._talkingHeadHooked = true
-
-    -- CloseImmediately over Hide(), it also stops the voice-over and clears isPlaying.
-    self:SecureHook(talkingHead, 'PlayCurrent', function(frame)
-        if Tweaks.db.HideTalkingHead then frame:CloseImmediately() end
-    end)
-end
-
--- Hide Boss Banner
-function Tweaks:ToggleHideBossBanner()
-    local banner = _G.BossBanner
-    if not banner then return end
-
-    -- Drive registration from the setting so toggling off restores the banner.
-    if self.db.HideBossBanner then
-        banner:UnregisterEvent('ENCOUNTER_LOOT_RECEIVED')
-        banner:UnregisterEvent('BOSS_KILL')
-    else
-        banner:RegisterEvent('ENCOUNTER_LOOT_RECEIVED')
-        banner:RegisterEvent('BOSS_KILL')
-    end
-end
-
 function Tweaks:ToggleWhisperSounds()
     if self.db.WhisperSounds.Enabled then
         self:RegisterEvent('CHAT_MSG_WHISPER', function() NRSKNUI:PlaySafeSound(self.db.WhisperSounds.WhisperSound) end)
@@ -118,8 +89,6 @@ function Tweaks:ApplySettings()
 
     self:FixBlizzardBugs()
     self:SetEnterAccept()
-    self:SetupTalkingHeadHider()
-    self:ToggleHideBossBanner()
     self:ToggleWhisperSounds()
 end
 

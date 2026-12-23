@@ -346,10 +346,12 @@ L['Ctrl + Alt'] = "STRG + ALT"
 L['Ctrl + Shift + Alt'] = "STRG + Umschalt + ALT"
 L['Copy Keybind, Single Letter Only'] = "Kopiertaste (nur ein Buchstabe)"
 
--- QoL: Tweaks
+-- Skinning: Blizzard Hide
 L['Hide Misc Elements'] = "Verschiedene Elemente verbergen"
 L['Hide Talking Head Frame'] = "Sprechenden Kopf verbergen"
 L['Hide Boss Banner'] = "Boss-Banner verbergen"
+
+-- QoL: Tweaks
 L['Misc Tweaks'] = "Verschiedene Anpassungen"
 L['Confirm Popups with Enter'] = "Pop-ups mit Enter bestätigen"
 
@@ -997,10 +999,6 @@ L['Quest Title Size'] = "Questtitelgröße"
 L['Quest Text Size'] = "Questtextgröße"
 
 -- Skinning: Blizzard Mouseover --
-L['Blizzard Mouseover'] = "Blizzard-Mouseover"
-L['Alpha When Not Hovered'] = "Alpha ohne Mouseover"
-L['Alpha the element rests at while the mouse is away from it.'] = "Alpha des Elements, solange die Maus nicht darüber ist."
-L['Fully hides the element instead of fading it in on mouseover.'] = "Verbirgt das Element vollständig, statt es bei Mouseover einzublenden."
 L['Show Side Panel'] = "Seitenleiste anzeigen"
 L['Show Leader Score'] = "Anführerwertung anzeigen"
 L['Score Colors'] = "Wertungsfarben"
@@ -1205,7 +1203,6 @@ L['Give a role its own settings'] = "Einer Rolle eigene Einstellungen geben"
 L['Remove %s settings'] = "%s-Einstellungen entfernen"
 L['Remove the %s settings?'] = "Die %s-Einstellungen entfernen?"
 L['%s specs go back to the %s settings.'] = "%s-Spezialisierungen nutzen wieder die %s-Einstellungen."
-L['Elements'] = "Elemente"
 L['Backdrops'] = "Hintergründe"
 L['Dispel Type'] = "Bannart"
 L['Add Tint'] = "Tönung hinzufügen"

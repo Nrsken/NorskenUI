@@ -4,8 +4,11 @@ local NRSKNUI = _G.NorskenUI
 local ActionBars = NRSKNUI:GetModule('ActionBars')
 ---@class BlizzardMessagesModule
 local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
+---@class SkinningModule
+local Skinning = NRSKNUI:GetModule('Skinning')
 local GLOBAL_MEDIA = NRSKNUI.GLOBAL_MEDIA
 
+local ipairs = ipairs
 local pairs = pairs
 local type = type
 
@@ -99,6 +102,67 @@ function BlizzardMessages:UpgradeFonts(settings)
             elseif NRSKNUI:ResolveFlags(spec.Outline, false) == global then
                 spec.Outline = GLOBAL_MEDIA
             end
+        end
+    end
+end
+
+-- Blizzard Hide --
+
+local TWEAKS_HIDES = { 'HideTalkingHead', 'HideBossBanner' }
+
+---@param skinning table
+---@param key string
+local function KeepShown(skinning, key)
+    skinning.BlizzardHide = skinning.BlizzardHide or {}
+    skinning.BlizzardHide[key] = false
+end
+
+-- Mouseover faded the bag bar by default, so it stays hidden unless turned off there
+---@param skinning table Skinning's settings in one save
+local function UpgradeMouseover(skinning)
+    local mouseover = skinning.BlizzardMouseover
+    if not mouseover then return end
+
+    local elements = mouseover.mouseoverElements
+    local bags = elements and elements.Bags
+    if mouseover.Enabled == false or bags and bags.Enabled == false then
+        KeepShown(skinning, 'HideBags')
+    end
+    skinning.BlizzardMouseover = nil
+end
+
+---Blizzard Mouseover and the hides in Tweaks became Blizzard Hide (2026-12)
+---@param db NRSKNUI.DBObject
+function Skinning:UpgradeSavedProfiles(db)
+    -- An import still holds Skinning at its old path, Tweaks moves on the next load
+    for _, profile in pairs(db.profiles) do
+        if profile.Skinning then
+            UpgradeMouseover(profile.Skinning)
+        end
+    end
+
+    local namespaces = db.sv.namespaces
+    if not namespaces then return end
+
+    local skinning = namespaces.Skinning or {}
+    namespaces.Skinning = skinning
+    skinning.profiles = skinning.profiles or {}
+    for _, data in pairs(skinning.profiles) do
+        UpgradeMouseover(data)
+    end
+
+    -- A save only holds what differs from the defaults, so only a hide someone turned off moves
+    -- Role sets are profiles of both namespaces, under the same names
+    local tweaks = namespaces.Tweaks
+    if not tweaks or not tweaks.profiles then return end
+
+    for name, data in pairs(tweaks.profiles) do
+        for _, key in ipairs(TWEAKS_HIDES) do
+            if data[key] == false then
+                skinning.profiles[name] = skinning.profiles[name] or {}
+                KeepShown(skinning.profiles[name], key)
+            end
+            data[key] = nil
         end
     end
 end

@@ -346,10 +346,14 @@ L['Ctrl + Alt'] = true
 L['Ctrl + Shift + Alt'] = true
 L['Copy Keybind, Single Letter Only'] = true
 
--- QoL: Tweaks
+-- Skinning: Blizzard Hide
+L['Blizzard Hide'] = true
+L['Hide Bag Bar'] = true
 L['Hide Misc Elements'] = true
 L['Hide Talking Head Frame'] = true
 L['Hide Boss Banner'] = true
+
+-- QoL: Tweaks
 L['Misc Tweaks'] = true
 L['Confirm Popups with Enter'] = true
 
@@ -1011,10 +1015,6 @@ L['Quest Title Size'] = true
 L['Quest Text Size'] = true
 
 -- Skinning: Blizzard Mouseover --
-L['Blizzard Mouseover'] = true
-L['Alpha When Not Hovered'] = true
-L['Alpha the element rests at while the mouse is away from it.'] = true
-L['Fully hides the element instead of fading it in on mouseover.'] = true
 L['Show Side Panel'] = true
 L['Show Leader Score'] = true
 L['Score Colors'] = true
@@ -1219,7 +1219,6 @@ L['Give a role its own settings'] = true
 L['Remove %s settings'] = true
 L['Remove the %s settings?'] = true
 L['%s specs go back to the %s settings.'] = true
-L['Elements'] = true
 L['Backdrops'] = true
 L['Dispel Type'] = true
 L['Add Tint'] = true
