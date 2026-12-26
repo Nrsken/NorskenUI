@@ -3,5 +3,6 @@
     <Script file="Init.lua" />
     <Script file="Defaults.lua" />
     <Script file="MiscVars.lua"/>
+    <Script file="CombatLogging.lua"/>
     <Script file="CDMStrings.lua"/>
 </Ui>

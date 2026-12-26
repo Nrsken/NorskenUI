@@ -79,3 +79,7 @@ L['World Text Scale'] = true
 
 -- CDMStrings
 L['%s Profiles'] = true
+
+-- Combat Logging
+L['%s stopped the combat log, so it was started again.'] = true
+L['Another addon'] = true

@@ -12,7 +12,13 @@ GUIFrame:AddSidebarEntry({
     text = L['Tools'],
     defaultExpanded = false,
     items = {
-        { id = 'miscVars',     text = L['CVars'] },
-        { id = 'cdmStrings',   text = L['CDM Profile Backup'], module = 'CooldownStrings' },
+        {
+            id = 'miscVars',
+            text = L['CVars'],
+            module = 'MiscVars',
+            note = L['Game settings, your profile only saves Spell Queue Window'],
+        },
+        { id = 'combatLogging', text = L['Combat Logging'], module = 'CombatLogging' },
+        { id = 'cdmStrings', text = L['CDM Profile Backup'], module = 'CooldownStrings' },
     }
 })

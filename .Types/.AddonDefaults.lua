@@ -6,6 +6,7 @@
 ---@class NRSKNUI.DBGlobal
 ---@field [string] any
 ---@field CDMLayoutCache NRSKNUI.DBGlobal.CDMLayoutCache
+---@field CombatLogStarted boolean
 ---@field FontsUpgraded NRSKNUI.DBGlobal.FontsUpgraded
 ---@field GUIState NRSKNUI.DBGlobal.GUIState
 ---@field GlobalProfile string
@@ -57,6 +58,7 @@
 ---@field HealerCCSound NRSKNUI.DBProfile.HealerCCSound
 ---@field HealerMana NRSKNUI.DBProfile.HealerMana
 ---@field InstanceReset NRSKNUI.DBProfile.InstanceReset
+---@field Macros NRSKNUI.DBProfile.Macros
 ---@field Minimap NRSKNUI.DBProfile.Minimap
 ---@field Miscellaneous NRSKNUI.DBProfile.Miscellaneous
 ---@field MissingBuffs NRSKNUI.DBProfile.MissingBuffs
@@ -588,6 +590,12 @@
 ---@field Enabled boolean
 ---@field Message string
 
+---@class NRSKNUI.DBProfile.Macros
+---@field [string] any
+---@field Enabled boolean
+---@field IconNames boolean
+---@field IconSearch boolean
+
 ---@class NRSKNUI.DBProfile.Minimap
 ---@field [string] any
 ---@field hide boolean
@@ -597,6 +605,7 @@
 ---@field [string] any
 ---@field AuctionHouseFilter NRSKNUI.DBProfile.Miscellaneous.AuctionHouseFilter
 ---@field Automation NRSKNUI.DBProfile.Miscellaneous.Automation
+---@field CombatLogging NRSKNUI.DBProfile.Miscellaneous.CombatLogging
 ---@field CooldownStrings NRSKNUI.DBProfile.Miscellaneous.CooldownStrings
 ---@field CopyAnything NRSKNUI.DBProfile.Miscellaneous.CopyAnything
 ---@field CursorCircle NRSKNUI.DBProfile.Miscellaneous.CursorCircle
@@ -658,6 +667,26 @@
 ---@field OverrideMode string
 ---@field SkipCinematics boolean
 ---@field UseGuildFunds boolean
+
+---@class NRSKNUI.DBProfile.Miscellaneous.CombatLogging
+---@field [string] any
+---@field AdvancedLogging boolean
+---@field ChatMessages boolean
+---@field Enabled boolean
+---@field MythicPlus boolean
+---@field Raids NRSKNUI.DBProfile.Miscellaneous.CombatLogging.Raids
+---@field RatedArena boolean
+---@field RatedBattleground boolean
+---@field RatedBlitz boolean
+---@field SkipOldRaids boolean
+---@field UnratedArena boolean
+
+---@class NRSKNUI.DBProfile.Miscellaneous.CombatLogging.Raids
+---@field [string] any
+---@field Heroic boolean
+---@field LFR boolean
+---@field Mythic boolean
+---@field Normal boolean
 
 ---@class NRSKNUI.DBProfile.Miscellaneous.CooldownStrings
 ---@field [string] any
@@ -2045,6 +2074,7 @@
 ---@field KeystoneLoot boolean
 ---@field LootRolls boolean
 ---@field MMRTracker boolean
+---@field MacroFrame boolean
 ---@field Menus boolean
 ---@field MerchantFrame boolean
 ---@field PlayerSpells boolean

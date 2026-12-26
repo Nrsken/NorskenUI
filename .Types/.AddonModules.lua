@@ -43,6 +43,7 @@
 ---@class AuctionHouseFilterModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class VendorModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TalentsModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class MacrosModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class AutomationModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TweaksModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class XPBarModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -89,6 +90,8 @@
 ---@class MicroMenuModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class DetailsBackdropModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class SkyRidingModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class CombatLoggingModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field db NRSKNUI.DBProfile.Miscellaneous.CombatLogging
 ---@class CooldownStringsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class SpellAlertModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class DungeonCastsModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -160,6 +163,7 @@
 ---@field AuctionHouseFilter AuctionHouseFilterModule
 ---@field Vendor VendorModule
 ---@field Talents TalentsModule
+---@field Macros MacrosModule
 ---@field Automation AutomationModule
 ---@field Tweaks TweaksModule
 ---@field XPBar XPBarModule
@@ -194,6 +198,7 @@
 ---@field BlizzObjectiveTracker BlizzObjectiveTrackerModule
 ---@field BlizzardHide BlizzardHideModule
 ---@field BigWigsTimers BigWigsTimersModule
+---@field CombatLogging CombatLoggingModule
 ---@field CooldownStrings CooldownStringsModule
 ---@field AuraMatrix AuraMatrixModule
 ---@field DelveInfo DelveInfoModule
@@ -213,6 +218,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "AuctionHouseFilter", silent?: boolean): AuctionHouseFilterModule
 ---@overload fun(self: NorskenUI, name: "Vendor", silent?: boolean): VendorModule
 ---@overload fun(self: NorskenUI, name: "Talents", silent?: boolean): TalentsModule
+---@overload fun(self: NorskenUI, name: "Macros", silent?: boolean): MacrosModule
 ---@overload fun(self: NorskenUI, name: "Automation", silent?: boolean): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", silent?: boolean): TweaksModule
 ---@overload fun(self: NorskenUI, name: "XPBar", silent?: boolean): XPBarModule
@@ -245,6 +251,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", silent?: boolean): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardHide", silent?: boolean): BlizzardHideModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", silent?: boolean): BigWigsTimersModule
+---@overload fun(self: NorskenUI, name: "CombatLogging", silent?: boolean): CombatLoggingModule
 ---@overload fun(self: NorskenUI, name: "CooldownStrings", silent?: boolean): CooldownStringsModule
 ---@overload fun(self: NorskenUI, name: "AuraMatrix", silent?: boolean): AuraMatrixModule
 ---@overload fun(self: NorskenUI, name: "DelveInfo", silent?: boolean): DelveInfoModule
@@ -262,6 +269,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "Minimap", ...: string): MinimapModule
 ---@overload fun(self: NorskenUI, name: "AuctionHouseFilter", ...: string): AuctionHouseFilterModule
 ---@overload fun(self: NorskenUI, name: "Talents", ...: string): TalentsModule
+---@overload fun(self: NorskenUI, name: "Macros", ...: string): MacrosModule
 ---@overload fun(self: NorskenUI, name: "Vendor", ...: string): VendorModule
 ---@overload fun(self: NorskenUI, name: "Automation", ...: string): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", ...: string): TweaksModule
@@ -295,6 +303,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "BlizzObjectiveTracker", ...: string): BlizzObjectiveTrackerModule
 ---@overload fun(self: NorskenUI, name: "BlizzardHide", ...: string): BlizzardHideModule
 ---@overload fun(self: NorskenUI, name: "BigWigsTimers", ...: string): BigWigsTimersModule
+---@overload fun(self: NorskenUI, name: "CombatLogging", ...: string): CombatLoggingModule
 ---@overload fun(self: NorskenUI, name: "CooldownStrings", ...: string): CooldownStringsModule
 ---@overload fun(self: NorskenUI, name: "AuraMatrix", ...: string): AuraMatrixModule
 ---@overload fun(self: NorskenUI, name: "DelveInfo", ...: string): DelveInfoModule

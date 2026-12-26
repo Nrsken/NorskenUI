@@ -79,3 +79,7 @@ L['World Text Scale'] = "Welttext-Skalierung"
 
 -- CDMStrings
 L['%s Profiles'] = "%s-Profile"
+
+-- Combat Logging
+L['%s stopped the combat log, so it was started again.'] = "%s hat die Kampfaufzeichnung gestoppt, daher wurde sie neu gestartet."
+L['Another addon'] = "Ein anderes Addon"

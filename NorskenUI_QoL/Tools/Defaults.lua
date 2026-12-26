@@ -11,6 +11,26 @@ MiscVars.Defaults = {
     SpellQueueWindowRanged = nil,
 }
 
+local CombatLogging = NRSKNUI:GetModule('CombatLogging')
+CombatLogging.dbKey = 'Miscellaneous.CombatLogging'
+CombatLogging.Defaults = {
+    Enabled = false,
+    Raids = {
+        LFR = false,
+        Normal = true,
+        Heroic = true,
+        Mythic = true,
+    },
+    SkipOldRaids = true,
+    MythicPlus = true,
+    RatedArena = true,
+    UnratedArena = true,
+    RatedBattleground = true,
+    RatedBlitz = true,
+    ChatMessages = true,
+    AdvancedLogging = true,
+}
+
 local CooldownStrings = NRSKNUI:GetModule('CooldownStrings')
 CooldownStrings.dbKey = 'Miscellaneous.CooldownStrings'
 CooldownStrings.Defaults = {

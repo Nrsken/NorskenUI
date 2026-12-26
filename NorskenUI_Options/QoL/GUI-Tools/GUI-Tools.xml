@@ -3,5 +3,6 @@
 
     <Script file='Sidebar.lua' />
     <Script file='GUI-MiscVars.lua'/>
+    <Script file='GUI-CombatLogging.lua'/>
     <Script file='GUI-CDMStrings.lua'/>
 </Ui>

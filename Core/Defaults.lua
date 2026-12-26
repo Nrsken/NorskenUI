@@ -21,6 +21,7 @@ local Defaults = {
         XPTable = {},
         SpellAlertCVars = {},
         CDMLayoutCache = {},
+        CombatLogStarted = false, -- A log of ours runs on through a reload
         NamespacePaths = {}, -- [namespace] = where its settings sat in the profile, when that isn't its name
         FontsUpgraded = {}, -- [module] = true once its saves' font blocks are on the Global entry
         SidebarCollapsed = { ['*'] = {} }, -- [page][section key] = true, closed mini sidebar sections
