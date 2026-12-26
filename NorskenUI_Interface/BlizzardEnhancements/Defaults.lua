@@ -93,3 +93,10 @@ Talents.Defaults = {
     HeroSwitch = true,
     HideLearnMessages = true,
 }
+
+local Macros = NRSKNUI:GetModule('Macros')
+Macros.Defaults = {
+    Enabled = true,
+    IconSearch = true,
+    IconNames = true,
+}

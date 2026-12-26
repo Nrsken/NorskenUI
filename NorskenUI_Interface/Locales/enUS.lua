@@ -108,3 +108,7 @@ L['Range Checker Alert'] = true
 
 -- Talents
 L['%s Switch to %s'] = true
+
+-- Macros
+L['Loading icons...'] = true
+L['No icons found.'] = true

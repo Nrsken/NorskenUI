@@ -105,3 +105,7 @@ L['Range Checker Alert'] = "Reichweitenanzeige"
 
 -- Talents
 L['%s Switch to %s'] = "%s Wechseln zu %s"
+
+-- Macros
+L['Loading icons...'] = "Symbole werden geladen …"
+L['No icons found.'] = "Keine Symbole gefunden."

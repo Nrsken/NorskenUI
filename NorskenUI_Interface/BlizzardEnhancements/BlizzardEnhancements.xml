@@ -7,4 +7,5 @@
     <Script file="GroupFinder.lua"/>
     <Script file="GroupFinderPanel.lua"/>
     <Script file="Talents.lua"/>
+    <Script file="Macros.lua"/>
 </Ui>
