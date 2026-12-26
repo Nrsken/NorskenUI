@@ -56,7 +56,7 @@ local GROUP_INFO = {
 }
 local CATEGORY_DISPLAY_ORDER = { 'Raid', 'Presence', 'Targeted', 'Self', 'Consumable', 'Utility' }
 
-MissingBuffs.icons = {} ---@type table<string, Frame>
+MissingBuffs.icons = {} ---@type table<string, MissingBuffs.Icon>
 MissingBuffs.lastUpdate = 0
 
 -- Display order within a group follows the category, then the data order.
@@ -112,7 +112,7 @@ end
 
 -- The icon only takes the mouse when nothing is left to click: a bag-based reminder with an empty bag.
 -- Anything clickable is covered by its secure button, which carries its own tooltip.
----@param icon Frame
+---@param icon MissingBuffs.Icon
 local function OnIconEnter(icon)
     local result = MissingBuffs.shown[icon.key]
     if not result or not result.noItem then return end
@@ -134,7 +134,7 @@ local function FormatMinutes(seconds)
     return format(L['%dm'], ceil(seconds / 60))
 end
 
----@param icon Frame
+---@param icon MissingBuffs.Icon
 ---@param db table
 ---@return boolean resized
 local function ConfigureIcon(icon, db)
@@ -158,13 +158,14 @@ end
 
 ---@param key string
 ---@param groupName string
----@return Frame
+---@return MissingBuffs.Icon
 function MissingBuffs:GetIcon(key, groupName)
     local icon = self.icons[key]
     if icon then return icon end
 
     local group = self.groups[groupName]
-    icon = CreateFrame('Frame', nil, group)
+    -- CreateFrame only knows a plain Frame, the fields are filled in below
+    icon = CreateFrame('Frame', nil, group) --[[@as MissingBuffs.Icon]]
     -- Hover only, clicks always pass through; motion is switched on per update.
     icon:EnableMouse(false)
     icon:SetScript('OnEnter', OnIconEnter)
@@ -212,7 +213,7 @@ function MissingBuffs:RefreshGlow(key)
     end
 end
 
----@param icon Frame
+---@param icon MissingBuffs.Icon
 ---@param key string
 ---@param glow boolean
 function MissingBuffs:SetGlow(icon, key, glow)

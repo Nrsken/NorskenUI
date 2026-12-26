@@ -72,7 +72,8 @@ local function StyleIndicator(entry)
             -- The text takes the indicator's color, as the tint does
             local text = entry.text
             if not text or entry.textOf ~= placement.Text then
-                text = setmetatable({}, { __index = placement.Text })
+                -- Its other fields come from the spot's text, which the checker can't see
+                text = setmetatable({}, { __index = placement.Text }) --[[@as NorskenCore.SubElement]]
                 entry.text, entry.textOf = text, placement.Text
             end
             text.Color = tint

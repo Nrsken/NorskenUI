@@ -28,6 +28,7 @@ local CreateDuration = C_DurationUtil.CreateDuration
 local Immediate = Enum.StatusBarInterpolation.Immediate
 local ElapsedTime = Enum.StatusBarTimerDirection.ElapsedTime
 local RemainingTime = Enum.StatusBarTimerDirection.RemainingTime
+local RealTime = Enum.DurationTimeModifier.RealTime
 
 local FALLBACK_ICON = 136243
 local MAX_NAMEPLATES = 40
@@ -576,7 +577,7 @@ function DungeonCasts:OnUpdate()
 
     for unit, bar in pairs(self.byUnit) do
         if showTime then
-            bar.timeText:SetText(bar.duration:FormatRemainingDuration(formatter))
+            bar.timeText:SetText(bar.duration:FormatRemainingDuration(formatter, RealTime))
         end
 
         -- The spell target is not populated yet on the start event, so it is re-read here.

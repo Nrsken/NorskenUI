@@ -65,6 +65,17 @@
 ---@field isMe boolean
 ---@field phased boolean
 
+---@class MissingBuffs.Icon : Frame
+---@field key string
+---@field groupName string
+---@field texture Texture
+---@field count FontString
+---@field timer FontString
+---@field glow NorskenCore.Glow
+---@field glowing boolean
+---@field size number?
+---@field expiring boolean?
+
 ---@class MissingBuffs.Button : Button
 ---@field key string
 ---@field active boolean?
