@@ -2,11 +2,8 @@
 local NRSKNUI = _G.NorskenUI
 if not C_AddOns.IsAddOnLoaded('NorskenUI_Interface') then return end
 local Apply = NRSKNUI.Enum.Apply
-local Theme = NRSKNUI.Theme
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
-local rowHL = Theme.rowHeightLast
-local rowH = Theme.rowHeight
 
 local function Update()
     NRSKNUI.Talents:ApplySettings(Apply.Visibility)
@@ -18,37 +15,23 @@ local function BuildTab(page, db)
     page:SetEnabled(function() return db.Enabled end)
 
     -- Card 1: Talents
-    local talentsCard = page:Card(L['Talents'], 'all')
-    local buttonsRow = talentsCard:Row(rowH)
-    buttonsRow:Checkbox(L['Spec Buttons'], {
-        width = 0.5,
-        value = db.SpecButtons,
-        tooltip = L['Buttons on the talent tree that switch your specialization.'],
-        callback = function(checked)
-            db.SpecButtons = checked
-            Update()
-        end,
-    })
-    buttonsRow:Checkbox(L['Hero Talent Switch'], {
-        width = 0.5,
-        value = db.HeroSwitch,
-        tooltip = L['Right-click the hero talent button to switch to your other hero talents.'],
-        callback = function(checked)
-            db.HeroSwitch = checked
-            Update()
-        end,
-    })
-
-    local chatRow = talentsCard:Row(rowHL, 0)
-    chatRow:Checkbox(L['Hide Learned Spell Messages'], {
-        width = 0.5,
-        value = db.HideLearnMessages,
-        tooltip = L['Hides the learned and unlearned spell lines in chat, level ups included.'],
-        callback = function(checked)
-            db.HideLearnMessages = checked
-            Update()
-        end,
-    })
+    page:Card(L['Talents'], 'all'):SettingRows(db, {
+        {
+            key = 'SpecButtons',
+            label = L['Spec Buttons'],
+            tooltip = L['Buttons on the talent tree that switch your specialization.'],
+        },
+        {
+            key = 'HeroSwitch',
+            label = L['Hero Talent Switch'],
+            tooltip = L['Right-click the hero talent button to switch to your other hero talents.'],
+        },
+        {
+            key = 'HideLearnMessages',
+            label = L['Hide Learned Spell Messages'],
+            tooltip = L['Hides the learned and unlearned spell lines in chat, level ups included.'],
+        },
+    }, Update)
 end
 
 GUI:RegisterPage('talents', {

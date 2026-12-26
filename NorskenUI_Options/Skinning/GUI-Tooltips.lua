@@ -3,11 +3,11 @@ local NRSKNUI = _G.NorskenUI
 if not C_AddOns.IsAddOnLoaded('NorskenUI_Skinning') then return end
 ---@class TooltipsModule
 local Tooltips = NRSKNUI:GetModule('Tooltips', true)
+local Theme = NRSKNUI.Theme
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
-local Theme = NRSKNUI.Theme
-local rowH = Theme.rowHeight
 local rowHL = Theme.rowHeightLast
+local rowH = Theme.rowHeight
 
 local modOptions = {
     { key = 'SHIFT', text = L['Shift'] },
@@ -16,14 +16,16 @@ local modOptions = {
 }
 
 local function ApplySettings()
-    if Tooltips then Tooltips:ApplySettings() end
+    if Tooltips then
+        Tooltips:ApplySettings()
+    end
 end
 
--- General Settings Tab.
+-- General Settings Tab
 local function BuildGeneralSettingsTab(page, db)
     -- Card 1: Override Key
     local overrideCard = page:Card(L['Override Key'], 'all')
-    -- the card's title names it, so the text runs without a label of its own
+    -- The card's title names it, so the text runs without a label of its own
     local inforRowHeight = 68
     local overrideKeyRow = overrideCard:Row(inforRowHeight, 0)
     overrideKeyRow:Text(nil, {
@@ -44,63 +46,41 @@ local function BuildGeneralSettingsTab(page, db)
 
     -- Card 2: General
     local generalCard = page:Card(L['General Settings'], 'all')
-    local auraContainerRow = generalCard:Row(rowH)
-    auraContainerRow:Checkbox(L['Skin Aura Container Tooltips'], {
-        width = 1,
-        value = db.SkinAuraContainer,
-        callback = function(checked)
-            db.SkinAuraContainer = checked
-            NRSKNUI.GUI:ReloadPrompt(L['Changing the aura container skin requires a reload to take full effect.'])
-        end,
-    })
-
-    local auraContainerSpellIDRow = generalCard:Row(rowH)
-    auraContainerSpellIDRow:Checkbox(L['Show Spell ID On Aura Container Tooltips'], {
-        width = 1,
-        value = db.ShowAuraContainerSpellID,
-        callback = function(checked)
-            db.ShowAuraContainerSpellID = checked
-            ApplySettings()
-        end,
-    })
-
-    generalCard:Separator()
-
-    local threatLineRow = generalCard:Row(rowH)
-    threatLineRow:Checkbox(L['Hide Threat Line'], {
-        width = 1,
-        value = db.HideThreatLine,
-        tooltip = L['Hides the current threat line on tooltips for units that you are in combat with.'],
-        callback = function(checked)
-            db.HideThreatLine = checked
-            ApplySettings()
-        end,
-    })
-
-    local mountRow = generalCard:Row(rowHL, 0)
-    mountRow:Checkbox(L['Show Mount'], {
-        width = 0.5,
-        value = db.ShowMountInfo,
-        tooltip = L['Shows the mount a player is currently riding on their tooltip when holding shift.'],
-        callback = function(checked)
-            db.ShowMountInfo = checked
-        end,
-    })
-    mountRow:Checkbox(L['Item Quality Borders'], {
-        width = 0.5,
-        value = db.ShowItemQualityBorder,
-        tooltip = L['Color tooltip borders by item quality, falls back to the border color for everything else.'],
-        callback = function(checked)
-            db.ShowItemQualityBorder = checked
-            ApplySettings()
-        end,
-    })
+    generalCard:SettingRows(db, {
+        {
+            key = 'SkinAuraContainer',
+            label = L['Skin Aura Container Tooltips'],
+        },
+    }, function()
+        GUI:ReloadPrompt(L['Changing the aura container skin requires a reload to take full effect.'])
+    end)
+    generalCard:SettingRows(db, {
+        {
+            key = 'ShowAuraContainerSpellID',
+            label = L['Show Spell ID On Aura Container Tooltips'],
+        },
+        {
+            key = 'HideThreatLine',
+            label = L['Hide Threat Line'],
+            tooltip = L['Hides the current threat line on tooltips for units that you are in combat with.'],
+        },
+        {
+            key = 'ShowMountInfo',
+            label = L['Show Mount'],
+            tooltip = L['Shows the mount a player is currently riding on their tooltip when holding shift.'],
+        },
+        {
+            key = 'ShowItemQualityBorder',
+            label = L['Item Quality Borders'],
+            tooltip = L['Color tooltip borders by item quality, falls back to the border color for everything else.'],
+        },
+    }, ApplySettings)
 
     -- Card 3: Backdrop
     page:PremadeCard('BackdropColorsCard', { db = db, title = L['Backdrop'], backdropKey = 'BackgroundColor', onChangeCallback = ApplySettings })
 end
 
--- StatusBar Settings Tab.
+-- StatusBar Settings Tab
 local function BuildStatusBarSettingsTab(page, db)
     page:SetCondition('statusBarShow', function() return db.ShowStatusBar end)
     page:SetCondition('customBar', function() return db.ShowStatusBar and not db.UseGlobalBar end)
@@ -138,61 +118,51 @@ local function BuildStatusBarSettingsTab(page, db)
         conditions = { 'customBar' },
         value = db.StatusBarTexture,
         callback = function(key)
-            db.StatusBarTexture = key; ApplySettings()
+            db.StatusBarTexture = key
+            ApplySettings()
         end,
     })
 end
 
--- Combat Visibility Tab.
+-- Combat Visibility Tab
 local function BuildCombatSettingsTab(page, db)
     page:SetCondition('combatHide', function() return db.HideInCombat end)
 
     local combatCard = page:Card(L['Combat Visibility'], 'all')
-    local toggleRow = combatCard:Row(rowH)
-    toggleRow:Checkbox(L['Hide Tooltips in Combat'], {
-        width = 1,
-        value = db.HideInCombat,
-        tooltip = L['Hides the selected tooltip types during combat. Hold the override key to temporarily show them.'],
-        callback = function(checked)
-            db.HideInCombat = checked
-            page:Refresh()
-        end,
+    combatCard:SettingRows(db, {
+        {
+            key = 'HideInCombat',
+            label = L['Hide Tooltips in Combat'],
+            tooltip = L['Hides the selected tooltip types during combat. Hold the override key to temporarily show them.'],
+        },
     })
-
-    combatCard:Separator()
-
-    local typesRow = combatCard:Row(rowH)
-    typesRow:Checkbox(L['Units'], {
-        width = 0.5,
-        conditions = { 'combatHide' },
-        value = db.HideInCombatTypes.Units,
-        callback = function(checked) db.HideInCombatTypes.Units = checked end,
-    })
-    typesRow:Checkbox(L['Items'], {
-        width = 0.5,
-        conditions = { 'combatHide' },
-        value = db.HideInCombatTypes.Items,
-        tooltip = L['Includes toys and equipment sets.'],
-        callback = function(checked) db.HideInCombatTypes.Items = checked end,
-    })
-
-    local typesRow2 = combatCard:Row(rowHL, 0)
-    typesRow2:Checkbox(L['Spells'], {
-        width = 0.5,
-        conditions = { 'combatHide' },
-        value = db.HideInCombatTypes.Spells,
-        tooltip = L['Includes mounts, macros and flyouts.'],
-        callback = function(checked) db.HideInCombatTypes.Spells = checked end,
-    })
-    typesRow2:Checkbox(L['Auras'], {
-        width = 0.5,
-        conditions = { 'combatHide' },
-        value = db.HideInCombatTypes.Auras,
-        callback = function(checked) db.HideInCombatTypes.Auras = checked end,
+    combatCard:SettingRows(db.HideInCombatTypes, {
+        {
+            key = 'Units',
+            label = L['Units'],
+            conditions = { 'combatHide' },
+        },
+        {
+            key = 'Items',
+            label = L['Items'],
+            tooltip = L['Includes toys and equipment sets.'],
+            conditions = { 'combatHide' },
+        },
+        {
+            key = 'Spells',
+            label = L['Spells'],
+            tooltip = L['Includes mounts, macros and flyouts.'],
+            conditions = { 'combatHide' },
+        },
+        {
+            key = 'Auras',
+            label = L['Auras'],
+            conditions = { 'combatHide' },
+        },
     })
 end
 
--- Font Settings Tab.
+-- Font Settings Tab
 local function BuildFontSettingsTab(page, db)
     page:PremadeCard('FontSettingsCard', {
         db = db,
@@ -206,7 +176,7 @@ local function BuildFontSettingsTab(page, db)
     })
 end
 
--- Position Settings Tab.
+-- Position Settings Tab
 local function BuildPositionSettingsTab(page, db)
     page:PremadeCard('PositionCard', { db = db, showAnchorFrameType = false, showStrata = false, onChangeCallback = ApplySettings, })
 end

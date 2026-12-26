@@ -3,13 +3,8 @@ local NRSKNUI = _G.NorskenUI
 if not C_AddOns.IsAddOnLoaded('NorskenUI_QoL') then return end
 ---@class TweaksModule
 local Tweaks = NRSKNUI:GetModule('Tweaks')
-local Theme = NRSKNUI.Theme
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
-local rowHL = Theme.rowHeightLast
-local rowH = Theme.rowHeight
-
-local ipairs = ipairs
 
 local function ApplySettings()
     Tweaks:ApplySettings()
@@ -27,62 +22,31 @@ GUI:RegisterPage('tweaks', {
         page:SetCondition('whisperSounds', function() return ws.Enabled end)
 
         -- Card 1: Misc Tweaks
-        local miscCard = page:Card(L['Misc Tweaks'], 'all')
-        miscCard:Row(rowH):Checkbox(L['Fix Blizzard Bugs'], {
-            width = 1,
-            tooltip = L['On login, untracks hidden quests and completed achievements stuck in the tracker, and keeps the dressing room maximized after a reset.'],
-            value = db.FixBlizzardBugs,
-            callback = function(checked)
-                db.FixBlizzardBugs = checked
+        page:Card(L['Misc Tweaks'], 'all')
+            :SettingRows(db, {
+                {
+                    key = 'FixBlizzardBugs',
+                    label = L['Fix Blizzard Bugs'],
+                    tooltip = L['On login, untracks hidden quests and completed achievements stuck in the tracker, and keeps the dressing room maximized after a reset.'],
+                },
+            }, ApplySettings)
+            :SettingRows(db, {
+                { key = 'EnterAccept', label = L['Confirm Popups with Enter'] },
+            }, function()
                 ApplySettings()
-            end
-        })
-
-        miscCard:Separator()
-
-        local confirmPopupsRow = miscCard:Row(rowHL, 0)
-        confirmPopupsRow:Checkbox(L['Confirm Popups with Enter'], {
-            width = 1,
-            value = db.EnterAccept,
-            callback = function(checked)
-                db.EnterAccept = checked
-                ApplySettings()
-                if not checked then
-                    NRSKNUI.GUI:ReloadPrompt(L['Disabling this setting requires a UI reload to take effect. Reload now?'])
+                if not db.EnterAccept then
+                    GUI:ReloadPrompt(L['Disabling this setting requires a UI reload to take effect. Reload now?'])
                 end
-            end
-        })
+            end)
 
         -- Card 2: Whisper Sound Alerts
-        local enableCard = page:Card(L['Whisper Sound Alerts'], 'all')
-        local enableRow = enableCard:Row(rowHL, 0)
-        enableRow:Checkbox(L['Enable Whisper Sounds'], {
-            width = 1,
-            value = ws.Enabled,
-            callback = function(checked)
-                ws.Enabled = checked
-                ApplySettings()
-                page:Refresh()
-            end,
-        })
-
-        -- Card 3: Sound Selection
-        local soundCard = page:Card(L['Sound Selection'], 'all')
-        local sounds = {
-            { label = L['Whisper Sound'],          dbKey = 'WhisperSound' },
-            { label = L['Battle.net Whisper Sound'], dbKey = 'BNetWhisperSound', last = true },
-        }
-
-        for _, sound in ipairs(sounds) do
-            local row = soundCard:Row(sound.last and rowHL or rowH, sound.last and 0 or nil)
-            row:Dropdown(sound.label, {
-                width = 1,
-                media = 'sound',
-                searchable = true,
-                conditions = { 'whisperSounds' },
-                value = ws[sound.dbKey],
-                callback = function(key) ws[sound.dbKey] = key end,
+        page:Card(L['Whisper Sound Alerts'], 'all')
+            :SettingRows(ws, {
+                { key = 'Enabled', label = L['Enable Whisper Sounds'] },
+            }, ApplySettings)
+            :SettingRows(ws, {
+                { key = 'WhisperSound',     label = L['Whisper Sound'],            media = 'sound', conditions = { 'whisperSounds' } },
+                { key = 'BNetWhisperSound', label = L['Battle.net Whisper Sound'], media = 'sound', conditions = { 'whisperSounds' } },
             })
-        end
     end,
 })
