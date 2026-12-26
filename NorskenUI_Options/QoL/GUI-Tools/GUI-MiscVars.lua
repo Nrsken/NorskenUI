@@ -5,97 +5,69 @@ if not C_AddOns.IsAddOnLoaded('NorskenUI_QoL') then return end
 local MiscVars = NRSKNUI:GetModule('MiscVars')
 local L = NRSKNUI.Libs.AL
 local GUI = NRSKNUI.GUI
-local Theme = NRSKNUI.Theme
-local rowH = Theme.rowHeight
-local rowHL = Theme.rowHeightLast
 
+local setmetatable = setmetatable
 local ipairs = ipairs
 
-local function AddCVarWidget(card, def, isLast, onChange)
-    local key = def.key
-    local tooltip = def.description and { text = def.description, default = def.default } or nil
-    local currentValue = MiscVars:GetCVar(key)
-    local row = card:Row(isLast and rowHL or rowH, isLast and 0 or nil)
+-- Reads and sets the game's own value, so setting rows take it as they take a db
+local CVARS = setmetatable({}, {
+    __index = function(_, key) return MiscVars:GetCVar(key) end,
+    __newindex = function(_, key, value) MiscVars:SetCVar(key, value) end,
+})
 
-    if def.type == 'boolean' then
-        row:Checkbox(def.label, {
-            width = 1,
-            value = currentValue,
-            tooltip = tooltip,
-            cvartooltip = true,
-            callback = function(checked)
-                MiscVars:SetCVar(key, checked)
-                if onChange then
-                    onChange()
-                end
-            end,
-        })
-    elseif def.type == 'number' then
-        row:Slider(def.label, {
-            width = 1,
-            min = def.min,
-            max = def.max,
-            step = def.step,
-            value = currentValue or def.default,
-            tooltip = tooltip,
-            cvartooltip = true,
-            callback = function(val)
-                MiscVars:SetCVar(key, val)
-            end,
-        })
-    end
-end
+local SPELL_QUEUE = setmetatable({}, {
+    __index = function(_, key) return MiscVars:GetSQW(key) end,
+    __newindex = function(_, key, value) MiscVars:SetSQW(key, value) end,
+})
 
--- General CVars Tab.
-local function BuildGeneralSettingsTab(page, db)
-    local generalDefs = {}
+local function GetDefs(category)
+    local defs = {}
     for _, def in ipairs(MiscVars.DEFS) do
-        if not def.category then
-            generalDefs[#generalDefs + 1] = def
+        if def.category == category then
+            defs[#defs + 1] = def
         end
     end
-
-    local card = page:Card(L['CVar Browser'])
-    for i, def in ipairs(generalDefs) do
-        AddCVarWidget(card, def, i == #generalDefs)
-        if i < #generalDefs then
-            card:Separator()
-        end
-    end
+    return defs
 end
 
--- Spell Queue Window Tab.
-local function BuildSQWCVarSettingsTab(page, db)
+---@return KajiGUISetting
+local function CVarSetting(def)
+    return {
+        key = def.key,
+        label = def.label,
+        tooltip = def.description,
+        default = def.default,
+        slider = def.type == 'number' and def or nil,
+    }
+end
+
+local function AddCVars(card, defs, onChange)
+    local settings = {}
+    for i, def in ipairs(defs) do
+        settings[i] = CVarSetting(def)
+    end
+    card:SettingRows(CVARS, settings, onChange)
+end
+
+-- Sections --
+
+local Sections = {}
+
+function Sections.general(page)
+    AddCVars(page:Card(L['General']), GetDefs())
+end
+
+function Sections.sqwCvars(page)
     local card = page:Card(L['Spell Queue Window'])
     local position = NRSKNUI.MySpec and NRSKNUI.MySpec.position
 
+    local settings = {}
     for i, def in ipairs(MiscVars.SQW_DEFS) do
-        local label = def.label
-        if def.position == 'MELEE' then
-            label = label .. ' ' .. (position == 'MELEE' and '|cff00ff00' .. L['(Active)'] .. '|r' or '|cffaaaaaa' .. L['(Inactive)'] .. '|r')
-        elseif def.position == 'RANGED' then
-            label = label .. ' ' .. (position == 'RANGED' and '|cff00ff00' .. L['(Active)'] .. '|r' or '|cffaaaaaa' .. L['(Inactive)'] .. '|r')
-        end
-
-        local key = def.key
-        local tooltip = def.description and { text = def.description, default = def.default } or nil
-        card:Row(rowH):Slider(label, {
-            width = 1,
-            min = def.min,
-            max = def.max,
-            step = def.step,
-            value = MiscVars:GetSQW(key),
-            tooltip = tooltip,
-            cvartooltip = true,
-            callback = function(val)
-                MiscVars:SetSQW(key, val)
-            end,
-        })
-        if i < #MiscVars.SQW_DEFS then
-            card:Separator()
-        end
+        local active = position == def.position
+        settings[i] = CVarSetting(def)
+        settings[i].label = def.label .. ' ' .. (active and '|cff00ff00' .. L['(Active)'] .. '|r' or '|cffaaaaaa' .. L['(Inactive)'] .. '|r')
     end
-
+    card:SettingRows(SPELL_QUEUE, settings)
     card:Separator()
 
     local infoHeight = 70
@@ -121,88 +93,55 @@ local function BuildSQWCVarSettingsTab(page, db)
     })
 end
 
--- Combat Text CVars Tab.
-local function BuildCombatTextCVarSettingsTab(page, db)
-    local combatTextDefs = {}
-    for _, def in ipairs(MiscVars.DEFS) do
-        if def.category == 'combatTexts' then
-            combatTextDefs[#combatTextDefs + 1] = def
-        end
-    end
-
-    local card = page:Card(L['Combat Text CVars'])
-    for i, def in ipairs(combatTextDefs) do
-        AddCVarWidget(card, def, i == #combatTextDefs)
-        if i < #combatTextDefs then
-            card:Separator()
-        end
-    end
+function Sections.combatTextCvars(page)
+    AddCVars(page:Card(L['Combat Text']), GetDefs('combatTexts'))
 end
 
--- Dev CVars Tab.
-local function BuildDevCVarSettingsTab(page, db)
-    local devDefs = {}
-    for _, def in ipairs(MiscVars.DEFS) do
-        if def.category == 'dev' then
-            devDefs[#devDefs + 1] = def
-        end
-    end
+function Sections.devCvars(page)
+    local defs = GetDefs('dev')
 
-    page:Card(L['Dev CVars']):Rebuild(function(card)
-        local allOn = true
-        for _, def in ipairs(devDefs) do
-            if not MiscVars:GetCVar(def.key) then
-                allOn = false
+    page:Card(L['Addon Restrictions']):Rebuild(function(card)
+        local all = { On = true }
+        for _, def in ipairs(defs) do
+            if not CVARS[def.key] then
+                all.On = false
                 break
             end
         end
 
-        card:Row(rowH):Checkbox(L['All Dev CVars'], {
-            width = 1,
-            value = allOn,
-            tooltip = L['Turn every dev CVar on or off at once.'],
-            callback = function(checked)
-                for _, def in ipairs(devDefs) do
-                    MiscVars:SetCVar(def.key, checked)
-                end
-                card:Rebuild()
-            end,
-        })
-        card:Separator()
-
-        -- Rebuilt on each change so the toggle above follows
+        -- Rebuilt on each change, as the first toggle and the rest follow each other
         local function Refresh() card:Rebuild() end
-        for i, def in ipairs(devDefs) do
-            AddCVarWidget(card, def, i == #devDefs, Refresh)
-            if i < #devDefs then
-                card:Separator()
+
+        card:SettingRows(all, {
+            { key = 'On', label = L['All Dev CVars'], tooltip = L['Turn every dev CVar on or off at once.'] },
+        }, function()
+            for _, def in ipairs(defs) do
+                CVARS[def.key] = all.On
             end
-        end
+            Refresh()
+        end)
+        AddCVars(card, defs, Refresh)
     end)
 end
 
 GUI:RegisterPage('miscVars', {
-    mode = 'tabs',
+    mode = 'clean',
     search = {},
-    tabs = {
-        { id = 'general',         text = L['General CVars'] },
-        { id = 'sqwCvars',        text = L['SQW CVar'] },
-        { id = 'combatTextCvars', text = L['Combat Text CVars'] },
-        { id = 'devCvars',        text = L['Dev CVars'] },
+    sidebar = {
+        items = {
+            { type = 'label',          key = 'generalSection',         text = L['General CVars'] },
+            { key = 'general',         text = L['General'] },
+            { key = 'combatTextCvars', text = L['Combat Text'] },
+            { key = 'sqwCvars',        text = L['Spell Queue Window'] },
+            { type = 'label',          key = 'devSection',             text = L['Dev CVars'] },
+            { key = 'devCvars',        text = L['Addon Restrictions'] },
+        },
     },
-    build = function(page, tabId)
+    build = function(page, _, itemKey)
         local db = NRSKNUI.MiscVars.db
         if not db then return end
-        page:SetEnabled(function() return db.Enabled end)
 
-        if tabId == 'general' then
-            BuildGeneralSettingsTab(page, db)
-        elseif tabId == 'sqwCvars' then
-            BuildSQWCVarSettingsTab(page, db)
-        elseif tabId == 'combatTextCvars' then
-            BuildCombatTextCVarSettingsTab(page, db)
-        elseif tabId == 'devCvars' then
-            BuildDevCVarSettingsTab(page, db)
-        end
+        page:SetEnabled(function() return db.Enabled end)
+        Sections[itemKey](page)
     end,
 })

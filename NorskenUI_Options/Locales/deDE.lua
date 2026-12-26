@@ -259,14 +259,14 @@ L['Text Color'] = "Textfarbe"
 L['XP Bar'] = "EP-Balken"
 
 -- QoL CVars
-L['CVar Browser'] = "CVar-Browser"
+L['Addon Restrictions'] = "Addon-Einschränkungen"
 L['Dev CVars'] = "Entwickler-CVars"
 L['All Dev CVars'] = "Alle Entwickler-CVars"
 L['Turn every dev CVar on or off at once.'] = "Schaltet alle Entwickler-CVars auf einmal ein oder aus."
 L['General CVars'] = "Allgemeine CVars"
+L['Game settings, your profile only saves Spell Queue Window'] = "Spieleinstellungen, dein Profil speichert nur die Zauberwarteschlange"
 L['Learn More'] = "Mehr erfahren"
 L['Open Guide'] = "Leitfaden öffnen"
-L['SQW CVar'] = "SQW-CVar"
 L['Spell Queue Window'] = "Zauberwarteschlange"
 
 -- Global Page: color categories & status
@@ -856,7 +856,6 @@ L['Alpha When No Mouseover'] = "Alpha ohne Mouseover"
 L['Whisper Sounds'] = "Flüstersounds"
 L['Whisper Sound Alerts'] = "Soundhinweise beim Flüstern"
 L['Enable Whisper Sounds'] = "Flüstersounds aktivieren"
-L['Sound Selection'] = "Soundauswahl"
 L['Whisper Sound'] = "Flüstersound"
 L['Battle.net Whisper Sound'] = "Battle.net-Flüstersound"
 
@@ -1106,7 +1105,7 @@ L['Interruptible / Kick Ready'] = "Unterbrechbar / Kick bereit"
 -- GlobalFonts
 
 -- MiscVars
-L['Combat Text CVars'] = "Kampftext-CVars"
+L['Combat Text'] = "Kampftext"
 
 -- MissingBuffs
 L['Group shows a raid buff when anyone it helps is missing it. Personal shows it only when you are missing it and someone in the group can cast it. A buff you cast yourself always uses Group.'] = "„Gruppe“ zeigt einen Schlachtzugsbuff, sobald er jemandem fehlt, dem er hilft. „Persönlich“ zeigt ihn nur, wenn er dir fehlt und jemand in der Gruppe ihn wirken kann. Ein Buff, den du selbst wirkst, verwendet immer „Gruppe“."
@@ -1215,3 +1214,25 @@ L['Hero Talent Switch'] = "Heldentalente wechseln"
 L['Right-click the hero talent button to switch to your other hero talents.'] = "Rechtsklicke auf die Heldentalent-Schaltfläche, um zu deinen anderen Heldentalenten zu wechseln."
 L['Hide Learned Spell Messages'] = "Meldungen über erlernte Zauber ausblenden"
 L['Hides the learned and unlearned spell lines in chat, level ups included.'] = "Blendet die Chatzeilen über erlernte und verlernte Zauber aus, auch beim Stufenaufstieg."
+
+-- Macros
+L['Macros'] = "Makros"
+L['Icon Search'] = "Symbolsuche"
+L['Icon Names'] = "Symbolnamen"
+L['Shows the name and ID of the icon you hover in the macro icon picker.'] = "Zeigt Name und ID des Symbols, über dem die Maus in der Symbolauswahl für Makros steht."
+L['A search box in the macro icon picker, for spell names, icon names and IDs.'] = "Ein Suchfeld in der Symbolauswahl für Makros, für Zaubernamen, Symbolnamen und IDs."
+
+-- Combat Logging
+L['Combat Logging'] = "Kampfaufzeichnung"
+L['Starts as you enter a Mythic dungeon, so runs without a key are logged too.'] = "Startet beim Betreten eines mythischen Dungeons, daher werden auch Läufe ohne Schlüsselstein aufgezeichnet."
+L['Rated Arena'] = "Gewertete Arena"
+L['Unrated Arena'] = "Ungewertete Arena"
+L['2v2, 3v3 and Solo Shuffle.'] = "2v2, 3v3 und Solo Shuffle."
+L['Skirmishes and war games.'] = "Scharmützel und Kriegsspiele."
+L['Skip Old Raids'] = "Alte Schlachtzüge überspringen"
+L["Only this season's raids are logged."] = "Nur Schlachtzüge der aktuellen Saison werden aufgezeichnet."
+L['Rated Battlegrounds'] = "Gewertete Schlachtfelder"
+L['Rated Blitz'] = "Gewerteter Blitz"
+L['Chat Messages'] = "Chatnachrichten"
+L['Says in chat when a log starts or stops, or when another addon stopped it.'] = "Meldet im Chat, wenn eine Aufzeichnung startet oder endet oder ein anderes Addon sie gestoppt hat."
+L["Turns on the game's own setting when a log starts, as Warcraft Logs needs it."] = "Aktiviert beim Start einer Aufzeichnung die Einstellung des Spiels, da Warcraft Logs sie benötigt."

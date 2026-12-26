@@ -259,14 +259,14 @@ L['Text Color'] = true
 L['XP Bar'] = true
 
 -- QoL CVars
-L['CVar Browser'] = true
+L['Addon Restrictions'] = true
 L['Dev CVars'] = true
 L['All Dev CVars'] = true
 L['Turn every dev CVar on or off at once.'] = true
 L['General CVars'] = true
+L['Game settings, your profile only saves Spell Queue Window'] = true
 L['Learn More'] = true
 L['Open Guide'] = true
-L['SQW CVar'] = true
 L['Spell Queue Window'] = true
 
 -- Global Page: color categories & status
@@ -860,7 +860,6 @@ L['Alpha When No Mouseover'] = true
 L['Whisper Sounds'] = true
 L['Whisper Sound Alerts'] = true
 L['Enable Whisper Sounds'] = true
-L['Sound Selection'] = true
 L['Whisper Sound'] = true
 L['Battle.net Whisper Sound'] = true
 
@@ -1122,7 +1121,7 @@ L['Interruptible / Kick Ready'] = true
 -- GlobalFonts
 
 -- MiscVars
-L['Combat Text CVars'] = true
+L['Combat Text'] = true
 
 -- MissingBuffs
 L['Group shows a raid buff when anyone it helps is missing it. Personal shows it only when you are missing it and someone in the group can cast it. A buff you cast yourself always uses Group.'] = true
@@ -1231,3 +1230,25 @@ L['Hero Talent Switch'] = true
 L['Right-click the hero talent button to switch to your other hero talents.'] = true
 L['Hide Learned Spell Messages'] = true
 L['Hides the learned and unlearned spell lines in chat, level ups included.'] = true
+
+-- Macros
+L['Macros'] = true
+L['Icon Search'] = true
+L['Icon Names'] = true
+L['Shows the name and ID of the icon you hover in the macro icon picker.'] = true
+L['A search box in the macro icon picker, for spell names, icon names and IDs.'] = true
+
+-- Combat Logging
+L['Combat Logging'] = true
+L['Starts as you enter a Mythic dungeon, so runs without a key are logged too.'] = true
+L['Rated Arena'] = true
+L['Unrated Arena'] = true
+L['2v2, 3v3 and Solo Shuffle.'] = true
+L['Skirmishes and war games.'] = true
+L['Skip Old Raids'] = true
+L["Only this season's raids are logged."] = true
+L['Rated Battlegrounds'] = true
+L['Rated Blitz'] = true
+L['Chat Messages'] = true
+L['Says in chat when a log starts or stops, or when another addon stopped it.'] = true
+L["Turns on the game's own setting when a log starts, as Warcraft Logs needs it."] = true

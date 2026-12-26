@@ -23,29 +23,28 @@ local content = GUIFrame.content
 local module, moduleName -- the module the open page edits
 local moduleIndex -- its place in the sidebar
 local rolesAllowed -- the entry set `roles = true`: the module's settings can be split by role
+local note -- The entry's line in the switch's place, for a module with nothing to switch off or reset
 
 local header -- made below, its callbacks need the actions
 local toggleHooks = {} -- [module] = fun(enabled), what its page does past the switch itself: a reload prompt, a preview
 
 -- Lookup --
 
----The module a page belongs to and the name to title it with, from the sidebar entry's `module`.
+-- The sidebar entry that names a page's module, its own or the closest around it
 ---@param entries table[]
 ---@param pageId string
 ---@param owner table? closest enclosing entry that names a module
----@return string|nil module
----@return string|nil name
----@return boolean|nil roles true when that entry sets `roles = true`
+---@return table? entry
 local function FindModule(entries, pageId, owner)
     for _, entry in ipairs(entries) do
         local own = entry.module and entry or owner
         if entry.id == pageId then
-            return own and own.module, own and own.text, own and own.roles == true
+            return own
         end
         if entry.items then
-            local found, name, roles = FindModule(entry.items, pageId, own)
+            local found = FindModule(entry.items, pageId, own)
             if found then
-                return found, name, roles
+                return found
             end
         end
     end
@@ -95,6 +94,8 @@ end
 
 ---@return table|nil aceModule the open module, when it has an on/off of its own
 local function SwitchModule()
+    if note then return end
+
     local aceModule = AceModule()
     if aceModule and aceModule.db and aceModule.db.Enabled ~= nil then
         return aceModule
@@ -301,7 +302,8 @@ local function Render()
 
     header:SetTitle(moduleName)
     header:SetIndex(moduleIndex)
-    header:SetActions(aceModule and BuildActions(aceModule) or {})
+    header:SetNote(note)
+    header:SetActions(aceModule and not note and BuildActions(aceModule) or {})
     header:SetTabs(tabs, PM:GetShownRole(module) or false)
     header:SetAddButton(rolesAllowed and OwnsNamespace() and CanAdd(sets) and { tooltip = L['Give a role its own settings'], onClick = OpenAddMenu } or nil)
     -- off, the tabs and path grey and lock with the page; only the switch and Reset stay live
@@ -353,16 +355,18 @@ NRSKNUI.ModuleHeader = ModuleHeader
 ---Called for every page change, before the page lays out.
 ---@param pageId string
 function ModuleHeader:OnPage(pageId)
-    local found, name, roles = FindModule(GUIFrame.SidebarConfig.systems, pageId)
-    -- a module whose addon isn't loaded has nothing to head
-    if found and not NRSKNUI:GetModule(found, true) then
-        found = nil
+    local entry = FindModule(GUIFrame.SidebarConfig.systems, pageId)
+    -- A module whose addon isn't loaded has nothing to head
+    if entry and not NRSKNUI:GetModule(entry.module, true) then
+        entry = nil
     end
+    local found = entry and entry.module
     -- another module, so the one we left goes back to the player's role and to previewing with its pages
     if found ~= module then
         PM:ClearEditRoles()
         NRSKNUI.PreviewManager:ClearModulePreviews()
-        module, moduleName, rolesAllowed = found, name, roles
+        module, moduleName = found, entry and entry.text
+        rolesAllowed, note = entry and entry.roles, entry and entry.note
         header:ResetTabs()
     end
 
