@@ -355,25 +355,8 @@
 ---@class NUIEquipmentFlyout : EquipmentFlyoutFrame
 ---@field buttons NUIEquipmentFlyoutButton[]
 
----@class NUISelectedIconButton : Button
----@field Icon Texture
-
----@class NUISelectedIconArea : Frame
----@field SelectedIconButton NUISelectedIconButton?
----@field SelectedIconText { SelectedIconDescription: FontString? }|Frame|nil
-
----@class NUIGearManagerBorderBox : Frame
----@field IconSelectorEditBox EditBox?
----@field OkayButton Button?
----@field CancelButton Button?
----@field IconTypeDropdown WowStyle1DropdownTemplate?
----@field SelectedIconArea NUISelectedIconArea?
-
----@class NUIGearManagerPopup : Frame
----@field NUISkinned boolean?
----@field CloseButton Button?
----@field BorderBox NUIGearManagerBorderBox?
----@field IconSelector { ScrollBar: Frame? }|nil
+-- An icon in Blizzard's icon grids or the picker's chosen one
+---@alias NUISelectorButton SelectorButtonTemplate|IconSelectorPopupFrameTemplate_BorderBox_SelectedIconArea_SelectedIconButton
 
 ---@class HeroSpecOption : Frame
 ---@field SpecName FontString?
@@ -852,10 +835,8 @@
 ---@class TLETalentTextFrame : Frame
 ---@field Main TLETalentTextMain
 
----@class TLEEditPopupFrame : Frame
+---@class TLEEditPopupFrame : IconSelectorPopupFrameTemplate
 ---@field CloseButton Button?
----@field BorderBox NUIGearManagerBorderBox?
----@field IconSelector { ScrollBar: Frame? }|nil
 ---@field SearchBox EditBox?
 ---@field TalentTextFrame TLETalentTextFrame?
 ---@field IconListFrame Frame?

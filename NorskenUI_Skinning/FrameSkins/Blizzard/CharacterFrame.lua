@@ -395,27 +395,6 @@ local function SkinEquipSetRow(row)
     row.NUIIconBorder:SetBorderShown(icon:GetTexture() ~= NEW_SET_ICON)
 end
 
----@param S SkinningModule
-local function SkinGearManagerPopup(S)
-    local popup = _G.GearManagerPopupFrame
-    popup:HookScript('OnShow', function(frame)
-        ---@cast frame NUIGearManagerPopup
-        if frame.NUISkinned then return end
-        frame.NUISkinned = true
-
-        frame:NCStripTextures('Keyed')
-        S:CreatePanelBackdrop(frame)
-        S:HandleCloseButton(frame.CloseButton, frame)
-
-        local borderBox = frame.BorderBox
-        borderBox:NCStripTextures('Keyed')
-        S:HandleEditBox(borderBox.IconSelectorEditBox)
-        S:HandleButton(borderBox.OkayButton)
-        S:HandleButton(borderBox.CancelButton)
-        S:HandleTrimScrollBar(frame.IconSelector.ScrollBar)
-    end)
-end
-
 -- Reputation --
 
 ---@param row NUIListRow
@@ -524,7 +503,7 @@ Skinning:RegisterSkin('Blizzard_UIPanels_Game', 'CharacterFrame', function(S)
     SkinSidebarPane(S, paperDoll.EquipmentManagerPane, SkinEquipSetRow)
     S:HandleButton(_G.PaperDollFrameEquipSet)
     S:HandleButton(_G.PaperDollFrameSaveSet)
-    SkinGearManagerPopup(S)
+    S:HandleIconSelector(_G.GearManagerPopupFrame)
     SkinReputation(S)
     SkinEquipmentFlyout(S)
 

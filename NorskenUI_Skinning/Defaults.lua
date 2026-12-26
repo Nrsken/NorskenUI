@@ -96,6 +96,7 @@ Skinning.Defaults = {
             InspectFrame = true,
             KeystoneLoot = true,
             LootRolls = true,
+            MacroFrame = true,
             Menus = true,
             MerchantFrame = true,
             MMRTracker = true,

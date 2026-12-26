@@ -101,34 +101,8 @@ end
 local function SkinEditPopup(S, popup)
     if not popup then return end
 
-    popup:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(popup)
+    S:HandleIconSelector(popup)
     S:HandleCloseButton(popup.CloseButton, popup)
-
-    local borderBox = popup.BorderBox
-    if borderBox then
-        borderBox:NCStripTextures('Keyed')
-        S:HandleEditBox(borderBox.IconSelectorEditBox)
-        S:HandleButton(borderBox.OkayButton, 'Transparent')
-        S:HandleButton(borderBox.CancelButton, 'Transparent')
-
-        S:HandleDropdownButton(borderBox.IconTypeDropdown)
-
-        local selectedArea = borderBox.SelectedIconArea
-        if selectedArea then
-            local selectedButton = selectedArea.SelectedIconButton
-            if selectedButton then
-                -- Filled in long after this pass, so the icon has to survive the strip untouched.
-                selectedButton.Icon.ncNoStrip = true
-                selectedButton:NCStripTextures()
-                S:HandleIcon(selectedButton.Icon, true)
-            end
-        end
-    end
-
-    if popup.IconSelector then
-        S:HandleTrimScrollBar(popup.IconSelector.ScrollBar)
-    end
 
     -- Only present with LargerMacroIconSelection installed.
     S:HandleEditBox(popup.SearchBox)

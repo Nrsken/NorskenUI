@@ -23,6 +23,7 @@ local BLIZZARD_TOGGLES = {
     { key = 'GossipFrame',    label = L['Gossip Frame'] },
     { key = 'GroupFinder',    label = L['Group Finder'] },
     { key = 'InspectFrame',   label = L['Inspect Frame'] },
+    { key = 'MacroFrame',     label = L['Macros'] },
     { key = 'MerchantFrame',  label = L['Merchant'] },
     { key = 'Menus',          label = L['Right-Click Menus'] },
     { key = 'PlayerSpells',   label = L['Spellbook & Talents'] },

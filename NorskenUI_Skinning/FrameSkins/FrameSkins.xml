@@ -13,6 +13,7 @@
     <Script file='Widgets/Dropdown.lua' />
     <Script file='Widgets/EditBox.lua' />
     <Script file='Widgets/Icon.lua' />
+    <Script file='Widgets/IconSelector.lua' />
     <Script file='Widgets/ItemButton.lua' />
     <Script file='Widgets/NavBar.lua' />
     <Script file='Widgets/PortraitFrame.lua' />
@@ -31,6 +32,7 @@
     <Script file='Blizzard/GroupFinder.lua' />
     <Script file='Blizzard/InspectFrame.lua' />
     <Script file='Blizzard/LootRolls.lua' />
+    <Script file='Blizzard/Macro.lua' />
     <Script file='Blizzard/Merchant.lua' />
     <Script file='Blizzard/PlayerSpells.lua' />
     <Script file='Blizzard/Professions.lua' />
