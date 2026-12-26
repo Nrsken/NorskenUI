@@ -268,26 +268,14 @@ local function ShowDRPreview(frame, cfg)
 end
 
 ---@param item SpellDiminishStatusTrayItemTemplate
----@param state Texture
+---@param frame oUF.UnitFrame
 ---@param cfg table the DR block
-local function StyleTrayItem(item, state, cfg)
-    item:NCSetSize(cfg.Size, cfg.Size)
-    state:SetShown(cfg.ColorBorder)
-    -- Blizzard only shows and hides the shield, so its alpha stays ours
-    item.ImmunityIndicator:SetAlpha(cfg.ShowImmuneIcon and 1 or 0)
-end
-
----@param item SpellDiminishStatusTrayItemTemplate
-local function OnTrayItem(item)
-    local frame = trayFrames[item:GetParent()]
-    if not frame then return end
-
-    -- Blizzard's layout places the items, so the edges snap as the icon does
-    item:NCAddBorders(nil, true)
-    item.Icon:NCSetZoom()
-
+local function StyleTrayItem(item, frame, cfg)
     local state = itemStates[item]
     if not state then
+        -- Blizzard's layout places the items, so the edges snap as the icon does
+        item:NCAddBorders(nil, true)
+        item.Icon:NCSetZoom()
         -- Blizzard's CooldownFrame_Set turns the edge off on every state, the bling it leaves
         item.Cooldown:SetDrawBling(false)
         state = CreateStateArt(item, item.Cooldown)
@@ -301,7 +289,20 @@ local function OnTrayItem(item)
             state:SetVertexColorFromBoolean(immune, colors.immune, colors.running)
         end)
     end
-    StyleTrayItem(item, state, UF.GetUnitDB(frame.nuiConfig).DR)
+
+    item:NCSetSize(cfg.Size, cfg.Size)
+    state:SetShown(cfg.ColorBorder)
+    -- Blizzard only shows and hides the shield, so its alpha stays ours
+    item.ImmunityIndicator:SetAlpha(cfg.ShowImmuneIcon and 1 or 0)
+end
+
+-- Styled as it's created, Blizzard's later methods can get the item as a secret
+---@param item SpellDiminishStatusTrayItemTemplate
+local function OnTrayItemLoad(item)
+    local frame = trayFrames[item:GetParent()]
+    if not frame then return end
+
+    StyleTrayItem(item, frame, UF.GetUnitDB(frame.nuiConfig).DR)
 end
 
 -- Visibility --
@@ -517,7 +518,7 @@ local function Listen()
         events:RegisterUnitEvent('ARENA_CROWD_CONTROL_SPELL_UPDATE', unit, DrawTeamTrinkets)
     end
 
-    hooksecurefunc(SpellDiminishStatusTrayItemMixin, 'SetCategoryInfo', OnTrayItem)
+    hooksecurefunc(SpellDiminishStatusTrayItemMixin, 'OnLoad', OnTrayItemLoad)
     if _G.CompactArenaFrame then
         hooksecurefunc(_G.CompactArenaFrame, 'UpdateLayout', PlaceTrays)
     end
@@ -703,12 +704,9 @@ UF.Elements.ArenaDR = {
 
         PlaceTray(self)
         for _, item in ipairs({ tray:GetChildren() }) do
-            local state = itemStates[item]
-            if state then
-                -- Only tray items get state art
-                ---@cast item SpellDiminishStatusTrayItemTemplate
-                StyleTrayItem(item, state, cfg)
-            end
+            -- The tray's only children are its items
+            ---@cast item SpellDiminishStatusTrayItemTemplate
+            StyleTrayItem(item, self, cfg)
         end
     end,
 
