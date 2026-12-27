@@ -95,12 +95,15 @@ local FREQ_REGULAR = Enum.QuestFrequency.Default
 local FREQ_WEEKLY = Enum.QuestFrequency.Weekly
 local FREQ_DAILY = Enum.QuestFrequency.Daily
 
+local GOSSIP_REOPEN_TIME = 0.5
+
 local _G = _G
 local ITEM_ACCOUNTBOUND = ITEM_ACCOUNTBOUND
 local ITEM_BNETACCOUNTBOUND = ITEM_BNETACCOUNTBOUND
 local ITEM_BIND_TO_BNETACCOUNT = ITEM_BIND_TO_BNETACCOUNT
 local ITEM_BIND_TO_ACCOUNT = ITEM_BIND_TO_ACCOUNT
 local DELETE_GOOD_ITEM = DELETE_GOOD_ITEM
+local QUEST_PREPEND = QUEST_PREPEND
 
 -- CVar APIs
 local GetCVarBool = C_CVar.GetCVarBool
@@ -403,6 +406,12 @@ function Automation:QUEST_GREETING()
 end
 
 function Automation:GOSSIP_SHOW()
+    -- The server reopens a dialog right after closing it, any later one is a new talk
+    if self._gossipClosedAt and GetTime() - self._gossipClosedAt > GOSSIP_REOPEN_TIME then
+        self._pickedQuestOption = nil
+    end
+    self._gossipClosedAt = nil
+
     if NRSKNUI:IsFullyRestricted() then return end
     if self:IsOverrideActive() then return end
     local bonusrollID = self:GetBonusrollMode()
@@ -465,7 +474,9 @@ function Automation:GOSSIP_SHOW()
             local name = strupper(option.name)
             if strfind(name, '|CFFFF0000', 1, true) or strfind(name, '|CNRED_FONT_COLOR', 1, true) then return end
 
-            if IsSet(option.flags, QUEST_LABEL_PREPEND) and option.status == OPTION_AVAILABLE then
+            -- Older NPCs have the (Quest) label written into the text instead of the flag
+            local isQuest = IsSet(option.flags, QUEST_LABEL_PREPEND) or strfind(option.name, QUEST_PREPEND, 1, true)
+            if isQuest and option.status == OPTION_AVAILABLE then
                 if questOption then return end
                 questOption = option
             end
@@ -475,15 +486,12 @@ function Automation:GOSSIP_SHOW()
         -- An NPC that offers the same option again would loop us forever
         if questOption.name == self._pickedQuestOption then return end
         self._pickedQuestOption = questOption.name
-        self._pickedQuestOptionAt = GetTime()
         SelectOptionByIndex(questOption.orderIndex)
     end
 end
 
--- A close right after our pick is the server reopening the dialog, so the loop guard stays
 function Automation:GOSSIP_CLOSED()
-    if self._pickedQuestOptionAt and GetTime() - self._pickedQuestOptionAt <= 0.5 then return end
-    self._pickedQuestOption = nil
+    self._gossipClosedAt = GetTime()
 end
 
 function Automation:QUEST_DETAIL()
