@@ -272,7 +272,6 @@ local function SkinJournalRow(row, drag, favorite)
 
     Skinning:HandleIcon(icon, true)
     Skinning:HandleIconBorder(row.iconBorder, icon.NUIBackdrop)
-    PlaceFavorite(favorite, icon.NUIBackdrop, ROW_STAR_X, ROW_STAR_Y)
 
     drag:ClearAllPoints()
     drag:SetAllPoints(icon)
@@ -284,6 +283,8 @@ local function SkinJournalRow(row, drag, favorite)
     active:SetBlendMode('BLEND')
     active:SetAllPoints(icon)
     Skinning:HandleAccentFill(active, Skinning.SELECTED_FILL_ALPHA)
+    -- On the button, as its fill would draw over a star on the border
+    PlaceFavorite(favorite, drag, ROW_STAR_X - ICON_BORDER, ROW_STAR_Y + ICON_BORDER)
 end
 
 ---@param row MountListButtonTemplate
