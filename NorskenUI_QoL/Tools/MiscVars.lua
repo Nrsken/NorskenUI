@@ -61,6 +61,13 @@ MiscVars.DEFS = {
         type = 'boolean',
         default = false,
     },
+    {
+        key = 'AutoPushSpellToActionBar',
+        label = L['Auto Push Spell to Action Bar'],
+        description = L['Automatically push spells to the action bar when learned.'],
+        type = 'boolean',
+        default = true
+    },
     -- Dev CVars
     {
         key = 'addonPvPMatchRestrictionsForced',
