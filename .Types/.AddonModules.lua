@@ -44,6 +44,8 @@
 ---@class VendorModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TalentsModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class MacrosModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@class MountMacroModule : NorskenCore.ModuleBase, AceEvent-3.0
+---@field mountMenu? { Unregister: fun() } handle from Menu.ModifyMenu
 ---@class AutomationModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class TweaksModule : NorskenCore.ModuleBase, AceEvent-3.0
 ---@class XPBarModule : NorskenCore.ModuleBase, AceEvent-3.0
@@ -164,6 +166,7 @@
 ---@field Vendor VendorModule
 ---@field Talents TalentsModule
 ---@field Macros MacrosModule
+---@field MountMacro MountMacroModule
 ---@field Automation AutomationModule
 ---@field Tweaks TweaksModule
 ---@field XPBar XPBarModule
@@ -219,6 +222,7 @@ local NRSKNUI
 ---@overload fun(self: NorskenUI, name: "Vendor", silent?: boolean): VendorModule
 ---@overload fun(self: NorskenUI, name: "Talents", silent?: boolean): TalentsModule
 ---@overload fun(self: NorskenUI, name: "Macros", silent?: boolean): MacrosModule
+---@overload fun(self: NorskenUI, name: "MountMacro", silent?: boolean): MountMacroModule
 ---@overload fun(self: NorskenUI, name: "Automation", silent?: boolean): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", silent?: boolean): TweaksModule
 ---@overload fun(self: NorskenUI, name: "XPBar", silent?: boolean): XPBarModule
@@ -270,6 +274,7 @@ function NorskenUI:GetModule(name, silent) end
 ---@overload fun(self: NorskenUI, name: "AuctionHouseFilter", ...: string): AuctionHouseFilterModule
 ---@overload fun(self: NorskenUI, name: "Talents", ...: string): TalentsModule
 ---@overload fun(self: NorskenUI, name: "Macros", ...: string): MacrosModule
+---@overload fun(self: NorskenUI, name: "MountMacro", ...: string): MountMacroModule
 ---@overload fun(self: NorskenUI, name: "Vendor", ...: string): VendorModule
 ---@overload fun(self: NorskenUI, name: "Automation", ...: string): AutomationModule
 ---@overload fun(self: NorskenUI, name: "Tweaks", ...: string): TweaksModule

@@ -10,6 +10,7 @@
 ---@field FontsUpgraded NRSKNUI.DBGlobal.FontsUpgraded
 ---@field GUIState NRSKNUI.DBGlobal.GUIState
 ---@field GlobalProfile string
+---@field MountMacro table<string, number?>
 ---@field NamespacePaths table<string, string>
 ---@field SidebarCollapsed NRSKNUI.DBGlobal.SidebarCollapsed
 ---@field SpellAlertCVars table<string, string?>
@@ -63,6 +64,7 @@
 ---@field Miscellaneous NRSKNUI.DBProfile.Miscellaneous
 ---@field MissingBuffs NRSKNUI.DBProfile.MissingBuffs
 ---@field MissingItems NRSKNUI.DBProfile.MissingItems
+---@field MountMacro NRSKNUI.DBProfile.MountMacro
 ---@field QueueTimer NRSKNUI.DBProfile.QueueTimer
 ---@field RangeChecker NRSKNUI.DBProfile.RangeChecker
 ---@field RerollKeystone NRSKNUI.DBProfile.RerollKeystone
@@ -1264,6 +1266,11 @@
 
 ---@class NRSKNUI.DBProfile.MissingItems.Items
 ---@field [string] any
+
+---@class NRSKNUI.DBProfile.MountMacro
+---@field [string] any
+---@field Enabled boolean
+---@field RowMarks boolean
 
 ---@class NRSKNUI.DBProfile.QueueTimer : NorskenCore.PositionedSettings
 ---@field [string] any

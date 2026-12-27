@@ -100,3 +100,9 @@ Macros.Defaults = {
     IconSearch = true,
     IconNames = true,
 }
+
+local MountMacro = NRSKNUI:GetModule('MountMacro')
+MountMacro.Defaults = {
+    Enabled = true,
+    RowMarks = true,
+}

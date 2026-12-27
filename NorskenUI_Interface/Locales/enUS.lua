@@ -112,3 +112,19 @@ L['%s Switch to %s'] = true
 -- Macros
 L['Loading icons...'] = true
 L['No icons found.'] = true
+
+-- Mount Macro
+L['Mount Macro'] = true
+L['Flying'] = true
+L['Ground'] = true
+L['Use as Flying Mount'] = true
+L['Use as Ground Mount'] = true
+L['Swimming'] = true
+L['Use as Swimming Mount'] = true
+L['Your macro uses this as its flying mount.'] = true
+L['Your macro uses this as its ground mount.'] = true
+L['Your macro uses this as its swimming mount.'] = true
+L['The swimming mount is also used at the surface.'] = true
+L['Drag this to your action bar.'] = true
+L['Right-click a mount to pick it.'] = true
+L['Your general macros are full, delete one to make the mount macro.'] = true

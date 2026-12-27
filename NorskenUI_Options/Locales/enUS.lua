@@ -1238,6 +1238,10 @@ L['Icon Names'] = true
 L['Shows the name and ID of the icon you hover in the macro icon picker.'] = true
 L['A search box in the macro icon picker, for spell names, icon names and IDs.'] = true
 
+-- Mount Macro
+L['Mount Marks'] = true
+L['Marks the mounts your macro uses in the mount list.'] = true
+
 -- Combat Logging
 L['Combat Logging'] = true
 L['Starts as you enter a Mythic dungeon, so runs without a key are logged too.'] = true

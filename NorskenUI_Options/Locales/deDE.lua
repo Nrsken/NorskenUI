@@ -1222,6 +1222,10 @@ L['Icon Names'] = "Symbolnamen"
 L['Shows the name and ID of the icon you hover in the macro icon picker.'] = "Zeigt Name und ID des Symbols, über dem die Maus in der Symbolauswahl für Makros steht."
 L['A search box in the macro icon picker, for spell names, icon names and IDs.'] = "Ein Suchfeld in der Symbolauswahl für Makros, für Zaubernamen, Symbolnamen und IDs."
 
+-- Mount Macro
+L['Mount Marks'] = "Reittiermarkierungen"
+L['Marks the mounts your macro uses in the mount list.'] = "Markiert die Reittiere deines Makros in der Reittierliste."
+
 -- Combat Logging
 L['Combat Logging'] = "Kampfaufzeichnung"
 L['Starts as you enter a Mythic dungeon, so runs without a key are logged too.'] = "Startet beim Betreten eines mythischen Dungeons, daher werden auch Läufe ohne Schlüsselstein aufgezeichnet."

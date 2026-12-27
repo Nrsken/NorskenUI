@@ -17,5 +17,6 @@ GUIFrame:AddSidebarEntry({
         { id = 'groupFinder',    text = L['Group Finder'],    module = 'GroupFinder' },
         { id = 'talents',        text = L['Talents'],         module = 'Talents' },
         { id = 'macros',         text = L['Macros'],          module = 'Macros' },
+        { id = 'mountMacro',     text = L['Mount Macro'],     module = 'MountMacro' },
     }
 })
