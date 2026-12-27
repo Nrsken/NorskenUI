@@ -112,7 +112,7 @@ function Skinning:HandleItemButton(button)
         button.IconBorder, button.IconOverlay, button.IconOverlay2,
         button.searchOverlay, button.SearchOverlay, button.ignoreTexture,
         button.UpgradeIcon, button.NewItemTexture, button.LevelLinkLockTexture,
-        button.BlackCover, button.LockIcon,
+        button.BlackCover, button.LockIcon, button.ProfessionQualityOverlay,
     }) do keep[region] = true end
 
     for _, region in ipairs({ button:GetRegions() }) do

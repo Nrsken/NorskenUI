@@ -403,11 +403,13 @@ local function SkinOutputLog(S, log)
     if not log or log.NUISkinned then return end
     log.NUISkinned = true
 
-    log:NCStripTextures('Keyed')
+    -- Resize sets the bottom corners' texture again, which alpha 0 survives
+    log:NCStripTextures('Keyed', 'ClearHide')
     S:CreatePanelBackdrop(log)
 
     S:HandleCloseButton(log.ClosePanelButton, log)
     S:HandleTrimScrollBar(log.ScrollBar)
+    log.ScrollBox.Shadows:NCBanish()
     S:HookScrollBoxChildren(log.ScrollBox, SkinOutputRow)
 
     hooksecurefunc(log, 'FinalizeResultData', function(self)

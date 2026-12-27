@@ -329,6 +329,7 @@
 ---@field LevelLinkLockTexture Texture?
 ---@field BlackCover Texture?
 ---@field LockIcon Texture?
+---@field ProfessionQualityOverlay Texture?
 ---@field AzeriteTexture Texture
 ---@field RankFrame Frame|{ Texture: Texture }
 ---@field DisplayAsAzeriteItem function?
@@ -540,7 +541,7 @@
 ---@field TitleContainer { TitleText: FontString? }|nil
 ---@field ClosePanelButton Button?
 ---@field ScrollBar Frame?
----@field ScrollBox Frame?
+---@field ScrollBox Frame & { Shadows: Frame }
 
 ---@class NUIProfessionsScrollHost : Frame
 ---@field ScrollBar Frame?
