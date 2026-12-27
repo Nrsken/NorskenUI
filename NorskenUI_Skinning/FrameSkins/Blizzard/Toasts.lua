@@ -66,6 +66,7 @@ local CARD_HEIGHT = CARD_ICON_INSET * 2 + CARD_ICON_SIZE
 
 ---@class ToastSpec Either a card or Blizzard's layout in a panel inset when given one
 ---@field icon? string|fun(frame: table): Texture Gets our border
+---@field round? boolean Blizzard's setup cuts the icon round with SetMask
 ---@field noZoom? boolean Blizzard crops the icon off a sheet
 ---@field qualityBorder? string Blizzard's quality border, whose atlas colors ours
 ---@field quality? Enum.ItemQuality A fixed quality color for our border
@@ -234,6 +235,10 @@ local function SkinToast(S, frame, spec)
         name:NCSetSize(CARD_TEXT_WIDTH, CARD_NAME_HEIGHT)
     end
 
+    -- Every setup sets the mask again, and SetTexCoord errors while there is one
+    if spec.round then
+        icon:SetMask('')
+    end
     if not icon:GetAtlas() and not spec.noZoom then
         icon:NCSetZoom()
     end
@@ -263,6 +268,8 @@ local ACHIEVEMENT = {
 }
 ---@type ToastSpec
 local ICON = { icon = 'Icon' }
+---@type ToastSpec
+local ROUND_ICON = { icon = 'Icon', round = true }
 
 -- The housing toasts' text starts 25 down, above the icon, so the top inset follows the text
 ---@type ToastInset
@@ -362,8 +369,8 @@ local TOASTS = {
         keepArt = { 'DigsiteTypeTexture' },
         inset = { left = 3, right = 20, top = 12, bottom = 16 },
     },
-    NewRecipeLearnedAlertSystem = ICON,
-    SkillLineSpecsUnlockedAlertSystem = ICON,
+    NewRecipeLearnedAlertSystem = ROUND_ICON,
+    SkillLineSpecsUnlockedAlertSystem = ROUND_ICON,
     EntitlementDeliveredAlertSystem = ICON,
     RafRewardDeliveredAlertSystem = ICON,
 
