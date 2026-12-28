@@ -25,6 +25,7 @@ local ElapsedTime = Enum.StatusBarTimerDirection.ElapsedTime
 
 local FALLBACK_ICON = 136243
 local PREVIEW_DURATION = 10
+local TEXT_INSET = 4
 
 ---Empowered-cast stage separator.
 ---@param element table Castbar element
@@ -221,6 +222,7 @@ UF.Elements.Castbar = {
 
         -- Cast name text
         local text = textFrame:CreateFontString(nil, 'OVERLAY')
+        text:SetWordWrap(false)
         castBar.Text = text
 
         -- Cast time text
@@ -316,19 +318,18 @@ UF.Elements.Castbar = {
         spark:SetPoint('CENTER', castBar:GetStatusBarTexture(), 'RIGHT', 0, 0)
         NRSKNUI:SetSpark(spark, general, cDB.Height)
 
-        -- Cast name text sits inside the bar with a 4px inset.
-        local text = castBar.Text
-        text:SetFontStyle(general, 11, general.FontOutline)
-        text:ClearAllPoints()
-        text:NCSetPoint('LEFT', castBar, 'LEFT', 4, 0)
-        text:SetShown(cDB.ShowSpellName)
-
-        -- Cast time text sits inside the bar with a 4px inset.
         local time = castBar.Time
         time:SetFontStyle(general, 11, general.FontOutline)
-        time:ClearAllPoints()
-        time:NCSetPoint('RIGHT', castBar, 'RIGHT', -4, 0)
+        time:SetFontJustify('RIGHT', castBar, -TEXT_INSET, 0)
         time:SetShown(cDB.ShowTime)
+
+        -- Cut a long name short before it runs into the time
+        local text = castBar.Text
+        local stopAt = cDB.ShowTime and time or castBar
+        text:SetFontStyle(general, 11, general.FontOutline)
+        text:SetFontJustify('LEFT', castBar, TEXT_INSET, 0, nil,
+            NRSKNUI:GetBoundEdge('LEFT', 'LEFT', stopAt, not cDB.ShowTime, TEXT_INSET, 0))
+        text:SetShown(cDB.ShowSpellName)
     end,
 
     ---@param self oUF.UnitFrame

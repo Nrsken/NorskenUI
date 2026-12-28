@@ -21,35 +21,6 @@ local EVENTLESS = {
     pettarget = true,
 }
 
--- Horizontal mirror of an anchor point, used to bound a string's opposite edge.
-local MIRROR = {
-    LEFT = 'RIGHT',
-    RIGHT = 'LEFT',
-    TOPLEFT = 'TOPRIGHT',
-    TOPRIGHT = 'TOPLEFT',
-    BOTTOMLEFT = 'BOTTOMRIGHT',
-    BOTTOMRIGHT = 'BOTTOMLEFT',
-}
-
----Build a bound table for a slot.
----@param slotDB table the slot being positioned
----@param target table? the resolved fontstring of the bound-to slot, or the container for a frame bound
----@param toFrame boolean? true when the target is the container (bound to its far edge)
----@return table? bound { relTo, point, relPoint, offsetX, offsetY }
-local function BuildBound(slotDB, target, toFrame)
-    if not target then return nil end
-
-    local anchor = slotDB.Position.AnchorFrom
-    local point = MIRROR[anchor]
-    if not point then return nil end -- no horizontal side to bound (CENTER/TOP/BOTTOM)
-
-    local gap = abs(slotDB.Position.XOffset or 0)
-    local offsetX = (anchor == 'LEFT' or anchor == 'TOPLEFT' or anchor == 'BOTTOMLEFT') and -gap or gap -- Push the bounded edge inward so the string keeps a gap from the target.
-    local relPoint = toFrame and point or anchor                                                        -- Frame bound pins to the container's far/mirror edge, a slot bound pins to the sibling's near edge.
-
-    return { relTo = target, point = point, relPoint = relPoint, offsetX = offsetX, offsetY = 0 }
-end
-
 -- Preview --
 
 local PREVIEW_INTERVAL = 10
@@ -131,16 +102,20 @@ UF.Elements.Tags = {
             local active = slotDB.Enabled and slotDB.Tag ~= ''
 
             if active then
-                local bound
+                local target
                 local boundTo = slotDB.BoundTo
-                if boundTo == 'frame' then
-                    bound = BuildBound(slotDB, container, true)
+                local toFrame = boundTo == 'frame'
+                if toFrame then
+                    target = container
                 elseif boundTo and boundTo ~= '' then
                     local targetDB = tagsDB[boundTo]
                     if targetDB and targetDB.Enabled and targetDB.Tag ~= '' then
-                        bound = BuildBound(slotDB, slots[boundTo], false)
+                        target = slots[boundTo]
                     end
                 end
+                local position = slotDB.Position
+                local anchor = position.AnchorFrom
+                local bound = target and NRSKNUI:GetBoundEdge(anchor, anchor, target, toFrame, abs(position.XOffset), 0) or nil
 
                 -- A tag's Global entry follows UF General, which can follow the shared font in turn
                 local face, outline = slotDB.FontFace, slotDB.FontOutline
@@ -151,7 +126,7 @@ UF.Elements.Tags = {
                     outline = general.FontOutline
                 end
                 fs:SetFontStyle(face, slotDB.FontSize, outline)
-                fs:SetFontJustify(slotDB, container, slotDB.Position.XOffset, slotDB.Position.YOffset, nil, bound)
+                fs:SetFontJustify(slotDB, container, position.XOffset, position.YOffset, nil, bound)
 
                 local c = slotDB.Color
                 fs:SetTextColor(c[1], c[2], c[3])
