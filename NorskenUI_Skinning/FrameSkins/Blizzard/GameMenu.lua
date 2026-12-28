@@ -3,11 +3,14 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 
-local _G = _G
 local hooksecurefunc = hooksecurefunc
+local ipairs = ipairs
+local _G = _G
 
 -- The frame keeps 48px above the first button, so this drops the title text into the middle of it.
 local HEADER_OFFSET = -4
+-- NorskenUI's and the one NorskenManager lays over AddOns
+local OWN_BUTTONS = { 'NRSKNUI_GameMenuButton', 'NorskenManager_GameMenuButton' }
 
 ---@param button Button & SkinnedButtonMixin
 local function RehookHoverState(button)
@@ -30,9 +33,11 @@ local function SkinMenuButtons(menu)
         end
     end
 
-    local own = _G.NRSKNUI_GameMenuButton
-    if own and not own.NUISkinned then
-        Skinning:HandleButton(own)
+    for _, name in ipairs(OWN_BUTTONS) do
+        local own = _G[name]
+        if own and not own.NUISkinned then
+            Skinning:HandleButton(own)
+        end
     end
 end
 
