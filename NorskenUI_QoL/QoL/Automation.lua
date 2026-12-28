@@ -2,6 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class AutomationModule
 local Automation = NRSKNUI:GetModule('Automation')
+local L = NRSKNUI.Libs.AL
 
 local pcall = pcall
 local hooksecurefunc = hooksecurefunc
@@ -50,6 +51,7 @@ local GetQuestID = GetQuestID
 local QuestIsDaily = QuestIsDaily
 local QuestIsWeekly = QuestIsWeekly
 local QuestGetAutoAccept = QuestGetAutoAccept
+local UnitCreatureID = UnitCreatureID
 local CloseQuest = CloseQuest
 local ConfirmAcceptQuest = ConfirmAcceptQuest
 local StaticPopup_Hide = StaticPopup_Hide
@@ -104,6 +106,7 @@ local ITEM_BIND_TO_BNETACCOUNT = ITEM_BIND_TO_BNETACCOUNT
 local ITEM_BIND_TO_ACCOUNT = ITEM_BIND_TO_ACCOUNT
 local DELETE_GOOD_ITEM = DELETE_GOOD_ITEM
 local QUEST_PREPEND = QUEST_PREPEND
+local DELVE_PREPEND = '(' .. DELVE_LABEL .. ')'
 
 -- CVar APIs
 local GetCVarBool = C_CVar.GetCVarBool
@@ -264,6 +267,85 @@ function Automation:QuestRequiresCurrencyOrReagent()
     return false
 end
 
+-- NPC toggle --
+
+local NPC_BUTTON_SIZE = 16
+
+---@class NUIQuestNPCButton : KajiIconButton
+---@field dialog QuestFrame|GossipFrame
+---@field event string the dialog event its window opened with
+
+local npcButtons = {} ---@type table<Frame, NUIQuestNPCButton>
+
+-- Objects, items and NPCs in instances have none
+---@return number?
+local function GetDialogNPC()
+    return NRSKNUI:SafeValue(UnitCreatureID('npc'))
+end
+
+---Whether the player turned quest automation off for the NPC they're talking to
+---@return boolean
+function Automation:IsNPCOff()
+    local creatureID = GetDialogNPC()
+    return creatureID ~= nil and self.db.QuestNPCsOff[creatureID] == true
+end
+
+---@return boolean
+function Automation:CanAutomateDialog()
+    return not NRSKNUI:IsFullyRestricted() and not self:IsOverrideActive() and not self:IsNPCOff()
+end
+
+---@return boolean
+function Automation:IsAnyQuestEnabled()
+    return self.db.AutoCompleteQuest or self.db.AutoBonusRollQuest or self.db.AutoQuestGossip or self:IsAnyAcceptEnabled()
+end
+
+---@param button NUIQuestNPCButton
+local function OnNPCButtonClick(button)
+    local creatureID = GetDialogNPC()
+    if not creatureID then return end
+
+    local turnOn = Automation:IsNPCOff()
+    Automation.db.QuestNPCsOff[creatureID] = not turnOn or nil
+
+    Automation:UpdateNPCButton(button.dialog, button.event)
+    NRSKNUI.Kaji.ShowTooltip(button)
+
+    -- Run on the dialog that's already open
+    if turnOn then
+        Automation[button.event](Automation)
+    end
+end
+
+---@param frame QuestFrame|GossipFrame
+---@param event string
+function Automation:UpdateNPCButton(frame, event)
+    local GUI = NRSKNUI.GUI
+    local button = npcButtons[frame]
+    if not button then
+        local closeButton = frame.CloseButton
+        button = GUI:CreateIconButton(frame, nil, NPC_BUTTON_SIZE)
+        button:NCSetPoint('RIGHT', closeButton, 'LEFT', -2, 0)
+        button:SetFrameLevel(closeButton:GetFrameLevel())
+        button:SetScript('OnClick', OnNPCButtonClick)
+        button.dialog = frame
+        npcButtons[frame] = button
+    end
+    button.event = event
+
+    local off = self:IsNPCOff()
+    button.icon:SetTexture(NRSKNUI.Media.GUITextures .. (off and 'power-off.png' or 'power.png'))
+    button:SetRestColor(off and GUI.theme.textMuted or GUI.theme.success)
+    GUI:SetTooltip(button, L['Auto Quests'], off and L['Off for this NPC, click to turn on.'] or L['On for this NPC, click to turn off.'])
+    button:SetShown(GetDialogNPC() ~= nil)
+end
+
+function Automation:HideNPCButtons()
+    for _, button in pairs(npcButtons) do
+        button:Hide()
+    end
+end
+
 -- Event handlers --
 
 function Automation:CINEMATIC_START()
@@ -360,8 +442,8 @@ function Automation:LOOT_READY()
 end
 
 function Automation:QUEST_COMPLETE()
-    if NRSKNUI:IsFullyRestricted() then return end
-    if self:IsOverrideActive() then return end
+    self:UpdateNPCButton(_G.QuestFrame, 'QUEST_COMPLETE')
+    if not self:CanAutomateDialog() then return end
     if not self.db.AutoCompleteQuest then return end
 
     -- Don't hand in quests that would cost gold, currency, reagents, or account-bound items.
@@ -376,8 +458,8 @@ end
 
 -- Greeting is index-based.
 function Automation:QUEST_GREETING()
-    if NRSKNUI:IsFullyRestricted() then return end
-    if self:IsOverrideActive() then return end
+    self:UpdateNPCButton(_G.QuestFrame, 'QUEST_GREETING')
+    if not self:CanAutomateDialog() then return end
     if not self.db.AutoCompleteQuest and not self:IsAnyAcceptEnabled() then return end
 
     -- Auto turn in completed quests
@@ -408,17 +490,14 @@ end
 function Automation:GOSSIP_SHOW()
     -- The server reopens a dialog right after closing it, any later one is a new talk
     if self._gossipClosedAt and GetTime() - self._gossipClosedAt > GOSSIP_REOPEN_TIME then
-        self._pickedQuestOption = nil
+        self._pickedOption = nil
     end
     self._gossipClosedAt = nil
 
-    if NRSKNUI:IsFullyRestricted() then return end
-    if self:IsOverrideActive() then return end
+    self:UpdateNPCButton(_G.GossipFrame, 'GOSSIP_SHOW')
+    if not self:CanAutomateDialog() then return end
     local bonusrollID = self:GetBonusrollMode()
-    if not self.db.AutoBonusRollQuest and not self.db.AutoCompleteQuest and not self:IsAnyAcceptEnabled()
-        and not self.db.AutoQuestGossip then
-        return
-    end
+    if not self:IsAnyQuestEnabled() and not self.db.AutoDelveGossip then return end
 
     -- Bonusroll quest takes priority, accept it if offered and not yet done.
     if self.db.AutoBonusRollQuest and bonusrollID and not IsQuestFlaggedCompleted(bonusrollID) then
@@ -464,29 +543,32 @@ function Automation:GOSSIP_SHOW()
         end
     end
 
-    -- Pick the one (Quest) option, two or more is a choice for the player
-    if self.db.AutoQuestGossip then
+    -- Pick the one (Quest) or (Delve) option, two or more is a choice for the player
+    if self.db.AutoQuestGossip or self.db.AutoDelveGossip then
         if select(2, IsInInstance()) == 'raid' then return end
 
-        local questOption
+        local pick
         for _, option in ipairs(GetGossipOptions()) do
             -- Red text warns of something you can't undo, like skipping a campaign
             local name = strupper(option.name)
             if strfind(name, '|CFFFF0000', 1, true) or strfind(name, '|CNRED_FONT_COLOR', 1, true) then return end
 
             -- Older NPCs have the (Quest) label written into the text instead of the flag
-            local isQuest = IsSet(option.flags, QUEST_LABEL_PREPEND) or strfind(option.name, QUEST_PREPEND, 1, true)
-            if isQuest and option.status == OPTION_AVAILABLE then
-                if questOption then return end
-                questOption = option
+            local isQuest = self.db.AutoQuestGossip
+                and (IsSet(option.flags, QUEST_LABEL_PREPEND) or strfind(option.name, QUEST_PREPEND, 1, true))
+            -- Delves have no flag, only the label
+            local isDelve = self.db.AutoDelveGossip and strfind(option.name, DELVE_PREPEND, 1, true)
+            if (isQuest or isDelve) and option.status == OPTION_AVAILABLE then
+                if pick then return end
+                pick = option
             end
         end
-        if not questOption then return end
+        if not pick then return end
 
         -- An NPC that offers the same option again would loop us forever
-        if questOption.name == self._pickedQuestOption then return end
-        self._pickedQuestOption = questOption.name
-        SelectOptionByIndex(questOption.orderIndex)
+        if pick.name == self._pickedOption then return end
+        self._pickedOption = pick.name
+        SelectOptionByIndex(pick.orderIndex)
     end
 end
 
@@ -495,8 +577,8 @@ function Automation:GOSSIP_CLOSED()
 end
 
 function Automation:QUEST_DETAIL()
-    if NRSKNUI:IsFullyRestricted() then return end
-    if self:IsOverrideActive() then return end
+    self:UpdateNPCButton(_G.QuestFrame, 'QUEST_DETAIL')
+    if not self:CanAutomateDialog() then return end
 
     -- Auto accept, respecting the per-frequency toggles.
     if self:IsAnyAcceptEnabled() then
@@ -537,8 +619,8 @@ function Automation:QUEST_ACCEPT_CONFIRM()
 end
 
 function Automation:QUEST_PROGRESS()
-    if NRSKNUI:IsFullyRestricted() then return end
-    if self:IsOverrideActive() then return end
+    self:UpdateNPCButton(_G.QuestFrame, 'QUEST_PROGRESS')
+    if not self:CanAutomateDialog() then return end
 
     -- Bonusroll, complete the in-progress bonus roll quest.
     if self.db.AutoBonusRollQuest then
@@ -692,6 +774,7 @@ function Automation:SetupEvents()
     if not self.db.Enabled then return end
 
     local anyAccept = self:IsAnyAcceptEnabled()
+    local anyQuest = self:IsAnyQuestEnabled()
 
     self:ToggleEvent('CINEMATIC_START', self.db.SkipCinematics)
     self:ToggleEvent('PLAY_MOVIE', self.db.SkipCinematics)
@@ -699,15 +782,20 @@ function Automation:SetupEvents()
     self:ToggleEvent('LOOT_READY', self.db.AutoLoot and self.db.FastLoot)
     self:ToggleEvent('PARTY_INVITE_REQUEST', self.db.AutoAcceptInvites
         and (self.db.AutoAcceptInvitesFriends or self.db.AutoAcceptInvitesGuild or self.db.AutoAcceptInvitesSelf))
-    self:ToggleEvent('GOSSIP_SHOW', self.db.AutoCompleteQuest or anyAccept or self.db.AutoBonusRollQuest or self.db.AutoQuestGossip)
-    self:ToggleEvent('GOSSIP_CLOSED', self.db.AutoQuestGossip)
-    self:ToggleEvent('QUEST_GREETING', self.db.AutoCompleteQuest or anyAccept)
-    self:ToggleEvent('QUEST_DETAIL', anyAccept or self.db.AutoBonusRollQuest)
+    -- Every dialog event also drives the NPC toggle
+    self:ToggleEvent('GOSSIP_SHOW', anyQuest or self.db.AutoDelveGossip)
+    self:ToggleEvent('GOSSIP_CLOSED', self.db.AutoQuestGossip or self.db.AutoDelveGossip)
+    self:ToggleEvent('QUEST_GREETING', anyQuest)
+    self:ToggleEvent('QUEST_DETAIL', anyQuest)
     self:ToggleEvent('QUEST_ACCEPT_CONFIRM', anyAccept)
-    self:ToggleEvent('QUEST_COMPLETE', self.db.AutoCompleteQuest)
+    self:ToggleEvent('QUEST_COMPLETE', anyQuest)
     self:ToggleEvent('QUEST_AUTOCOMPLETE', self.db.AutoCompleteQuest)
     self:ToggleEvent('QUEST_FINISHED', self.db.AutoCompleteQuest)
-    self:ToggleEvent('QUEST_PROGRESS', self.db.AutoCompleteQuest or self.db.AutoBonusRollQuest)
+    self:ToggleEvent('QUEST_PROGRESS', anyQuest)
+
+    if not anyQuest then
+        self:HideNPCButtons()
+    end
 end
 
 function Automation:ApplySettings()
@@ -723,4 +811,8 @@ end
 function Automation:OnEnable()
     self:RegisterEvent('ADDON_LOADED')
     self:ApplySettings()
+end
+
+function Automation:OnDisable()
+    self:HideNPCButtons()
 end

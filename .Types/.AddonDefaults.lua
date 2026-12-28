@@ -656,6 +656,7 @@
 ---@field AutoBonusRollMode string
 ---@field AutoBonusRollQuest boolean
 ---@field AutoCompleteQuest boolean
+---@field AutoDelveGossip boolean
 ---@field AutoFillDelete boolean
 ---@field AutoHideHelptips boolean
 ---@field AutoLoot boolean
@@ -667,6 +668,7 @@
 ---@field FastLoot boolean
 ---@field OverrideKey string
 ---@field OverrideMode string
+---@field QuestNPCsOff table<number, true>
 ---@field SkipCinematics boolean
 ---@field UseGuildFunds boolean
 

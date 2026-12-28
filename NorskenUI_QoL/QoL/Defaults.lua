@@ -32,12 +32,14 @@ Automation.Defaults = {
     -- Quest Automation
     AutoCompleteQuest = false,
     AutoQuestGossip = false,
+    AutoDelveGossip = false,
     AutoAcceptRegular = false,
     AutoAcceptDaily = false,
     AutoAcceptWeekly = false,
     AutoAcceptEvent = false,
     AutoBonusRollQuest = false,
     AutoBonusRollMode = 'Gold', -- 'Gold' | 'Marl' | 'Crest'
+    QuestNPCsOff = {}, -- By creature ID, the NPCs quest automation leaves alone
 }
 
 local Tweaks = NRSKNUI:GetModule('Tweaks')

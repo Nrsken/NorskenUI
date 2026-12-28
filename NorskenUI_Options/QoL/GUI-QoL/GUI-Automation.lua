@@ -177,6 +177,11 @@ local function BuildQuestsSettingsTab(page, db)
             tooltip = L['Automatically picks the |cffffffff(Quest)|r dialog option when an NPC offers only one.'],
         },
         {
+            key = 'AutoDelveGossip',
+            label = L['Auto Select Delve Dialog'] .. ' ' .. overrideTag,
+            tooltip = L['Automatically picks the |cffffffff(Delve)|r dialog option when an NPC offers only one.'],
+        },
+        {
             key = 'AutoBonusRollQuest',
             label = L['Auto Bonus Roll Quest'] .. ' ' .. overrideTag,
             tooltip = L['Automatically accept and complete the weekly |cffffffffBonus Roll|r quest from Decimus.'],

@@ -12,6 +12,9 @@ L['Automation'] = "Automatisierung"
 L['Gold'] = "Gold"
 L['Marl'] = "Mergel"
 L['Crest'] = "Wappen"
+L['Auto Quests'] = "Automatische Quests"
+L['On for this NPC, click to turn off.'] = "Für diesen NSC an, zum Ausschalten klicken."
+L['Off for this NPC, click to turn on.'] = "Für diesen NSC aus, zum Einschalten klicken."
 
 -- CDM Profiles
 L['CDM Profiles'] = "CDM-Profile"

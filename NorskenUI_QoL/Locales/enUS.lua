@@ -12,6 +12,9 @@ L['Automation'] = true
 L['Gold'] = true
 L['Marl'] = true
 L['Crest'] = true
+L['Auto Quests'] = true
+L['On for this NPC, click to turn off.'] = true
+L['Off for this NPC, click to turn on.'] = true
 
 -- CDM Profiles
 L['CDM Profiles'] = true
