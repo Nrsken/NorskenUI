@@ -7,10 +7,8 @@
 ## Author: Norsken
 ## IconTexture: Interface\AddOns\NorskenUI\Media\Logo\LogoUI.png
 ## LoadOnDemand: 1
-## OptionalDeps: NorskenCore, NorskenCore_Options, NorskenUI, NorskenUI_UnitFrames, NorskenUI_Skinning, NorskenUI_QoL, NorskenUI_Interface, NorskenUI_Combat
-
-# says why when NorskenCore is missing or off, see the file
-Bootstrap.lua [Bootstrap]
+## Dependencies: NorskenUI
+## OptionalDeps: NorskenCore_Options, NorskenUI_UnitFrames, NorskenUI_Skinning, NorskenUI_QoL, NorskenUI_Interface, NorskenUI_Combat
 
 Locales\Locales.xml
 
