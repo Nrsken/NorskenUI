@@ -16,9 +16,8 @@ L['Backdrop Settings'] = "Hintergrundeinstellungen"
 -- Home Page
 L['Active Profile: '] = "Aktives Profil: "
 L['Hide Login Message'] = "Anmeldenachricht verbergen"
-L['ElvUI Integration'] = "ElvUI-Integration"
 L['Use ElvUI Skinning'] = "ElvUI-Skins verwenden"
-L['Disables all skinning modules when ElvUI is loaded.\n  This way you can still use the non skinning features of the addon without conflict.'] = "Deaktiviert alle Skin-Module, wenn ElvUI geladen ist.\n  So kannst du die übrigen Funktionen des Addons weiterhin ohne Konflikte nutzen."
+L['Disables all skinning modules when ElvUI is loaded, the rest of the addon keeps working.'] = "Deaktiviert alle Skin-Module, wenn ElvUI geladen ist, der Rest des Addons funktioniert weiter."
 
 -- Combat Cross
 L['Cross'] = "Kreuz"

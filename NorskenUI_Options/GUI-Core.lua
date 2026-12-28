@@ -85,8 +85,7 @@ function window:ShowGlobalSettings(itemKey)
     self:ShowPage(SharedPages.GLOBAL_PAGE, itemKey and { itemKey = itemKey } or nil)
 end
 
-window:AddHeaderButton(SharedPages:HeaderButton('close', function() window:Hide() end))
-window:AddHeaderButton(SharedPages:HeaderButton('home', function() window:ShowPage('homePage') end))
+SharedPages:AddWindowButtons(window, function() window:ShowPage('homePage') end)
 window:AddHeaderButton(SharedPages:HeaderButton('global', function() window:ShowGlobalSettings() end))
 window:AddHeaderButton(SharedPages:HeaderButton('theme', function() window:ShowGlobalSettings(SharedPages.THEME_ITEM) end))
 window:AddHeaderButton(SharedPages:HeaderButton('anchors', function()

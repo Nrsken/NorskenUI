@@ -104,6 +104,7 @@ local Defaults = {
         Minimap = {
             hide = true,        -- Show/hide minimap icon
             hideMessage = true, -- Show login chat message
+            hideCompartment = false,
         },
 
         -- Healer Mana Tracker

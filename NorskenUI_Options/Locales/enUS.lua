@@ -16,9 +16,8 @@ L['Backdrop Settings'] = true
 -- Home Page
 L['Active Profile: '] = true
 L['Hide Login Message'] = true
-L['ElvUI Integration'] = true
 L['Use ElvUI Skinning'] = true
-L['Disables all skinning modules when ElvUI is loaded.\n  This way you can still use the non skinning features of the addon without conflict.'] = true
+L['Disables all skinning modules when ElvUI is loaded, the rest of the addon keeps working.'] = true
 
 -- Combat Cross
 L['Cross'] = true
