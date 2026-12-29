@@ -15,25 +15,6 @@ NRSKNUI.GrowthOptions = {
 
 NRSKNUI.GUIFrame.ReloadText = L['Disabling/Enabling this requires a reload to take full effect.']
 
--- A function, as each window paints its own copy of the layers
-function NRSKNUI.GUILogoConfig()
-    return {
-        layers = {
-            {
-                texture = NRSKNUI.Media.Logo,
-                glow = NRSKNUI.Media.LogoGlow,
-                size = 40,
-                anchor = { 'LEFT', 'LEFT', -8, 1 },
-                color = 'accent',
-                alpha = 1,
-            },
-        },
-        title = 'Norsken',
-        titleAccent = NRSKNUI.shortName,
-        version = NRSKNUI:GetVersionText(),
-    }
-end
-
 local GUI = NRSKNUI.GUI
 ---@type GUIFrame
 local window = GUI:CreateGUIWindow({
@@ -41,7 +22,7 @@ local window = GUI:CreateGUIWindow({
     size = { 950, 700 },
     minSize = { 950, 700 },
     defaultPage = 'homePage',
-    logo = NRSKNUI.GUILogoConfig(),
+    logo = SharedPages:WindowLogo(NRSKNUI),
     state = {
         load = function()
             local data = NRSKNUI.db and NRSKNUI.db.global and NRSKNUI.db.global.GUIState
