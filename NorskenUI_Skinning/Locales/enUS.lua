@@ -22,7 +22,6 @@ L['BugSack'] = true
 L['KeystoneLoot'] = true
 L['MMRTracker'] = true
 L['Professions'] = true
-L['RareScanner'] = true
 
 -- Skinning: Blizzard Mouseover --
 L['Bag Bar'] = true

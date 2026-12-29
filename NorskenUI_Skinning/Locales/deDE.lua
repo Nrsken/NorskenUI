@@ -22,7 +22,6 @@ L['BugSack'] = "BugSack"
 L['KeystoneLoot'] = "KeystoneLoot"
 L['MMRTracker'] = "MMRTracker"
 L['Professions'] = "Berufe"
-L['RareScanner'] = "RareScanner"
 
 -- Skinning: Blizzard Mouseover --
 L['Bag Bar'] = "Taschenleiste"

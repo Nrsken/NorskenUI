@@ -104,7 +104,6 @@ Skinning.Defaults = {
             Professions = true,
             QuestFrame = true,
             RaiderIO = true,
-            RareScanner = true,
             ReadyCheck = true,
             Runeforge = true,
             SimpleAddonManager = true,

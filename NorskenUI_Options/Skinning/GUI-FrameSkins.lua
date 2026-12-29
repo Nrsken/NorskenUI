@@ -45,7 +45,6 @@ local ADDON_TOGGLES = {
     { key = 'KeystoneLoot',       label = L['KeystoneLoot'] },
     { key = 'MMRTracker',         label = L['MMRTracker'] },
     { key = 'RaiderIO',           label = L['Raider.IO'] },
-    { key = 'RareScanner',        label = L['RareScanner'] },
     { key = 'SimpleAddonManager', label = L['Simple Addon Manager'] },
     { key = 'TalentLoadoutsEx',   label = L['Talent Loadout Ex'] },
     { key = 'TeleportMenu',       label = L['Teleport Menu'] },

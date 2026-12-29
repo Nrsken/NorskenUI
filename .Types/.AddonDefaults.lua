@@ -2090,7 +2090,6 @@
 ---@field Professions boolean
 ---@field QuestFrame boolean
 ---@field RaiderIO boolean
----@field RareScanner boolean
 ---@field ReadyCheck boolean
 ---@field Runeforge boolean
 ---@field SimpleAddonManager boolean
