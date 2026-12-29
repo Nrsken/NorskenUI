@@ -106,14 +106,14 @@ local function GetMacroText()
     -- The first one that applies is cast
     local casts = {}
     if swimming then
-        casts[#casts + 1] = '[swimming,nocombat] ' .. swimming
+        casts[#casts + 1] = '[swimming] ' .. swimming
     end
     if flying and ground and flying ~= ground then
-        casts[#casts + 1] = '[flyable,nocombat] ' .. flying
+        casts[#casts + 1] = '[flyable] ' .. flying
     end
     -- A flying mount alone is the ground mount too
     if ground or flying then
-        casts[#casts + 1] = '[nocombat] ' .. (ground or flying)
+        casts[#casts + 1] = (ground or flying)
     end
     return format(MACRO_TEXT, casts[1] and '/cast ' .. tconcat(casts, '; ') .. '\n' or '')
 end
