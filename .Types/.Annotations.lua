@@ -1042,6 +1042,16 @@
 ---@class ToyBox
 ---@field ProgressTracker StatusBar
 
+---@class CommunitiesFrame
+---@field GuildPreferredPlaySettingsTab CommunitiesFrameTabTemplate
+---@field GuildPreferredPlaySettingsFrame NUIGuildPlaySettingsFrame
+
+---@class NUIGuildPlaySettingsFrame : Frame CommunitiesGuildPreferredPlaySettingsFrameTemplate
+---@field LocaleDropdown WowStyle1DropdownTemplate
+---@field LocaleApplyButton Button
+---@field DatacenterDropdown WowStyle1DropdownTemplate
+---@field DatacenterApplyButton Button
+
 ---@class WardrobeSetsDetailsItemFrameTemplate
 ---@field sourceID number Set by WardrobeSetsCollectionMixin:DisplaySet
 

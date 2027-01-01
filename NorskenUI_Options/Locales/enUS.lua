@@ -985,6 +985,7 @@ L['Runecarver'] = true
 L['Static Popups'] = true
 L['Toasts'] = true
 L['Collections'] = true
+L['Guild & Communities'] = true
 L['All Frames'] = true
 L['All Addons'] = true
 L['Skin Toasts'] = true

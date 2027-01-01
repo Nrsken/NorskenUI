@@ -19,6 +19,7 @@ local BLIZZARD_TOGGLES = {
     { key = 'Banners',        label = L['Banners'] },
     { key = 'CharacterFrame', label = L['Character Frame'] },
     { key = 'Collections',    label = L['Collections'] },
+    { key = 'Communities',    label = L['Guild & Communities'] },
     { key = 'GameMenu',       label = L['Game Menu'] },
     { key = 'GossipFrame',    label = L['Gossip Frame'] },
     { key = 'GroupFinder',    label = L['Group Finder'] },

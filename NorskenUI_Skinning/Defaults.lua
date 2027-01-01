@@ -90,6 +90,7 @@ Skinning.Defaults = {
             BugSack = true,
             CharacterFrame = true,
             Collections = true,
+            Communities = true,
             GameMenu = true,
             GossipFrame = true,
             GroupFinder = true,

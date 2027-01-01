@@ -27,6 +27,7 @@
     <Script file='Blizzard/Banners.lua' />
     <Script file='Blizzard/CharacterFrame.lua' />
     <Script file='Blizzard/Collections.lua' />
+    <Script file='Blizzard/Communities.lua' />
     <Script file='Blizzard/GameMenu.lua' />
     <Script file='Blizzard/Gossip.lua' />
     <Script file='Blizzard/GroupFinder.lua' />
