@@ -27,7 +27,7 @@ local function GetMenuOpenDirection(dropdown)
 end
 
 ---Skin a modern dropdown button (WowStyle1DropdownTemplate/DropdownButton).
----@param dropdown WowStyle1DropdownTemplate
+---@param dropdown WowStyle1DropdownTemplate|WowStyle1ArrowDropdownTemplate
 ---@param template string? 'Transparent' pins the background alpha at 0.5
 function Skinning:HandleDropdownButton(dropdown, template)
     if not dropdown or dropdown.NUISkinned then return end

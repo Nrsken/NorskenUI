@@ -56,6 +56,14 @@ local function AlignBarParity(bar)
     end
 end
 
+---Take off the crop and tiling an atlas leaves on a bar's fill
+---@param bar StatusBar
+function Skinning:ResetBarFill(bar)
+    local fill = bar:GetStatusBarTexture()
+    fill:SetTexCoord(0, 1, 0, 1)
+    fill:SetHorizTile(false)
+end
+
 ---Skin a StatusBar with our statusbar texture and a backdrop in place of its art
 ---@param bar StatusBar
 ---@param keepColor boolean? Keep Blizzard's bar color, as reputation bars need

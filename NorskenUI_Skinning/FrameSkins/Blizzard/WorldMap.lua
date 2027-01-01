@@ -15,7 +15,6 @@ local QuestSessionCommand = Enum.QuestSessionCommand
 
 local SIDE_TABS = { 'QuestsTab', 'EventsTab', 'MapLegendTab' }
 local REWARD_LABELS = { 'ItemChooseText', 'ItemReceiveText', 'PlayerTitleText', 'QuestSessionBonusReward' }
-local NAVBAR_GAP = 2
 
 -- The buttons under the details page start 3 left of the rewards and end 3 past them
 local BUTTON_ROW_OVERHANG = 3
@@ -55,7 +54,7 @@ local function SkinWindow(S, map)
 
     -- Minimize leaves room for Blizzard's smaller portrait, so the NavBar moves past our tab
     local function PlaceNavBar()
-        map.NavBar:NCSetPoint('TOPLEFT', header.NUITab, 'TOPRIGHT', NAVBAR_GAP, -(header:GetHeight() + NAVBAR_GAP))
+        S:PlaceNavBar(map.NavBar, header)
     end
     hooksecurefunc(map, 'Minimize', PlaceNavBar)
     if not map.isMaximized then
@@ -354,38 +353,22 @@ end
 
 -- Side tabs --
 
----@param tab Frame
----@param relativeTo Frame
-local function PlaceTabUnder(tab, relativeTo)
-    tab:ClearAllPoints()
-    tab:NCSetPoint('TOPLEFT', relativeTo, 'BOTTOMLEFT', 0, 1)
-end
-
--- ValidateTabs moves the legend tab each time Events comes or goes
-local function PlaceLegendTab()
-    local questMap = _G.QuestMapFrame
-    local events = questMap.EventsTab
-    PlaceTabUnder(questMap.MapLegendTab, events:IsShown() and events or questMap.QuestsTab)
-end
-
 ---@param S SkinningModule
 ---@param questMap table
----@param window Frame The map window, the column hangs off its top right corner
+---@param window Frame The map window
 local function SkinSideTabs(S, questMap, window)
-    for _, key in ipairs(SIDE_TABS) do
-        S:HandleSideTab(questMap[key], true)
+    local tabs = {}
+    for i, key in ipairs(SIDE_TABS) do
+        tabs[i] = questMap[key]
+        S:HandleSideTab(tabs[i], true)
     end
 
-    local quests = questMap.QuestsTab
-    local events = questMap.EventsTab
-
-    quests:ClearAllPoints()
-    quests:NCSetPoint('TOPLEFT', window, 'TOPRIGHT', -1, 0)
-
-    PlaceTabUnder(events, quests)
-    PlaceLegendTab()
-
-    hooksecurefunc(questMap, 'ValidateTabs', PlaceLegendTab)
+    -- ValidateTabs moves the legend tab each time Events comes or goes
+    local function StackTabs()
+        S:StackSideTabs(tabs, window, true)
+    end
+    hooksecurefunc(questMap, 'ValidateTabs', StackTabs)
+    StackTabs()
 end
 
 -- Skin --

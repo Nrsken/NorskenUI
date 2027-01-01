@@ -2,15 +2,22 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+local AccentTintMixin = Skinning.AccentTintMixin
 
-local Mixin = Mixin
 local hooksecurefunc = hooksecurefunc
+local Mixin = Mixin
 
 -- The backdrop's border sits on the outer edge of its own fill, and lives on a lower frame, so the
 -- tick has to stop short of it rather than rely on draw order.
 local BORDER_WIDTH = 1
+local CHECK_TEXTURE = NRSKNUI.Media.GUITextures .. 'check.png'
 local CHECK_ALPHA = 0.9
 local GLYPH_SUBLEVEL = 7
+local ROLE_CHECK_SIZE = 18
+-- Beside a line of text
+local ROW_CHECK_SIZE = 16
+-- Blizzard's green for a finished criteria
+local FINISHED_COLOR = NRSKNUI:CreateColor(0, 1, 0)
 local DISABLED_R, DISABLED_G, DISABLED_B, DISABLED_A = 0.5, 0.5, 0.5, 0.75
 
 ---@class SkinnedCheckMixin
@@ -109,6 +116,46 @@ function Skinning:HandleCheckBox(check, inset)
     self:RegisterSkinned(check)
 end
 
+---Skin a role's check box, in the bottom left corner of its role icon
+---@param check CheckButton
+---@param icon Region
+function Skinning:HandleRoleCheckBox(check, icon)
+    if check.NUISkinned then return end
+
+    -- Some templates run the box at scale 0.7, which would land our border on a half pixel
+    check:SetScale(1)
+    check:NCSetSize(ROLE_CHECK_SIZE, ROLE_CHECK_SIZE)
+    check:ClearAllPoints()
+    check:NCSetPoint('BOTTOMLEFT', icon, 'BOTTOMLEFT', 0, 0)
+    check:SetFrameLevel(check:GetParent():GetFrameLevel() + 2)
+    self:HandleCheckBox(check)
+end
+
+---Our check mark on a check mark texture that stands without a box
+---@param check Texture
+---@param size number? Blizzard's marks aren't square, without it the texture keeps its size
+---@param color ColorMixin? The accent without one
+function Skinning:HandleCheckMark(check, size, color)
+    if check.NUISkinned then return end
+    check.NUISkinned = true
+
+    check:SetTexture(CHECK_TEXTURE)
+    check:SetTexCoord(0, 1, 0, 1)
+    check:NCDisablePixelSnap()
+    if size then
+        check:NCSetSize(size, size)
+    end
+    if color then
+        check:SetVertexColor(color:GetRGB())
+        return
+    end
+
+    ---@cast check Texture & SkinnedAccentTintMixin
+    Mixin(check, AccentTintMixin)
+    check:NUIUpdateSkinColors()
+    self:RegisterSkinned(check)
+end
+
 ---@param mark Texture & { NUICheckGlyph: Texture }
 local function MirrorCheckMark(mark)
     mark.NUICheckGlyph:SetShown(mark:IsShown())
@@ -144,3 +191,8 @@ function Skinning:HandleCheckMarkBox(box, mark)
     hooksecurefunc(mark, 'SetShown', MirrorCheckMark)
     MirrorCheckMark(mark)
 end
+
+-- Exports --
+
+Skinning.FINISHED_COLOR = FINISHED_COLOR
+Skinning.ROW_CHECK_SIZE = ROW_CHECK_SIZE

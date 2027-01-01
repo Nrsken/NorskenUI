@@ -3,11 +3,12 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 local ICON_BORDER = Skinning.ICON_BORDER
+local ROW_STAR_X = Skinning.ROW_STAR_X
+local ROW_STAR_Y = Skinning.ROW_STAR_Y
 local ButtonStyle = NRSKNUI.Enum.ButtonStyle
 
 local PagedContentFrameBaseMixin = PagedContentFrameBaseMixin
 local hooksecurefunc = hooksecurefunc
-local ColorManager = ColorManager
 local PlayerHasToy = PlayerHasToy
 local CreateFrame = CreateFrame
 local floor = math.floor
@@ -24,13 +25,6 @@ local LIGHTBLUE_FONT_COLOR = LIGHTBLUE_FONT_COLOR
 local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 local RED_FONT_COLOR = RED_FONT_COLOR
 local ItemQuality = Enum.ItemQuality
-
--- HD favorite star
-local FAVORITE_ATLAS = 'transmog-icon-favorite'
--- As big as Blizzard's star shows, its art padded inside a 25px box
-local FAVORITE_SIZE = 16
--- Where Blizzard's star shows on a list row, off the icon border's top left corner
-local ROW_STAR_X, ROW_STAR_Y = 6, -3
 
 local EDGE = 6
 local GAP = 7
@@ -59,20 +53,6 @@ local GLOW_SIDES = {
     { from = 'TOPLEFT', to = 'BOTTOMLEFT', orientation = 'HORIZONTAL', edgeFirst = true },
     { from = 'TOPRIGHT', to = 'BOTTOMRIGHT', orientation = 'HORIZONTAL', edgeFirst = false },
 }
-
--- A CollectionsBackgroundTemplate, its tile, shadows and filigree with the bevel
----@param background InsetFrameTemplate
-local function StripBackground(background)
-    background:NCStripTextures()
-    background.NineSlice:NCStripTextures()
-end
-
--- Only the bevel goes, so art an inset carries itself stays
----@param inset InsetFrameTemplate
-local function StripInset(inset)
-    inset.NineSlice:NCStripTextures()
-    inset.Bg:SetAlpha(0)
-end
 
 -- Footer, the page text and both buttons against the right edge
 ---@param S SkinningModule
@@ -135,33 +115,6 @@ end
 local function SkinCount(S, count)
     count:NCStripTextures('Keyed')
     S:CreatePanelBackdrop(count, nil, nil, true)
-end
-
--- On the border's frame to draw over it, centered x, y off the frame's top left corner
----@param star Texture
----@param host Frame The frame holding the border
----@param x number
----@param y number
-local function PlaceFavorite(star, host, x, y)
-    star:SetAtlas(FAVORITE_ATLAS, false)
-    star:SetSize(FAVORITE_SIZE, FAVORITE_SIZE)
-    star:SetParent(host)
-    star:SetDrawLayer('OVERLAY', 7)
-    star:ClearAllPoints()
-    star:NCSetPoint('CENTER', host, 'TOPLEFT', x, y)
-end
-
--- Owned ones take their quality color, the rest keep our border
----@param icon Texture
----@param quality Enum.ItemQuality?
-local function ColorIcon(icon, quality)
-    local backdrop = icon.NUIBackdrop
-    local color = quality and ColorManager.GetColorDataForItemQuality(quality)
-    if color then
-        backdrop:NUISetQualityColor(color.r, color.g, color.b)
-    else
-        backdrop:NUIResetQualityColor()
-    end
 end
 
 ---@class NUIGlowColors
@@ -284,7 +237,7 @@ local function SkinJournalRow(row, drag, favorite)
     active:SetAllPoints(icon)
     Skinning:HandleAccentFill(active, Skinning.SELECTED_FILL_ALPHA)
     -- On the button, as its fill would draw over a star on the border
-    PlaceFavorite(favorite, drag, ROW_STAR_X - ICON_BORDER, ROW_STAR_Y + ICON_BORDER)
+    Skinning:PlaceFavorite(favorite, drag, ROW_STAR_X - ICON_BORDER, ROW_STAR_Y + ICON_BORDER)
 end
 
 ---@param row MountListButtonTemplate
@@ -355,8 +308,8 @@ end
 local function SkinMounts(S)
     local journal = _G.MountJournal
 
-    StripInset(journal.LeftInset)
-    StripInset(journal.RightInset)
+    S:StripInset(journal.LeftInset)
+    S:StripInset(journal.RightInset)
     SkinCount(S, journal.MountCount)
 
     -- Its lock overlay is only shown and hidden, so cleared art stays gone
@@ -414,7 +367,7 @@ local function SkinPetIcon(S, icon, qualityBorder, favorite)
     S:HandleIcon(icon, true)
     local backdrop = icon.NUIBackdrop
     S:HandleIconBorder(qualityBorder, backdrop)
-    PlaceFavorite(favorite, backdrop, ROW_STAR_X, ROW_STAR_Y)
+    Skinning:PlaceFavorite(favorite, backdrop, ROW_STAR_X, ROW_STAR_Y)
 
     backdrop:SetShown(icon:IsShown())
     hooksecurefunc(icon, 'Show', function() backdrop:Show() end)
@@ -425,9 +378,9 @@ end
 local function SkinPets(S)
     local journal = _G.PetJournal
 
-    StripInset(journal.LeftInset)
-    StripInset(journal.PetCardInset)
-    StripInset(journal.RightInset)
+    S:StripInset(journal.LeftInset)
+    S:StripInset(journal.PetCardInset)
+    S:StripInset(journal.RightInset)
     SkinCount(S, journal.PetCount)
     journal.MainHelpButton:NCBanish()
 
@@ -535,7 +488,7 @@ local function SkinSpellButton(S, button)
     button.iconTextureUncollected:SetAllPoints(icon)
     button.iconTextureUncollected:NCSetZoom()
     button.cooldown:SetAllPoints(icon)
-    PlaceFavorite(button.cooldownWrapper.slotFavorite, icon.NUIBackdrop, 0, 0)
+    Skinning:PlaceFavorite(button.cooldownWrapper.slotFavorite, icon.NUIBackdrop, 0, 0)
     S:AddHighlight(button, icon)
 end
 
@@ -549,7 +502,7 @@ local function SkinToys(S)
     S:HandleFilterDropdown(filter)
     HangProgressBar(S, toys.ProgressTracker)
     PlacePaging(S, toys.PagingFrame)
-    StripBackground(toys.iconsFrame)
+    S:StripBackground(toys.iconsFrame)
     toys:HookScript('OnShow', function()
         PlaceSearchRow(S, search, filter)
     end)
@@ -560,7 +513,7 @@ local function SkinToys(S)
 
     hooksecurefunc('ToySpellButton_UpdateButton', function(button)
         local itemID = button.itemID
-        ColorIcon(button.iconTexture, PlayerHasToy(itemID) and GetItemQualityByID(itemID) or nil)
+        Skinning:SetIconQuality(button.iconTexture, PlayerHasToy(itemID) and GetItemQualityByID(itemID) or nil)
     end)
 end
 
@@ -577,7 +530,7 @@ local function SkinHeirlooms(S)
     PlaceClassDropdown(S, class)
     HangProgressBar(S, heirlooms.progressBar)
     PlacePaging(S, heirlooms.PagingFrame)
-    StripBackground(heirlooms.iconsFrame)
+    S:StripBackground(heirlooms.iconsFrame)
     heirlooms:HookScript('OnShow', function()
         PlaceSearchRow(S, search, filter)
     end)
@@ -593,7 +546,7 @@ local function SkinHeirlooms(S)
             button.level:NCSetPoint('TOPLEFT', button.levelBackground, 'TOPLEFT', 1, 3)
         end
 
-        ColorIcon(button.iconTexture, PlayerHasHeirloom(button.itemID) and ItemQuality.Heirloom or nil)
+        Skinning:SetIconQuality(button.iconTexture, PlayerHasHeirloom(button.itemID) and ItemQuality.Heirloom or nil)
     end)
 
     -- Slot headers are drawn for parchment and pooled as pages need them
@@ -678,7 +631,7 @@ local function SkinItemModel(S, model)
 
     -- The hidden mark and NEW hang over the edges, so they go above the border
     model.HideVisual:SetFrameLevel(overlay:GetFrameLevel() + 1)
-    PlaceFavorite(model.Favorite.Icon, overlay, -ICON_BORDER, 0)
+    Skinning:PlaceFavorite(model.Favorite.Icon, overlay, -ICON_BORDER, 0)
     model.NewGlow:SetParent(overlay)
     model.NewGlow:SetDrawLayer('OVERLAY', 6)
     model.NewString:SetParent(overlay)
@@ -781,14 +734,14 @@ local function SkinSetItem(S, itemFrame)
     if not itemFrame.NUISkinned then
         itemFrame.NUISkinned = true
         S:HandleIcon(icon, true)
-        PlaceFavorite(itemFrame.Favorite.Icon, icon.NUIBackdrop, 0, 0)
+        Skinning:PlaceFavorite(itemFrame.Favorite.Icon, icon.NUIBackdrop, 0, 0)
     end
 
     -- DisplaySet sets its alpha on every set it shows
     itemFrame.IconBorder:SetAlpha(0)
 
     local source = itemFrame.collected and GetSourceInfo(itemFrame.sourceID)
-    ColorIcon(icon, source and source.quality or nil)
+    Skinning:SetIconQuality(icon, source and source.quality or nil)
 end
 
 -- Set rows have no unusable tint, so their plate only carries the highlight
@@ -803,7 +756,7 @@ local function SkinSetRow(row)
     row.HighlightTexture:SetAlpha(0)
     local icon = row.IconFrame.Icon
     Skinning:HandleIcon(icon, true)
-    PlaceFavorite(row.IconFrame.Favorite, icon.NUIBackdrop, ROW_STAR_X, ROW_STAR_Y)
+    Skinning:PlaceFavorite(row.IconFrame.Favorite, icon.NUIBackdrop, ROW_STAR_X, ROW_STAR_Y)
 end
 
 ---@param S SkinningModule
@@ -841,7 +794,7 @@ local function SkinWardrobe(S)
 
     -- Models keep Blizzard's size and top
     local models = itemsFrame.Models
-    StripBackground(itemsFrame)
+    S:StripBackground(itemsFrame)
     for _, model in ipairs(models) do
         SkinItemModel(S, model)
     end
@@ -885,8 +838,8 @@ local function SkinWardrobe(S)
     sets:ClearAllPoints()
     sets:NCSetPoint('TOPLEFT', journal, 'TOPLEFT', border + EDGE, -(border + SECOND_ROW_TOP))
     sets:NCSetPoint('BOTTOMRIGHT', journal, 'BOTTOMRIGHT', -(border + EDGE), border + EDGE)
-    StripInset(sets.LeftInset)
-    StripBackground(details)
+    S:StripInset(sets.LeftInset)
+    S:StripBackground(details)
     -- The details start under the class dropdown, which keeps its place on both tabs
     details:ClearAllPoints()
     details:NCSetPoint('TOPLEFT', sets.LeftInset, 'TOPRIGHT', GAP, -(S.CONTROL_HEIGHT + GAP))
@@ -969,7 +922,7 @@ local function SkinCampsites(S)
     local icons = iconsFrame.Icons
     local controls = icons.Controls
 
-    StripBackground(iconsFrame)
+    S:StripBackground(iconsFrame)
     S:HandleCheckBox(controls.ShowOwned.Checkbox)
 
     -- Taken out of the paging's own layout, which would put them back on every page

@@ -2,9 +2,7 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
-local AccentTintMixin = Skinning.AccentTintMixin
 
-local Mixin = Mixin
 local ipairs = ipairs
 local select = select
 local _G = _G
@@ -12,8 +10,6 @@ local _G = _G
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
 local ADDON_NAME = 'TalentLoadoutsEx'
-
-local CHECK_TEXTURE = NRSKNUI.Media.GUITextures .. 'check.png'
 
 local ROW_HIGHLIGHT_ALPHA = 0.25
 local ROW_SELECTED_ALPHA = 0.35
@@ -67,13 +63,7 @@ local function SkinListButton(button)
         SkinAccentTexture(button.SelectedBar, ROW_SELECTED_ALPHA)
         SkinAccentTexture(button:GetHighlightTexture(), ROW_HIGHLIGHT_ALPHA)
 
-        local check = button.Check
-        check:SetTexture(CHECK_TEXTURE)
-        check:NCDisablePixelSnap()
-        ---@cast check Texture & SkinnedAccentTintMixin
-        Mixin(check, AccentTintMixin)
-        check:NUIUpdateSkinColors()
-        Skinning:RegisterSkinned(check)
+        Skinning:HandleCheckMark(button.Check)
 
         local toggle = button.ToggleButton
         Skinning:ReskinPlusMinus(toggle)
@@ -88,15 +78,6 @@ end
 -- Popups --
 
 ---@param S SkinningModule
----@param frame Frame? A DialogBorderTemplate window
-local function SkinDialog(S, frame)
-    if not frame then return end
-
-    frame:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(frame)
-end
-
----@param S SkinningModule
 ---@param popup TLEEditPopupFrame?
 local function SkinEditPopup(S, popup)
     if not popup then return end
@@ -109,7 +90,7 @@ local function SkinEditPopup(S, popup)
 
     local talentText = popup.TalentTextFrame
     if talentText then
-        SkinDialog(S, talentText)
+        S:HandleDialog(talentText)
         talentText:ClearAllPoints()
         talentText:NCSetHeight(TALENT_TEXT_HEIGHT)
         talentText:NCSetPoint('BOTTOMLEFT', popup, 'TOPLEFT', 0, POPUP_GAP)
@@ -130,7 +111,7 @@ local function SkinEditPopup(S, popup)
     local iconList = popup.IconListFrame
     if not iconList then return end
 
-    SkinDialog(S, iconList)
+    S:HandleDialog(iconList)
     iconList:ClearAllPoints()
     iconList:NCSetPoint('TOPLEFT', popup, 'BOTTOMLEFT', 0, -POPUP_GAP)
     iconList:NCSetPoint('TOPRIGHT', popup, 'BOTTOMRIGHT', 0, -POPUP_GAP)
@@ -152,7 +133,7 @@ end
 local function SkinTextPopup(S, popup)
     if not popup then return end
 
-    SkinDialog(S, popup)
+    S:HandleDialog(popup)
     popup.Header:NCStripTextures()
 
     local main = popup.Main
@@ -186,7 +167,7 @@ end
 local function SkinPresetPopup(S, popup)
     if not popup then return end
 
-    SkinDialog(S, popup)
+    S:HandleDialog(popup)
     popup.Header:NCStripTextures()
 
     local main = popup.Main

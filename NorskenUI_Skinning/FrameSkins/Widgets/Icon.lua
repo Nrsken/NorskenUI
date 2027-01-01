@@ -3,10 +3,16 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 
+local ColorManager = ColorManager
 local CreateFrame = CreateFrame
 local Mixin = Mixin
 
 local ICON_BORDER = 1
+
+-- HD favorite star
+local FAVORITE_ATLAS = 'transmog-icon-favorite'
+-- As big as Blizzard's star shows, its art padded inside a 25px box
+local FAVORITE_SIZE = 16
 
 ---@class SkinnedIconBackdropMixin
 local SkinnedIconBackdropMixin = {}
@@ -82,6 +88,19 @@ function Skinning:HandleIcon(icon, createBackdrop, skipZoom, isWidget)
     end
 end
 
+---Color an icon's border by item quality, none gives it our own border color back
+---@param icon Texture Through HandleIcon first, with its backdrop
+---@param quality Enum.ItemQuality?
+function Skinning:SetIconQuality(icon, quality)
+    local backdrop = icon.NUIBackdrop
+    local color = quality and ColorManager.GetColorDataForItemQuality(quality)
+    if color then
+        backdrop:NUISetQualityColor(color.r, color.g, color.b)
+    else
+        backdrop:NUIResetQualityColor()
+    end
+end
+
 ---Square off an icon Blizzard cuts round
 ---@param icon Texture
 function Skinning:RemoveIconMasks(icon)
@@ -90,6 +109,24 @@ function Skinning:RemoveIconMasks(icon)
     end
 end
 
+---Our favorite star over an icon, Blizzard still shows and hides it
+---@param star Texture
+---@param host Frame Drawn on, over the icon's own regions
+---@param x number The star's center from the host's top left corner
+---@param y number
+function Skinning:PlaceFavorite(star, host, x, y)
+    star:SetAtlas(FAVORITE_ATLAS, false)
+    star:SetSize(FAVORITE_SIZE, FAVORITE_SIZE)
+    star:SetParent(host)
+    star:SetDrawLayer('OVERLAY', 7)
+    star:ClearAllPoints()
+    star:NCSetPoint('CENTER', host, 'TOPLEFT', x, y)
+end
+
 -- Exports --
+
+-- Where Blizzard's star shows on a list row, off the icon border's top left corner
+Skinning.ROW_STAR_X = 6
+Skinning.ROW_STAR_Y = -3
 
 Skinning.ICON_BORDER = ICON_BORDER

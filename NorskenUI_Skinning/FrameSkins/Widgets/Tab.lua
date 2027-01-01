@@ -100,8 +100,12 @@ function Skinning:HandleTab(tab, isWidget)
     self:RegisterSkinned(tab)
 end
 
+-- About as wide as the map's glyph tabs
+local SIDE_TAB_SIZE = 38
+local SIDE_TAB_ICON_INSET = Skinning.PANEL_BORDER_INSET + Skinning.ICON_BORDER
+
 ---Skin an icon tab on a window's edge, accent filled while selected
----@param tab NUISideTab
+---@param tab NUISideTab|CommunitiesFrameTabTemplate|LargeSideTabButtonTemplate
 ---@param glyph boolean? Blizzard's atlas glyph, drawn at its own size on our panel, not a bordered icon
 function Skinning:HandleSideTab(tab, glyph)
     if tab.NUISkinned then return end
@@ -119,6 +123,15 @@ function Skinning:HandleSideTab(tab, glyph)
 
     -- Blizzard shows and hides it with the selection, only its look is ours
     local selected = tab.SelectedTexture
+    -- RightSideTabTemplate is a check button, its frame art on BORDER
+    if not selected and tab.GetCheckedTexture then
+        tab:NCStripTextures('Layer', 'BORDER')
+        selected = tab:GetCheckedTexture()
+
+        tab:NCSetSize(SIDE_TAB_SIZE, SIDE_TAB_SIZE)
+        -- Its border lands where a panel's would, so StackSideTabs spaces both kinds alike
+        icon:NCSetInside(tab, SIDE_TAB_ICON_INSET, SIDE_TAB_ICON_INSET)
+    end
     if selected then
         selected:SetBlendMode('BLEND')
         selected:ClearAllPoints()
@@ -131,6 +144,7 @@ function Skinning:HandleSideTab(tab, glyph)
         -- The tab's width holds its art's empty right edge, the glyph sits half of it left
         local trim = tab:GetIconAnchorOffsetsForTabArt() * 2
         local inset = self.HIGHLIGHT_INSET
+
         backdrop:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', trim, 0)
         self:AddHighlight(tab)
         tab.NUIHighlight:NCSetPoint('BOTTOMRIGHT', tab, 'BOTTOMRIGHT', trim - inset, inset)
@@ -156,27 +170,56 @@ function Skinning:HandleSideTab(tab, glyph)
     end
 end
 
----Chain a row of tabs under the anchor's bottom edge, sharing their borders
----@param prefix string global name of the tabs, numbered from 1
----@param anchor Frame
----@param skipHidden boolean only when the row is chained again as its tabs show
-function Skinning:ChainTabs(prefix, anchor, skipHidden)
-    local prev
-    local i = 1
-    local tab = _G[prefix .. i]
-    while tab do
+---Hang a column of side tabs off a window's top right corner, sharing their borders
+---@param tabs Frame[] From the top
+---@param window Frame
+---@param skipHidden boolean only when the column is stacked again as its tabs show
+function Skinning:StackSideTabs(tabs, window, skipHidden)
+    local previous
+    for _, tab in ipairs(tabs) do
         if not skipHidden or tab:IsShown() then
             tab:ClearAllPoints()
-            if prev then
-                tab:NCSetPoint('TOPLEFT', prev, 'TOPRIGHT', -1, 0)
+            if previous then
+                tab:NCSetPoint('TOPLEFT', previous, 'BOTTOMLEFT', 0, 1)
+            else
+                tab:NCSetPoint('TOPLEFT', window, 'TOPRIGHT', -1, 0)
+            end
+            previous = tab
+        end
+    end
+end
+
+---@param prefix string
+---@return Button[]
+local function GetNumberedTabs(prefix)
+    local tabs = {}
+    local tab = _G[prefix .. 1]
+    while tab do
+        tabs[#tabs + 1] = tab
+        tab = _G[prefix .. (#tabs + 1)]
+    end
+    return tabs
+end
+
+---Chain a row of tabs under the anchor's bottom edge, sharing their borders
+---@param source string|Button[] The tabs or their global name before its number, from 1
+---@param anchor Frame
+---@param skipHidden boolean only when the row is chained again as its tabs show
+function Skinning:ChainTabs(source, anchor, skipHidden)
+    local tabs = type(source) == 'string' and GetNumberedTabs(source) or source
+
+    local previous
+    ---@cast tabs Button[]
+    for _, tab in ipairs(tabs) do
+        if not skipHidden or tab:IsShown() then
+            tab:ClearAllPoints()
+            if previous then
+                tab:NCSetPoint('TOPLEFT', previous, 'TOPRIGHT', -1, 0)
             else
                 tab:NCSetPoint('TOPLEFT', anchor, 'BOTTOMLEFT', 0, 1)
             end
-            prev = tab
+            previous = tab
         end
-
-        i = i + 1
-        tab = _G[prefix .. i]
     end
 end
 
@@ -189,12 +232,8 @@ function Skinning:HandleTabRow(source, anchor, isWidget, relayout)
     if not source then return end
 
     if type(source) == 'string' then
-        local i = 1
-        local tab = _G[source .. i]
-        while tab do
+        for _, tab in ipairs(GetNumberedTabs(source)) do
             self:HandleTab(tab, isWidget)
-            i = i + 1
-            tab = _G[source .. i]
         end
         if not anchor then return end
 

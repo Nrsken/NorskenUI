@@ -215,7 +215,16 @@ function Skinning:HandleEditBox(editBox)
     -- so the fit is tried again then
     ---@cast editBox NUISkinnedEditBox
     if not FitBackdropToArt(editBox) then
-        editBox:HookScript('OnShow', FitBackdropToArt)
+        local backdrop = editBox.NUIBackdrop
+        ---@cast backdrop -nil
+        backdrop:NCSetScheduledUpdate(function() FitBackdropToArt(editBox) end, true)
+
+        editBox:HookScript('OnShow', function()
+            if FitBackdropToArt(editBox) then return end
+
+            -- A layout frame only places its children after they show
+            backdrop:NCScheduleUpdate()
+        end)
     end
 
     hooksecurefunc(editBox, 'SetTextInsets', ApplyTextInsetFloor)
@@ -234,6 +243,25 @@ function Skinning:HandleEditBox(editBox)
     editBox:NUIUpdateSkinColors()
 
     self:RegisterSkinned(editBox)
+end
+
+---Skin a multi-line text area (InputScrollFrameTemplate) like an edit box
+---@param scrollFrame (InputScrollFrameTemplate|NUIScrollFrame)?
+function Skinning:HandleInputScroll(scrollFrame)
+    if not scrollFrame or scrollFrame.NUISkinned then return end
+    scrollFrame.NUISkinned = true
+
+    scrollFrame:NCStripTextures('Layer', 'BACKGROUND')
+
+    -- As far out as the template's own border art
+    local backdrop = self:CreatePanelBackdrop(scrollFrame, nil, nil, true)
+    if backdrop then
+        backdrop:ClearAllPoints()
+        backdrop:NCSetPoint('TOPLEFT', scrollFrame, 'TOPLEFT', -5, 5)
+        backdrop:NCSetPoint('BOTTOMRIGHT', scrollFrame, 'BOTTOMRIGHT', 5, -5)
+    end
+
+    self:HandleTrimScrollBar(scrollFrame.ScrollBar)
 end
 
 -- Exports --

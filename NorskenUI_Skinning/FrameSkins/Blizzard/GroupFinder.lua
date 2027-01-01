@@ -26,7 +26,6 @@ local CATEGORY_BUTTON_X_OFFSET = -3
 local CATEGORY_BUTTON_Y_OFFSET = -77
 local COVER_DIM_ALPHA = 0.5
 
-local ROLE_CHECK_SIZE = 18
 local LIST_CHECK_INSET = 3
 local REFRESH_BUTTON_SIZE = 24
 local INSET_LEFT_NUDGE = 2
@@ -71,16 +70,10 @@ local function SkinRoleButton(S, button)
         S:HandleIcon(incentive.texture, true)
     end
 
-    -- Some templates run the box at scale 0.7, which would land our border on a half pixel.
     local check = button.CheckButton or button.checkButton
-    if not check or check.NUISkinned then return end
-
-    check:SetScale(1)
-    check:NCSetSize(ROLE_CHECK_SIZE, ROLE_CHECK_SIZE)
-    check:ClearAllPoints()
-    check:NCSetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 0, 0)
-    check:SetFrameLevel(button:GetFrameLevel() + 2)
-    S:HandleCheckBox(check)
+    if check then
+        S:HandleRoleCheckBox(check, button)
+    end
 end
 
 ---@param check CheckButton?
@@ -436,25 +429,6 @@ local function SkinRequirement(S, requirement)
     S:HandleEditBox(requirement.EditBox)
 end
 
--- A ScrollFrame rather than an EditBox, so HandleEditBox cannot own it.
----@param scrollFrame NUIScrollFrame?
-local function SkinInputScroll(S, scrollFrame)
-    if not scrollFrame or scrollFrame.NUISkinned then return end
-    scrollFrame.NUISkinned = true
-
-    scrollFrame:NCStripTextures('Layer', 'BACKGROUND')
-
-    -- Matches HandleEditBox, these are inputs rather than panels.
-    local backdrop = S:CreatePanelBackdrop(scrollFrame, nil, nil, true)
-    if backdrop then
-        backdrop:ClearAllPoints()
-        backdrop:NCSetPoint('TOPLEFT', scrollFrame, 'TOPLEFT', -5, 5)
-        backdrop:NCSetPoint('BOTTOMRIGHT', scrollFrame, 'BOTTOMRIGHT', 5, -5)
-    end
-
-    S:HandleTrimScrollBar(scrollFrame.ScrollBar)
-end
-
 local function SkinEntryCreation(S, creation)
     if not creation then return end
 
@@ -463,7 +437,7 @@ local function SkinEntryCreation(S, creation)
     end
 
     S:HandleEditBox(creation.Name)
-    SkinInputScroll(S, creation.Description)
+    S:HandleInputScroll(creation.Description)
 
     S:HandleDropdownButton(creation.GroupDropdown)
     S:HandleDropdownButton(creation.ActivityDropdown)
@@ -692,18 +666,10 @@ end
 
 -- Dialogs and popups --
 
----@param frame Frame? A DialogBorderTemplate window
-local function SkinDialog(S, frame)
-    if not frame then return end
-
-    frame:NCStripTextures('Keyed')
-    S:CreatePanelBackdrop(frame)
-end
-
 ---@param dialog LFGDungeonReadyDialog|PVPReadyDialog
 ---@param closeButton Button
 local function SkinReadyDialog(S, dialog, closeButton)
-    SkinDialog(S, dialog)
+    S:HandleDialog(dialog)
     -- Every proposal swaps in that dungeon's or battleground's art
     dialog.background:NCStripTextures('ClearHide')
     S:HandleButton(dialog.enterButton)
@@ -714,8 +680,8 @@ end
 local function SkinDialogs(S)
     local application = _G.LFGListApplicationDialog
     if application then
-        SkinDialog(S, application)
-        SkinInputScroll(S, application.Description --[[@as NUIScrollFrame]])
+        S:HandleDialog(application)
+        S:HandleInputScroll(application.Description)
         S:HandleButton(application.SignUpButton)
         S:HandleButton(application.CancelButton)
         SkinRoleButtons(S, application.TankButton, application.HealerButton, application.DamagerButton)
@@ -723,7 +689,7 @@ local function SkinDialogs(S)
 
     local invite = _G.LFGListInviteDialog
     if invite then
-        SkinDialog(S, invite)
+        S:HandleDialog(invite)
         S:HandleButton(invite.AcceptButton)
         S:HandleButton(invite.DeclineButton)
         S:HandleButton(invite.AcknowledgeButton)
@@ -731,7 +697,7 @@ local function SkinDialogs(S)
 
     local popup = _G.LFGInvitePopup
     if popup then
-        SkinDialog(S, popup)
+        S:HandleDialog(popup)
         for _, roleButton in ipairs(popup.RoleButtons or {}) do
             SkinRoleButton(S, roleButton --[[@as NUIRoleButton]])
         end
@@ -741,7 +707,7 @@ local function SkinDialogs(S)
 
     local rolePoll = _G.RolePollPopup
     if rolePoll then
-        SkinDialog(S, rolePoll)
+        S:HandleDialog(rolePoll)
         SkinRoleButtons(S,
             _G.RolePollPopupRoleButtonTank,
             _G.RolePollPopupRoleButtonHealer,
@@ -752,7 +718,7 @@ local function SkinDialogs(S)
 
     local status = _G.LFGDungeonReadyStatus
     if status then
-        SkinDialog(S, status)
+        S:HandleDialog(status)
         S:HandleCloseButton(_G.LFGDungeonReadyStatusCloseButton, status)
     end
 
@@ -762,7 +728,7 @@ local function SkinDialogs(S)
     -- Brawl and Solo Shuffle share the PvP ready popup.
     local pvpStatus = _G.ReadyStatus
     if pvpStatus then
-        SkinDialog(S, pvpStatus)
+        S:HandleDialog(pvpStatus)
         S:HandleCloseButton(pvpStatus.CloseButton, pvpStatus)
     end
 end
@@ -1099,10 +1065,7 @@ end
 local function PaintConquestBar(bar)
     bar:SetStatusBarTexture(NRSKNUI.Media.Statusbars.NorskenUI)
 
-    -- The atlas leaves its crop and tiling behind
-    local fill = bar:GetStatusBarTexture()
-    fill:SetTexCoord(0, 1, 0, 1)
-    fill:SetHorizTile(false)
+    Skinning:ResetBarFill(bar)
     bar:SetStatusBarColor(Skinning:GetAccentColor())
 end
 

@@ -152,6 +152,14 @@ function SkinnedBackdropMixin:NUIUpdateSkinColors()
     UpdateWidgetGlow(self)
 end
 
+---Switch a widget panel between its own look and the window's dark one without the glow
+---@param isWidget boolean
+function SkinnedBackdropMixin:NUISetWidget(isWidget)
+    self.NUIIsWidget = isWidget
+    self.NUIGlow:SetShown(isWidget)
+    self:NUIUpdateSkinColors()
+end
+
 ---A child at its parent's level draws on top of it, so make room below rather than clamping into a collision.
 ---@param frame Frame
 ---@return number level
@@ -258,6 +266,45 @@ function Skinning:CreatePaneBackdrop(frame)
     return backdrop
 end
 
+-- Blizzard panels --
+
+---Take the bevel and fill off an inset, art it carries itself stays
+---@param inset InsetFrameTemplate
+function Skinning:StripInset(inset)
+    inset.NineSlice:NCStripTextures()
+    inset.Bg:SetAlpha(0)
+end
+
+---Take every piece of art off an inset, its bevel too
+---@param background InsetFrameTemplate
+function Skinning:StripBackground(background)
+    background:NCStripTextures()
+    background.NineSlice:NCStripTextures()
+end
+
+---Swap a dialog's border art for our panel
+---@param frame Frame? A DialogBorderTemplate window
+function Skinning:HandleDialog(frame)
+    if not frame then return end
+
+    frame:NCStripTextures('Keyed')
+    self:CreatePanelBackdrop(frame)
+end
+
+---A header bar of ours behind Blizzard's own text
+---@param parent Frame Holds the text
+---@param region Region Blizzard's bar or its left piece
+---@param right Region? The right piece of a bar in three
+---@return Frame
+function Skinning:CreatePlate(parent, region, right)
+    local plate = CreateFrame('Frame', nil, parent)
+    plate:SetPoint('TOPLEFT', region)
+    plate:SetPoint('BOTTOMRIGHT', right or region)
+    plate:SetFrameLevel(parent:GetFrameLevel())
+    self:CreatePanelBackdrop(plate, nil, nil, true)
+    return plate
+end
+
 -- Highlight overlay --
 
 local HIGHLIGHT_INSET = 2
@@ -284,6 +331,16 @@ function Skinning:AddHighlight(widget, region)
     widget.NUIHighlight = highlight
 
     self:UpdateHighlightColor(widget)
+end
+
+---The panel and highlight of a list row
+---@param row Frame
+---@return Frame & PublicBackdropMixin & SkinnedBackdropMixin backdrop
+function Skinning:CreateRowPanel(row)
+    local backdrop = self:CreatePanelBackdrop(row, nil, nil, true)
+    ---@cast backdrop -nil
+    self:AddHighlight(row)
+    return backdrop
 end
 
 -- Divider --

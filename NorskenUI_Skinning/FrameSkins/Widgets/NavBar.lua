@@ -6,6 +6,8 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 local hooksecurefunc = hooksecurefunc
 local ipairs = ipairs
 
+local NAVBAR_GAP = 2
+
 local addButtonHooked = false
 
 -- The home and overflow buttons have the next crumb pulled over their right end
@@ -47,6 +49,13 @@ local function SkinCrumb(button, first)
         menu:NCStripTextures()
         Skinning:CreateArrowTexture(menu, 'down', size, size, nil, nil, nil, nil, nil, true)
     end
+end
+
+---Put a window's breadcrumb bar under its header bar, past our portrait tab
+---@param navBar Frame
+---@param header Frame & { NUITab: Frame }
+function Skinning:PlaceNavBar(navBar, header)
+    navBar:NCSetPoint('TOPLEFT', header.NUITab, 'TOPRIGHT', NAVBAR_GAP, -(header:GetHeight() + NAVBAR_GAP))
 end
 
 ---@param navBar NUINavBar

@@ -187,6 +187,8 @@
 ---@field NUIBgAlpha number?
 ---@field NUIPrimary boolean?
 ---@field NUIPrimaryTint Texture?
+---@field NUIIsWidget boolean?
+---@field NUIGlow Texture?
 
 ---@class SkinnedIconBackdropMixin : Frame, PublicBackdropMixin
 
@@ -1052,3 +1054,13 @@
 
 ---@class WardrobeCollectionFrame_ItemsCollectionFrame
 ---@field SlotsFrame NUIWardrobeSlotsFrame
+
+---A row of an older search list, keyed in either case. The show all button has no icon
+---@class NUISearchMatch : Button
+---@field SelectedTexture Texture?
+---@field selectedTexture Texture?
+---@field IconFrame Texture?
+---@field iconFrame Texture?
+---@field Icon Texture?
+---@field icon Texture?
+---@field NUISkinned boolean?
