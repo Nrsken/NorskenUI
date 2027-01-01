@@ -134,6 +134,7 @@
 ---@field RaiderIO_GuildWeeklyFrame RaiderIOGuildWeeklyFrame
 ---@field RaiderIO_TalentBuildsFrame RaiderIOTalentBuildsFrame
 ---@field RaiderIO_TalentBuildsTalentFrameShortcut Button
+---@field RaiderIO_TalentBuildsEncounterJournalShortcut Button?
 ---@field BugSackFrame PortraitFrameTemplate? The sack window, built on the first OpenSack or OpenConfig
 ---@field BugSackScroll ScrollFrame
 ---@field BugSackScrollScrollBar NUILegacyScrollBar

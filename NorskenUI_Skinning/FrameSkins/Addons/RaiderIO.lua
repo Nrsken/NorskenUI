@@ -195,23 +195,48 @@ end)
 local SHORTCUT_HEIGHT = 22
 local SHORTCUT_TEXT_PAD = 20
 local SHORTCUT_GAP = 6
+-- Only 24 is free between the difficulty dropdown and the search box over it
+local JOURNAL_SHORTCUT_HEIGHT = 18
+local JOURNAL_SHORTCUT_GAP = 3
 
 local ROW_BG_ALPHA = 0.5
 local ROW_ARROW_SIZE = 14
 
+---@param button Button
+---@param height number
+local function SkinShortcut(button, height)
+    Skinning:HandleButton(button)
+
+    -- RaiderIO scales the button down, which leaves our borders off the pixel grid
+    button:SetScale(1)
+    button:NCSetSize(button:GetTextWidth() + SHORTCUT_TEXT_PAD, height)
+end
+
 local function SkinTalentShortcut()
     local button = _G.RaiderIO_TalentBuildsTalentFrameShortcut
     if not button or button.NUISkinned then return end
-
-    Skinning:HandleButton(button)
-
-    -- RaiderIO shrinks the button to fit Blizzard's plate, which leaves our borders off the pixel grid.
-    button:SetScale(1)
-    button:NCSetSize(button:GetTextWidth() + SHORTCUT_TEXT_PAD, SHORTCUT_HEIGHT)
+    SkinShortcut(button, SHORTCUT_HEIGHT)
 
     local dropdown = button:GetParent()
     button:ClearAllPoints()
     button:NCSetPoint('BOTTOMLEFT', dropdown, 'TOPLEFT', 0, SHORTCUT_GAP)
+end
+
+local function SkinJournalShortcut()
+    local button = _G.RaiderIO_TalentBuildsEncounterJournalShortcut
+    if not button or button.NUISkinned then return end
+    SkinShortcut(button, JOURNAL_SHORTCUT_HEIGHT)
+
+    Skinning:PlaceControl(
+        button,
+        'BOTTOMRIGHT',
+        button:GetParent(),
+        'TOPRIGHT',
+        0,
+        JOURNAL_SHORTCUT_GAP,
+        nil,
+        JOURNAL_SHORTCUT_HEIGHT
+    )
 end
 
 ---@class BuildRowMixin
@@ -353,4 +378,12 @@ Skinning:RegisterSkin('Blizzard_PlayerSpells', 'RaiderIO', function()
     -- RaiderIO builds the shortcut from its own load callback, which can land after this one.
     dropdown:HookScript('OnShow', SkinTalentShortcut)
     SkinTalentShortcut()
+end)
+
+Skinning:RegisterSkin('Blizzard_EncounterJournal', 'RaiderIO', function()
+    if not IsAddOnLoaded('RaiderIO') then return end
+
+    -- Made from RaiderIO's own load callback too
+    _G.EncounterJournal.encounter.info.difficulty:HookScript('OnShow', SkinJournalShortcut)
+    SkinJournalShortcut()
 end)
