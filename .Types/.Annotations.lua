@@ -1111,6 +1111,19 @@
 
 ---@class EncounterJournalNavBar : NUINavBar
 
+---@class HousingDashboardFrame
+---@field TabButtons LargeSideTabButtonTemplate[]
+---@field HouseDropdown HousingDashboardHouseDropdownTemplate
+---@field CollectionContent HousingDashboardCollectionFrameTemplate
+
+---@class HousingModelPreviewTemplate
+---@field VariantLeftButton Button
+---@field VariantRightButton Button
+
+---@class HousingCatalogFrameTemplate_SearchBox : NUISkinnedEditBox
+
+---@class HousingBlueprintContentListFrameType : HousingBlueprintBaseFrameTemplate
+
 ---@class SearchBoxListMixin
 ---@field showAllResults NUISearchMatch
 

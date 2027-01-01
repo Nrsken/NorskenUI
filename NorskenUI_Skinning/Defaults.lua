@@ -96,6 +96,7 @@ Skinning.Defaults = {
             GameMenu = true,
             GossipFrame = true,
             GroupFinder = true,
+            HousingDashboard = true,
             InspectFrame = true,
             KeystoneLoot = true,
             LootRolls = true,

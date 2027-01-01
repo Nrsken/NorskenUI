@@ -2082,6 +2082,7 @@
 ---@field GameMenu boolean
 ---@field GossipFrame boolean
 ---@field GroupFinder boolean
+---@field HousingDashboard boolean
 ---@field InspectFrame boolean
 ---@field KeystoneLoot boolean
 ---@field LootRolls boolean

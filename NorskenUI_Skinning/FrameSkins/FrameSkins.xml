@@ -33,6 +33,7 @@
     <Script file='Blizzard/GameMenu.lua' />
     <Script file='Blizzard/Gossip.lua' />
     <Script file='Blizzard/GroupFinder.lua' />
+    <Script file='Blizzard/HousingDashboard.lua' />
     <Script file='Blizzard/InspectFrame.lua' />
     <Script file='Blizzard/LootRolls.lua' />
     <Script file='Blizzard/Macro.lua' />
