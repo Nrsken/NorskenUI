@@ -2,6 +2,8 @@
 local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
+---@class BlizzardMessagesModule
+local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
 
 local strlower = strlower
 local Mixin = Mixin
@@ -73,16 +75,18 @@ function Skinning:GetOutlineFont(base)
     mirror = CreateFont('NorskenUIOutlineFont' .. outlineFontCount)
     mirror:SetFontObject(base)
 
-    -- Read the face and size back off the base so only the outline flag is ours. SetFont drops the
-    -- inheritance, so a refused combination falls back rather than leaving the object unset.
-    local face, size = mirror:GetFont()
-    if face and size and not mirror:SetFont(face, size, 'OUTLINE') then
-        mirror:SetFontObject(base)
-    end
+    BlizzardMessages:StyleOutlineCopy(mirror, base)
     mirror:SetTextColor(1, 1, 1)
 
     outlineFonts[base] = mirror
     return mirror
+end
+
+---Style every copy again, after the originals or the outline and shadow settings changed
+function Skinning:RefreshOutlineFonts()
+    for base, mirror in pairs(outlineFonts) do
+        BlizzardMessages:StyleOutlineCopy(mirror, base)
+    end
 end
 
 ---Swap a FontString onto an outlined mirror of whatever font object it already carries, so its size

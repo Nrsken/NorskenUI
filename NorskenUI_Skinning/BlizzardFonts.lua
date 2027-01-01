@@ -2,6 +2,8 @@
 local NRSKNUI = _G.NorskenUI
 ---@class BlizzardMessagesModule
 local BlizzardMessages = NRSKNUI:GetModule('BlizzardMessages')
+---@class SkinningModule
+local Skinning = NRSKNUI:GetModule('Skinning')
 local L = NRSKNUI.Libs.AL
 
 local _G = _G
@@ -270,6 +272,46 @@ function BlizzardMessages:SetFont(obj, outlineMode, noSlug, spec)
     end
 end
 
+---Style an outlined copy of a font object with the UI font's outline and shadow
+---@param copy Font
+---@param base Font
+function BlizzardMessages:StyleOutlineCopy(copy, base)
+    local path, size = base:GetFont()
+    if not path then return end
+
+    local cfg = self.db
+    local styled = cfg.Enabled and cfg.UIFontEnabled
+    local flags, slug = NRSKNUI:ResolveFlags(styled and cfg.Outline or 'OUTLINE')
+    if copy.SetScaleAnimationMode and vertexEnum then
+        copy:SetScaleAnimationMode(slug and vertexEnum or fontSizeEnum)
+    end
+    copy:SetFont(path, size, flags)
+
+    if styled and cfg.HideShadow then
+        copy:SetShadowColor(0, 0, 0, 0)
+        copy:SetShadowOffset(0, 0)
+    else
+        copy:SetShadowColor(base:GetShadowColor())
+        copy:SetShadowOffset(base:GetShadowOffset())
+    end
+end
+
+-- Black text on Blizzard's parchment, so without our skin an outline would smear it
+local achievementsSkinned = false
+
+local function StyleAchievementText()
+    BlizzardMessages:SetFont(_G.AchievementDescriptionFont, achievementsSkinned)
+    BlizzardMessages:SetFont(_G.AchievementCriteriaFont, achievementsSkinned)
+end
+
+---Give achievement descriptions and criteria the outline too, once the skin makes them light
+function BlizzardMessages:OutlineAchievementText()
+    achievementsSkinned = true
+    if self.db.Enabled and self.db.UIFontEnabled then
+        StyleAchievementText()
+    end
+end
+
 local lastSignature
 ---@param force boolean? force a full re-apply even if nothing changed.
 function BlizzardMessages:ApplyBlizzardFonts(force)
@@ -284,6 +326,7 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
             end
         end
         self:ApplySpecialFonts()
+        Skinning:RefreshOutlineFonts()
         return
     end
 
@@ -348,12 +391,13 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
     self:SetFont(_G.GameFontHighlightSmall2, true)      -- Profession requires X materials text
     self:SetFont(_G.GameFontHighlightMedium, true)      -- Achievement category names, Questlog quest titles, etc.
     self:SetFont(_G.GameFontHighlightHuge2, true, true) -- Talent tree node names / Talent point texts, looks bad with slug, too big.
-    self:SetFont(_G.GameFontHighlightMed2, false)
+    self:SetFont(_G.GameFontHighlightMed2, true)        -- Journeys names
     self:SetFont(_G.GameFontBlack, false)               -- Dungeon journal text
     self:SetFont(_G.GameFontWhite, true)                -- Toy box 'Page 1 / 56' text
     self:SetFont(_G.GameFontWhiteSmall, true)           -- Spellbook spell labels
 
     -- Misc Fonts --
+    self:SetFont(_G.QuestTitleFontBlackShadow, true) -- Dungeon and raid names in the adventure guide
     self:SetFont(_G.SubSpellFont, false)         -- Spellbook Sub Names / Profession description texts
     self:SetFont(_G.GameTooltipHeader, false)    -- Tooltip header / Suggested quest description text
     self:SetFont(_G.PriceFont, true)
@@ -385,10 +429,9 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
     self:SetFont(_G.SystemFont_OutlineThick_Huge2, true)    -- Talent tree node names
 
     -- Achievement Fonts --
-    self:SetFont(_G.AchievementPointsFontSmall, true)  -- Achievement points text
-    self:SetFont(_G.AchievementDescriptionFont, false) -- Achievement description text
-    self:SetFont(_G.AchievementCriteriaFont, false)    -- Achievement criteria text
-    self:SetFont(_G.AchievementDateFont, true)         -- Achievement date text
+    self:SetFont(_G.AchievementPointsFontSmall, true) -- Achievement points text
+    StyleAchievementText()
+    self:SetFont(_G.AchievementDateFont, true)        -- Achievement date text
 
     -- Quest Fonts, outline looks scuffed so skip --
     self:SetFont(_G.QuestMapRewardsFont, false)    -- Quest log rewards item names
@@ -423,6 +466,9 @@ function BlizzardMessages:ApplyBlizzardFonts(force)
 
     -- Special Fonts --
     self:ApplySpecialFonts()
+
+    -- Last, as the copies read the originals
+    Skinning:RefreshOutlineFonts()
 end
 
 ---Look up a global object by name, supporting dot notation for nested objects.
