@@ -5,8 +5,8 @@ local Skinning = NRSKNUI:GetModule('Skinning')
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
-local Mixin = Mixin
 local strfind = string.find
+local Mixin = Mixin
 
 local EXPAND_ATLAS = 'UI-QuestTrackerButton-Secondary-Expand'
 local COLLAPSE_ATLAS = 'UI-QuestTrackerButton-Secondary-Collapse'
@@ -16,6 +16,10 @@ local PLUS_TEXTURE = NRSKNUI.Media.GUITextures .. 'plus-sign.png'
 local MINUS_TEXTURE = NRSKNUI.Media.GUITextures .. 'minus-sign.png'
 local PLUS_MINUS_SIZE = 14
 local LIST_GLYPH_SIZE = 16
+-- Half of the 32 px art, so its 4 px strokes draw as 2
+local PLUS_MINUS_ART_SIZE = 16
+-- In pixels, so a row on a half or quarter pixel can't break a stroke in two
+local PLUS_MINUS_ART_OFFSET = 0.15 / PLUS_MINUS_ART_SIZE
 local PLUS_MINUS_REST_ALPHA = 0.85
 local PLUS_MINUS_HOVER_MULT = 1.25
 
@@ -114,6 +118,21 @@ function Skinning:ReskinCollapse(button, isAtlas)
     end
 end
 
+-- Cropped to its size and never blended, so the strokes stay 2 px wherever the row sits
+---@param texture Texture
+---@param collapsed boolean?
+---@param size number
+local function DrawPlusMinus(texture, collapsed, size)
+    local inset = (1 - size / PLUS_MINUS_ART_SIZE) / 2
+    local first = inset + PLUS_MINUS_ART_OFFSET
+    local last = 1 - inset + PLUS_MINUS_ART_OFFSET
+
+    texture:SetTexture(collapsed and PLUS_TEXTURE or MINUS_TEXTURE, 'CLAMP', 'CLAMP', 'NEAREST')
+    texture:SetTexCoord(first, last, first, last)
+    texture:NCDisablePixelSnap()
+    texture:NCSetSize(size, size)
+end
+
 ---@param button Button & NUIPlusMinusButtonMixin
 local function ClearPlusMinusArt(button)
     if button.NUIClearingArt then return end
@@ -127,6 +146,7 @@ end
 
 ---@class NUIPlusMinusButtonMixin
 ---@field NUIPlusMinusIcon Texture
+---@field NUIPlusMinusSize number
 ---@field NUIHover boolean?
 ---@field NUIPressed boolean?
 ---@field NUIClearingArt boolean?
@@ -156,7 +176,7 @@ function NUIPlusMinusButtonMixin:NUISetCollapsed(collapsed)
     -- art is cleared on every state change as well rather than only when a setter is called.
     ClearPlusMinusArt(self)
 
-    self.NUIPlusMinusIcon:SetTexture(collapsed and PLUS_TEXTURE or MINUS_TEXTURE)
+    DrawPlusMinus(self.NUIPlusMinusIcon, collapsed, self.NUIPlusMinusSize)
 end
 
 function NUIPlusMinusButtonMixin:NUIOnEnter()
@@ -202,10 +222,7 @@ end
 function Skinning:SetPlusMinusGlyph(texture, collapsed, size)
     if not texture then return end
 
-    texture:SetTexture(collapsed and PLUS_TEXTURE or MINUS_TEXTURE)
-    -- SetTexture keeps whatever crop a previous SetAtlas left, which shows as a sliver of the glyph.
-    texture:SetTexCoord(0, 1, 0, 1)
-    texture:NCSetSize(size or PLUS_MINUS_SIZE, size or PLUS_MINUS_SIZE)
+    DrawPlusMinus(texture, collapsed, size or PLUS_MINUS_SIZE)
 
     if not texture.NUISkinned then
         texture.NUISkinned = true
@@ -235,9 +252,8 @@ function Skinning:ReskinPlusMinus(button, size)
 
     local glyph = button:CreateTexture(nil, 'ARTWORK')
     glyph:NCSetPoint('CENTER', button, 'CENTER', 0, 0)
-    glyph:NCSetSize(size or PLUS_MINUS_SIZE, size or PLUS_MINUS_SIZE)
-    glyph:NCDisablePixelSnap()
     button.NUIPlusMinusIcon = glyph
+    button.NUIPlusMinusSize = size or PLUS_MINUS_SIZE
 
     -- Templates that re-apply their own art on every show would otherwise draw over this.
     hooksecurefunc(button, 'SetNormalTexture', ClearPlusMinusArt)
