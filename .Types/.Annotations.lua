@@ -1065,6 +1065,27 @@
 ---@class WardrobeCollectionFrame_ItemsCollectionFrame
 ---@field SlotsFrame NUIWardrobeSlotsFrame
 
+---The stubs miss its keyed children
+---@class AchievementFrame
+---@field HeaderDetails NUIAchievementHeaderDetails
+
+---@class NUIAchievementHeaderDetails : Frame
+---@field Back Button
+---@field Filters NUIAchievementFilters
+
+---@class NUIAchievementFilters : Frame
+---@field FilterDropdown WowStyle1FilterDropdownTemplate
+---@field SearchBox NUIAchievementSearchBox
+
+---@class NUIAchievementSearchBox : EditBox
+---@field SearchProgressBar StatusBar
+---@field SearchPreviewContainer NUIAchievementSearchPreviews
+
+---@class NUIAchievementSearchPreviews : Frame
+---@field searchPreviews NUISearchMatch[]
+---@field ShowAllSearchResults NUISearchMatch
+---@field BotRightCorner Texture
+
 ---A row of an older search list, keyed in either case. The show all button has no icon
 ---@class NUISearchMatch : Button
 ---@field SelectedTexture Texture?

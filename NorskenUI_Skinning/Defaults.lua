@@ -82,6 +82,7 @@ Skinning.Defaults = {
         },
         Frames = {
             Ace3 = true,
+            Achievements = true,
             Baganator = true,
             Banners = true,
             BigWigsKeystones = true,

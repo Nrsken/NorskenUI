@@ -24,6 +24,7 @@
     <Script file='Widgets/Tab.lua' />
     <Script file='Widgets/Menus.lua' />
 
+    <Script file='Blizzard/Achievements.lua' />
     <Script file='Blizzard/Banners.lua' />
     <Script file='Blizzard/CharacterFrame.lua' />
     <Script file='Blizzard/Collections.lua' />

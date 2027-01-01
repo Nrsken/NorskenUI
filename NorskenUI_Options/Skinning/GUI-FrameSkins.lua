@@ -16,6 +16,7 @@ local min = math.min
 local TOGGLE_ROW_HEIGHT = 24
 
 local BLIZZARD_TOGGLES = {
+    { key = 'Achievements',   label = L['Achievements'] },
     { key = 'Banners',        label = L['Banners'] },
     { key = 'CharacterFrame', label = L['Character Frame'] },
     { key = 'Collections',    label = L['Collections'] },

@@ -2068,6 +2068,7 @@
 ---@class NRSKNUI.DBProfile.Skinning.BlizzardElements.Frames
 ---@field [string] any
 ---@field Ace3 boolean
+---@field Achievements boolean
 ---@field Baganator boolean
 ---@field Banners boolean
 ---@field BigWigsKeystones boolean
