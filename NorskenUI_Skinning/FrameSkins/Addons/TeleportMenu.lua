@@ -3,10 +3,10 @@ local NRSKNUI = _G.NorskenUI
 ---@class SkinningModule
 local Skinning = NRSKNUI:GetModule('Skinning')
 
-local _G = _G
-local ipairs = ipairs
-local RunNextFrame = RunNextFrame
 local hooksecurefunc = hooksecurefunc
+local RunNextFrame = RunNextFrame
+local ipairs = ipairs
+local _G = _G
 
 local ADDON_NAME = 'TeleportMenu'
 
@@ -29,12 +29,12 @@ local function OffsetColumn(frame, offsetX, offsetY)
     frame.NUIOffsetX, frame.NUIOffsetY = x, y
 end
 
----A column child. Flyout frames sit alongside the buttons and carry no icon.
+---A column child, either a button or a flyout frame holding more buttons
 ---@class TeleportMenuButton : Frame
 ---@field icon Texture?
 
 ---@param frame Frame
-local function SkinColumn(frame)
+local function SkinButtons(frame)
     for _, child in ipairs({ frame:GetChildren() }) do
         ---@cast child TeleportMenuButton
         local icon = child.icon
@@ -46,27 +46,47 @@ local function SkinColumn(frame)
             else
                 Skinning:HandleIcon(icon, true)
             end
+        else
+            SkinButtons(child)
         end
     end
 end
 
+local queued = false
+local QueueSkin
+
 local function SkinTeleportMenu()
-    local menu = _G.GameMenuFrame
-    if not menu or not menu:IsShown() then return end
+    if not _G.GameMenuFrame:IsShown() then return end
 
     for _, column in ipairs(COLUMNS) do
         local frame = _G[column.name]
         if frame then
+            -- Every rebuild counts its buttons here after resetting their crop and the column's place
+            if not frame.NUIHooked then
+                frame.NUIHooked = true
+                hooksecurefunc(frame, 'IncrementButtons', QueueSkin)
+            end
+
             OffsetColumn(frame, column.x, column.y)
-            SkinColumn(frame)
+            SkinButtons(frame)
         end
     end
 end
 
+local function RunQueuedSkin()
+    queued = false
+    NRSKNUI:RunWhenSafe(SkinTeleportMenu)
+end
+
+---Skin once the rebuild is done, however many buttons it counts
+function QueueSkin()
+    if queued then return end
+
+    queued = true
+    RunNextFrame(RunQueuedSkin)
+end
+
 Skinning:RegisterSkin(ADDON_NAME, 'TeleportMenu', function()
-    hooksecurefunc('ToggleGameMenu', function()
-        RunNextFrame(function()
-            NRSKNUI:RunWhenSafe(SkinTeleportMenu)
-        end)
-    end)
+    -- The micro menu opens it without ToggleGameMenu
+    _G.GameMenuFrame:HookScript('OnShow', QueueSkin)
 end)
