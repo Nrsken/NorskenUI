@@ -1086,6 +1086,34 @@
 ---@field ShowAllSearchResults NUISearchMatch
 ---@field BotRightCorner Texture
 
+---@class PanelTabButtonTemplate
+---@field Text FontString
+
+---Made in its OnLoad or missing from the stubs
+---@class EncounterJournal
+---@field LootJournal NUIRuneforgePowers
+---@field LootJournalItems Frame & { ItemSetsFrame: NUIItemSetsFrame }
+
+---@class NUIRuneforgePowers : Frame
+---@field ClassDropdown WowStyle1DropdownTemplate
+---@field RuneforgePowerDropdown WowStyle1DropdownTemplate
+---@field ScrollBar MinimalScrollBar
+
+---@class NUIItemSetsFrame : Frame
+---@field ClassDropdown WowStyle1DropdownTemplate
+---@field ScrollBox Frame
+---@field ScrollBar MinimalScrollBar
+---@field ConfigureItemButton function
+
+---@class EncounterJournalEncounterFrame
+---@field usedHeaders NUIJournalHeader[]
+---@field overviewFrame Frame & { overviews: NUIJournalHeader[] }
+
+---@class EncounterJournalNavBar : NUINavBar
+
+---@class SearchBoxListMixin
+---@field showAllResults NUISearchMatch
+
 ---A row of an older search list, keyed in either case. The show all button has no icon
 ---@class NUISearchMatch : Button
 ---@field SelectedTexture Texture?

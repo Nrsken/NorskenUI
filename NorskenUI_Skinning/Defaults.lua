@@ -92,6 +92,7 @@ Skinning.Defaults = {
             CharacterFrame = true,
             Collections = true,
             Communities = true,
+            EncounterJournal = true,
             GameMenu = true,
             GossipFrame = true,
             GroupFinder = true,

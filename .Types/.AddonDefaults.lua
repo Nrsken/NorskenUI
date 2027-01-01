@@ -2078,6 +2078,7 @@
 ---@field CharacterFrame boolean
 ---@field Collections boolean
 ---@field Communities boolean
+---@field EncounterJournal boolean
 ---@field GameMenu boolean
 ---@field GossipFrame boolean
 ---@field GroupFinder boolean
